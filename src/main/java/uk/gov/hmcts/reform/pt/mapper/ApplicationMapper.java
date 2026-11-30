@@ -71,6 +71,7 @@ public class ApplicationMapper {
             .rentDetails(mapRentDetails(ptCase))
             .tenancyAgreementDetails(mapTenancyAgreement(ptCase))
             .extraSupportDetails(mapExtraSupportDetails(caseParty))
+            .landlordDetails(mapLandlordDetails(ptCase))
             .landlordResponse(mapLandlordResponse(ptCase))
             .createdDate(ptCase.getCreatedDate())
             .build();

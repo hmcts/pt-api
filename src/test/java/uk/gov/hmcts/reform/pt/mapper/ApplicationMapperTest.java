@@ -1072,6 +1072,7 @@ class ApplicationMapperTest {
         CasePartyEntity partyWithoutRole = CasePartyEntity.builder().firstName("NoRole").build();
 
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
+            .caseReference(CASE_REFERENCE)
             .parties(List.of(partyWithoutRole, landlordParty))
             .build();
 
@@ -1097,6 +1098,11 @@ class ApplicationMapperTest {
                            .postcode("LS1 1AA")
                            .country("UK")
                            .build());
+
+        CasePartyEntity applicant = CasePartyEntity.builder().ptCase(ptCaseEntity).build();
+        assertThat(ApplicationMapper.toEnrichedDto(applicant).getLandlordDetails())
+            .usingRecursiveComparison()
+            .isEqualTo(result);
     }
 
     @Test
@@ -1118,10 +1124,13 @@ class ApplicationMapperTest {
     @Test
     void shouldMapLandlordDetailsWhenPartiesEmpty() {
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
+            .caseReference(CASE_REFERENCE)
             .parties(Collections.emptyList())
             .build();
 
         assertThat(ApplicationMapper.mapLandlordDetails(ptCaseEntity)).isNull();
+        CasePartyEntity applicant = CasePartyEntity.builder().ptCase(ptCaseEntity).build();
+        assertThat(ApplicationMapper.toEnrichedDto(applicant).getLandlordDetails()).isNull();
     }
 
     @Test
