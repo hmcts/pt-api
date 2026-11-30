@@ -43,6 +43,14 @@ public class RespondentPropertyDetailsService {
             landlordResponse.getRespondToTenantAnswersAboutPropertyDetailsDescription(),
             entity::setRespondToTenantAnswersAboutPropertyDetailsDescription
         );
+        setIfNotNull(
+            landlordResponse.getDecisionWithoutHearing(),
+            casePropertyDetails::setDecisionWithoutHearing
+        );
+        setIfNotNull(
+            landlordResponse.getDecisionWithoutHearingReason(),
+            casePropertyDetails::setDecisionWithoutHearingReason
+        );
         entity.setCasePropertyDetails(casePropertyDetails);
 
         respondentPropertyDetailsRepository.save(entity);

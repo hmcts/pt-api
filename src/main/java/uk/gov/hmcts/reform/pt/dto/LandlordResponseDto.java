@@ -13,6 +13,8 @@ public class LandlordResponseDto {
     private String respondToTenantAnswersAboutTenancyDetailsDescription;
     private YesOrNo respondToTenantAnswersAboutPropertyDetails;
     private String respondToTenantAnswersAboutPropertyDetailsDescription;
+    private YesOrNo decisionWithoutHearing;
+    private String decisionWithoutHearingReason;
     private String landlordPhoneNumber;
     private List<DocumentDto> tenancyDetailsResponseEvidence;
     private List<DocumentDto> propertyDetailsResponseEvidence;
