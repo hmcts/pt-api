@@ -33,6 +33,7 @@ import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 import uk.gov.hmcts.reform.pt.entity.RespondentPropertyDetailsEntity;
 import uk.gov.hmcts.reform.pt.entity.TenancyDetailsEntity;
 import uk.gov.hmcts.reform.pt.exception.CaseNotFoundException;
+import uk.gov.hmcts.reform.pt.testsupport.TestFixture;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -282,32 +283,12 @@ class ApplicationMapperTest {
 
     @Test
     void shouldMapNoticeOfRentChangeDetails() {
-        DocumentEntity rentNoticeDoc = DocumentEntity.builder()
-            .documentType(DocumentType.NEW_RENT_INCREASE_NOTICE)
-            .url("http://dm-store/doc/1")
-            .binaryUrl("http://dm-store/doc/1/binary")
-            .fileName("rent_notice.pdf")
-            .contentType(MediaType.APPLICATION_PDF_VALUE)
-            .size(1024L)
-            .build();
-
-        DocumentEntity invalidNoticeDoc = DocumentEntity.builder()
-            .documentType(DocumentType.NOTICE_NOT_LEGALLY_VALID_EVIDENCE)
-            .url("http://dm-store/doc/2")
-            .binaryUrl("http://dm-store/doc/2/binary")
-            .fileName("invalid_notice.pdf")
-            .contentType(MediaType.APPLICATION_PDF_VALUE)
-            .size(2048L)
-            .build();
-
-        DocumentEntity hardshipDoc = DocumentEntity.builder()
-            .documentType(DocumentType.HARDSHIP_EVIDENCE)
-            .url("http://dm-store/doc/3")
-            .binaryUrl("http://dm-store/doc/3/binary")
-            .fileName("hardship.pdf")
-            .contentType(MediaType.APPLICATION_PDF_VALUE)
-            .size(4096L)
-            .build();
+        DocumentEntity rentNoticeDoc = TestFixture.documentEntity("rent_notice",
+                                                                  DocumentType.NEW_RENT_INCREASE_NOTICE);
+        DocumentEntity invalidNoticeDoc = TestFixture.documentEntity("invalid_notice",
+                                                                     DocumentType.NOTICE_NOT_LEGALLY_VALID_EVIDENCE);
+        DocumentEntity hardshipDoc = TestFixture.documentEntity("hardship",
+                                                                DocumentType.HARDSHIP_EVIDENCE);
 
         NoticeOfRentChangeEntity noticeOfRentChange = NoticeOfRentChangeEntity.builder()
             .receivedLandlordNoticeProposingNewRent(YesOrNo.YES)
@@ -335,32 +316,11 @@ class ApplicationMapperTest {
         assertThat(result.getRentIncreaseToCauseHardshipDetails()).isEqualTo("Financial hardship");
 
         assertThat(result.getLandlordNoticeProposingNewRentDocument()).isEqualTo(
-            DocumentDto.builder()
-                .url("http://dm-store/doc/1")
-                .binaryUrl("http://dm-store/doc/1/binary")
-                .filename("rent_notice.pdf")
-                .contentType(MediaType.APPLICATION_PDF_VALUE)
-                .size(1024L)
-                .build()
-        );
+            TestFixture.documentDto("rent_notice"));
         assertThat(result.getNoticeNotLegallyValidDocuments()).containsExactly(
-            DocumentDto.builder()
-                .url("http://dm-store/doc/2")
-                .binaryUrl("http://dm-store/doc/2/binary")
-                .filename("invalid_notice.pdf")
-                .contentType(MediaType.APPLICATION_PDF_VALUE)
-                .size(2048L)
-                .build()
-        );
+            TestFixture.documentDto("invalid_notice"));
         assertThat(result.getRentIncreaseHardshipDocuments()).containsExactly(
-            DocumentDto.builder()
-                .url("http://dm-store/doc/3")
-                .binaryUrl("http://dm-store/doc/3/binary")
-                .filename("hardship.pdf")
-                .contentType(MediaType.APPLICATION_PDF_VALUE)
-                .size(4096L)
-                .build()
-        );
+            TestFixture.documentDto("hardship"));
     }
 
     @Test
@@ -410,50 +370,11 @@ class ApplicationMapperTest {
 
     @Test
     void shouldMapPropertyDetails() {
-        DocumentEntity floorPlanDoc = DocumentEntity.builder()
-            .documentType(DocumentType.PROPERTY_FLOOR_PLAN)
-            .url("http://dm-store/doc/floor")
-            .binaryUrl("http://dm-store/doc/floor/binary")
-            .fileName("floor.pdf")
-            .contentType(MediaType.APPLICATION_PDF_VALUE)
-            .size(1000L)
-            .build();
-
-        DocumentEntity outsidePropertyDoc = DocumentEntity.builder()
-            .documentType(DocumentType.OUTSIDE_PROPERTY)
-            .url("http://dm-store/doc/outside")
-            .binaryUrl("http://dm-store/doc/outside/binary")
-            .fileName("outside.pdf")
-            .contentType(MediaType.APPLICATION_PDF_VALUE)
-            .size(2000L)
-            .build();
-
-        DocumentEntity roomDoc1 = DocumentEntity.builder()
-            .documentType(DocumentType.PROPERTY_ROOMS)
-            .url("http://dm-store/doc/room1")
-            .binaryUrl("http://dm-store/doc/room1/binary")
-            .fileName("room1.pdf")
-            .contentType(MediaType.APPLICATION_PDF_VALUE)
-            .size(3000L)
-            .build();
-
-        DocumentEntity roomDoc2 = DocumentEntity.builder()
-            .documentType(DocumentType.PROPERTY_ROOMS)
-            .url("http://dm-store/doc/room2")
-            .binaryUrl("http://dm-store/doc/room2/binary")
-            .fileName("room2.pdf")
-            .contentType(MediaType.APPLICATION_PDF_VALUE)
-            .size(3500L)
-            .build();
-
-        DocumentEntity repairsDoc = DocumentEntity.builder()
-            .documentType(DocumentType.TENANT_REPAIRS_EVIDENCE)
-            .url("http://dm-store/doc/repairs")
-            .binaryUrl("http://dm-store/doc/repairs/binary")
-            .fileName("repairs.pdf")
-            .contentType(MediaType.APPLICATION_PDF_VALUE)
-            .size(4000L)
-            .build();
+        DocumentEntity floorPlanDoc = TestFixture.documentEntity("floor", DocumentType.PROPERTY_FLOOR_PLAN);
+        DocumentEntity outsidePropertyDoc = TestFixture.documentEntity("outside", DocumentType.OUTSIDE_PROPERTY);
+        DocumentEntity roomDoc1 = TestFixture.documentEntity("room1", DocumentType.PROPERTY_ROOMS);
+        DocumentEntity roomDoc2 = TestFixture.documentEntity("room2", DocumentType.PROPERTY_ROOMS);
+        DocumentEntity repairsDoc = TestFixture.documentEntity("repairs", DocumentType.TENANT_REPAIRS_EVIDENCE);
 
         TenancyDetailsEntity tenancyDetails = TenancyDetailsEntity.builder()
             .tenancyIncludeFacilities(YesOrNo.YES)
@@ -556,14 +477,7 @@ class ApplicationMapperTest {
 
     @Test
     void shouldMapPropertyDocumentsWhenNoOtherPropertyEntitiesExist() {
-        DocumentEntity floorPlan = DocumentEntity.builder()
-            .documentType(DocumentType.PROPERTY_FLOOR_PLAN)
-            .url("http://cdam/cases/documents/abc")
-            .binaryUrl("http://cdam/cases/documents/abc/binary")
-            .fileName("floor-plan.pdf")
-            .contentType(MediaType.APPLICATION_PDF_VALUE)
-            .size(1024L)
-            .build();
+        DocumentEntity floorPlan = TestFixture.documentEntity("floor-plan", DocumentType.PROPERTY_FLOOR_PLAN);
 
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
             .documents(List.of(floorPlan))
@@ -572,7 +486,8 @@ class ApplicationMapperTest {
 
         assertThat(result).isNotNull();
         assertThat(result.getFloorPlanDocuments()).hasSize(1);
-        assertThat(result.getFloorPlanDocuments().getFirst().getUrl()).isEqualTo("http://cdam/cases/documents/abc");
+        assertThat(result.getFloorPlanDocuments().getFirst().getUrl())
+            .isEqualTo(TestFixture.urlWith("floor-plan"));
         assertThat(result.getFloorPlanDocuments().getFirst().getFilename()).isEqualTo("floor-plan.pdf");
         assertThat(result.getAddressLine1()).isNull();
         assertThat(result.getPropertyType()).isNull();
@@ -625,7 +540,11 @@ class ApplicationMapperTest {
 
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
             .casePropertyDetails(withTenancyDetails(casePropertyDetails, tenancyDetails))
-            .documents(List.of(proposedMarketRentEvidenceDocument()))
+            .documents(List.of(
+                //proposedMarketRentEvidenceDocument()
+                TestFixture.documentEntity("proposed_rent", DocumentType.TENANT_PROPOSED_MARKET_RENT_EVIDENCE)
+                )
+            )
             .build();
 
         RentDetailsDto result = ApplicationMapper.mapRentDetails(ptCaseEntity);
@@ -719,7 +638,10 @@ class ApplicationMapperTest {
     @Test
     void shouldMapMarketRentEvidenceDocumentWhenNoCasePropertyDetailsExists() {
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
-            .documents(List.of(proposedMarketRentEvidenceDocument()))
+            .documents(List.of(
+                TestFixture.documentEntity("proposed-rent", DocumentType.TENANT_PROPOSED_MARKET_RENT_EVIDENCE)
+                )
+            )
             .build();
 
         RentDetailsDto result = ApplicationMapper.mapRentDetails(ptCaseEntity);
@@ -730,12 +652,12 @@ class ApplicationMapperTest {
         assertThat(result.getCurrentTenancyStartDate()).isNull();
         assertThat(result.getSuggestedMarketRentEvidence()).hasSize(1);
         DocumentDto evidence = result.getSuggestedMarketRentEvidence().getFirst();
-        assertThat(evidence.getUrl()).isEqualTo("http://dm-store/doc/proposed-rent");
+        assertThat(evidence.getUrl()).isEqualTo(TestFixture.urlWith("proposed-rent"));
         assertThat(evidence.getBinaryUrl())
-            .isEqualTo("http://dm-store/doc/proposed-rent/binary");
+            .isEqualTo(TestFixture.binaryUrlWith("proposed-rent"));
         assertThat(evidence.getFilename()).isEqualTo("proposed-rent.pdf");
         assertThat(evidence.getContentType()).isEqualTo(MediaType.APPLICATION_PDF_VALUE);
-        assertThat(evidence.getSize()).isEqualTo(1024L);
+        assertThat(evidence.getSize()).isEqualTo(2048L);
     }
 
     @Test
@@ -775,14 +697,9 @@ class ApplicationMapperTest {
 
     @Test
     void shouldMapLandlordResponseEvidenceWhenRespondentPropertyDetailsAbsent() {
-        DocumentEntity evidence = DocumentEntity.builder()
-            .documentType(DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS)
-            .url("http://dm-store/doc/tenancy-evidence")
-            .binaryUrl("http://dm-store/doc/tenancy-evidence/binary")
-            .fileName("tenancy-evidence.pdf")
-            .contentType(MediaType.APPLICATION_PDF_VALUE)
-            .size(1024L)
-            .build();
+        DocumentEntity evidence = TestFixture.documentEntity(
+            "tenancy-evidence",
+                     DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS);
 
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
             .casePropertyDetails(CasePropertyDetailsEntity.builder().build())
@@ -799,25 +716,19 @@ class ApplicationMapperTest {
         assertThat(result.getLandlordPhoneNumber()).isNull();
         assertThat(result.getTenancyDetailsResponseEvidence()).hasSize(1);
         DocumentDto evidenceDto = result.getTenancyDetailsResponseEvidence().getFirst();
-        assertThat(evidenceDto.getUrl()).isEqualTo("http://dm-store/doc/tenancy-evidence");
-        assertThat(evidenceDto.getBinaryUrl()).isEqualTo("http://dm-store/doc/tenancy-evidence/binary");
+        assertThat(evidenceDto.getUrl()).isEqualTo(TestFixture.urlWith("tenancy-evidence"));
+        assertThat(evidenceDto.getBinaryUrl()).isEqualTo(TestFixture.binaryUrlWith("tenancy-evidence"));
         assertThat(evidenceDto.getFilename()).isEqualTo("tenancy-evidence.pdf");
         assertThat(evidenceDto.getContentType()).isEqualTo(MediaType.APPLICATION_PDF_VALUE);
-        assertThat(evidenceDto.getSize()).isEqualTo(1024L);
+        assertThat(evidenceDto.getSize()).isEqualTo(2048L);
         assertThat(result.getPropertyDetailsResponseEvidence()).isEmpty();
     }
 
     @Test
     void shouldMapLandlordPropertyDetailsEvidenceWhenRespondentPropertyDetailsAbsent() {
-        DocumentEntity evidence = DocumentEntity.builder()
-            .documentType(DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS)
-            .url("http://dm-store/doc/property-evidence")
-            .binaryUrl("http://dm-store/doc/property-evidence/binary")
-            .fileName("property-evidence.pdf")
-            .contentType(MediaType.APPLICATION_PDF_VALUE)
-            .size(1024L)
-            .build();
-
+        DocumentEntity evidence = TestFixture.documentEntity(
+            "property-evidence",
+                     DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS);
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
             .casePropertyDetails(CasePropertyDetailsEntity.builder().build())
             .documents(List.of(evidence))
@@ -831,11 +742,11 @@ class ApplicationMapperTest {
         assertThat(result.getTenancyDetailsResponseEvidence()).isEmpty();
         assertThat(result.getPropertyDetailsResponseEvidence()).hasSize(1);
         DocumentDto evidenceDto = result.getPropertyDetailsResponseEvidence().getFirst();
-        assertThat(evidenceDto.getUrl()).isEqualTo("http://dm-store/doc/property-evidence");
-        assertThat(evidenceDto.getBinaryUrl()).isEqualTo("http://dm-store/doc/property-evidence/binary");
+        assertThat(evidenceDto.getUrl()).isEqualTo(TestFixture.urlWith("property-evidence"));
+        assertThat(evidenceDto.getBinaryUrl()).isEqualTo(TestFixture.binaryUrlWith("property-evidence"));
         assertThat(evidenceDto.getFilename()).isEqualTo("property-evidence.pdf");
         assertThat(evidenceDto.getContentType()).isEqualTo(MediaType.APPLICATION_PDF_VALUE);
-        assertThat(evidenceDto.getSize()).isEqualTo(1024L);
+        assertThat(evidenceDto.getSize()).isEqualTo(2048L);
     }
 
     @Test
@@ -891,14 +802,7 @@ class ApplicationMapperTest {
 
     @Test
     void shouldMapTenancyAgreement() {
-        DocumentEntity document = DocumentEntity.builder()
-            .documentType(DocumentType.TENANCY_AGREEMENT)
-            .url("http://dm-store/doc/tenancy-agreement")
-            .binaryUrl("http://dm-store/doc/tenancy-agreement/binary")
-            .fileName("tenancy-agreement.pdf")
-            .contentType(MediaType.APPLICATION_PDF_VALUE)
-            .size(2048L)
-            .build();
+        DocumentEntity document = TestFixture.documentEntity("tenancy-agreement", DocumentType.TENANCY_AGREEMENT);
 
         TenancyDetailsEntity tenancyDetails = TenancyDetailsEntity.builder()
             .copyOfTenancyAgreement(YesOrNo.YES)
@@ -916,9 +820,10 @@ class ApplicationMapperTest {
         assertThat(result.getCopyOfTenancyAgreement()).isEqualTo(YesOrNo.YES);
         assertThat(result.getNoTenancyAgreementReason()).isEqualTo("Reason");
         assertThat(result.getTenancyAgreementDocument()).isNotNull();
-        assertThat(result.getTenancyAgreementDocument().getUrl()).isEqualTo("http://dm-store/doc/tenancy-agreement");
+        assertThat(result.getTenancyAgreementDocument().getUrl())
+            .isEqualTo(TestFixture.urlWith("tenancy-agreement"));
         assertThat(result.getTenancyAgreementDocument().getBinaryUrl())
-            .isEqualTo("http://dm-store/doc/tenancy-agreement/binary");
+            .isEqualTo(TestFixture.binaryUrlWith("tenancy-agreement"));
         assertThat(result.getTenancyAgreementDocument().getFilename()).isEqualTo("tenancy-agreement.pdf");
         assertThat(result.getTenancyAgreementDocument().getContentType()).isEqualTo(MediaType.APPLICATION_PDF_VALUE);
         assertThat(result.getTenancyAgreementDocument().getSize()).isEqualTo(2048L);
@@ -926,13 +831,7 @@ class ApplicationMapperTest {
 
     @Test
     void shouldMapNoticeDocumentsWhenNoNoticeOfRentChangeExists() {
-        DocumentEntity notice = DocumentEntity.builder()
-            .documentType(DocumentType.NEW_RENT_INCREASE_NOTICE)
-            .url("http://cdam/cases/documents/def")
-            .binaryUrl("http://cdam/cases/documents/def/binary")
-            .fileName("notice.pdf")
-            .build();
-
+        DocumentEntity notice = TestFixture.documentEntity("notice", DocumentType.NEW_RENT_INCREASE_NOTICE);
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
             .documents(List.of(notice))
             .build();
@@ -942,7 +841,7 @@ class ApplicationMapperTest {
         assertThat(result).isNotNull();
         assertThat(result.getLandlordNoticeProposingNewRentDocument()).isNotNull();
         assertThat(result.getLandlordNoticeProposingNewRentDocument().getUrl())
-            .isEqualTo("http://cdam/cases/documents/def");
+            .isEqualTo(TestFixture.urlWith("notice"));
         assertThat(result.getReceivedLandlordNoticeProposingNewRent()).isNull();
     }
 
@@ -979,14 +878,7 @@ class ApplicationMapperTest {
 
     @Test
     public void shouldMapTenancyAgreementDocumentsWhenNoTenancyDetailsExists() {
-        DocumentEntity document = DocumentEntity.builder()
-            .documentType(DocumentType.TENANCY_AGREEMENT)
-            .url("http://dm-store/doc/tenancy-agreement")
-            .binaryUrl("http://dm-store/doc/tenancy-agreement/binary")
-            .fileName("tenancy-agreement.pdf")
-            .contentType(MediaType.APPLICATION_PDF_VALUE)
-            .size(2048L)
-            .build();
+        DocumentEntity document = TestFixture.documentEntity("tenancy-agreement", DocumentType.TENANCY_AGREEMENT);
 
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
             .documents(List.of(document))
@@ -998,9 +890,10 @@ class ApplicationMapperTest {
         assertThat(result.getCopyOfTenancyAgreement()).isNull();
         assertThat(result.getNoTenancyAgreementReason()).isNull();
         assertThat(result.getTenancyAgreementDocument()).isNotNull();
-        assertThat(result.getTenancyAgreementDocument().getUrl()).isEqualTo("http://dm-store/doc/tenancy-agreement");
+        assertThat(result.getTenancyAgreementDocument().getUrl())
+            .isEqualTo(TestFixture.urlWith("tenancy-agreement"));
         assertThat(result.getTenancyAgreementDocument().getBinaryUrl())
-            .isEqualTo("http://dm-store/doc/tenancy-agreement/binary");
+            .isEqualTo(TestFixture.binaryUrlWith("tenancy-agreement"));
         assertThat(result.getTenancyAgreementDocument().getFilename()).isEqualTo("tenancy-agreement.pdf");
         assertThat(result.getTenancyAgreementDocument().getContentType()).isEqualTo(MediaType.APPLICATION_PDF_VALUE);
         assertThat(result.getTenancyAgreementDocument().getSize()).isEqualTo(2048L);
@@ -1008,21 +901,12 @@ class ApplicationMapperTest {
 
     @Test
     void shouldMapDocument() {
-        DocumentEntity entity = DocumentEntity.builder()
-            .url("http://dm-store/doc/1")
-            .binaryUrl("http://dm-store/doc/1/binary")
-            .fileName("file.pdf")
-            .contentType(MediaType.APPLICATION_PDF_VALUE)
-            .size(5000L)
-            .build();
+        DocumentEntity entity = TestFixture.documentEntity("file", DocumentType.TENANCY_AGREEMENT);
 
         DocumentDto result = ApplicationMapper.mapDocument(entity);
+        DocumentDto expectedDto = TestFixture.documentDto("file");
 
-        assertThat(result.getUrl()).isEqualTo("http://dm-store/doc/1");
-        assertThat(result.getBinaryUrl()).isEqualTo("http://dm-store/doc/1/binary");
-        assertThat(result.getFilename()).isEqualTo("file.pdf");
-        assertThat(result.getContentType()).isEqualTo(MediaType.APPLICATION_PDF_VALUE);
-        assertThat(result.getSize()).isEqualTo(5000L);
+        assertThat(result).isEqualTo(expectedDto);
     }
 
     @Test
@@ -1157,14 +1041,7 @@ class ApplicationMapperTest {
             .propertyAddress(propertyAddress)
             .casePropertyDetails(withTenancyDetails(casePropertyDetails(), tenancyDetails))
             .documents(List.of(
-                DocumentEntity.builder()
-                    .documentType(DocumentType.TENANCY_AGREEMENT)
-                    .url("http://dm-store/doc/tenancy-agreement")
-                    .binaryUrl("http://dm-store/doc/tenancy-agreement/binary")
-                    .fileName("tenancy-agreement.pdf")
-                    .contentType(MediaType.APPLICATION_PDF_VALUE)
-                    .size(2048L)
-                    .build()
+                TestFixture.documentEntity("tenancy", DocumentType.TENANCY_AGREEMENT)
             ))
             .build();
     }
@@ -1264,13 +1141,8 @@ class ApplicationMapperTest {
                     .copyOfTenancyAgreement(YesOrNo.YES)
                     .noTenancyAgreementReason("No agreement reason")
                     .tenancyAgreementDocument(
-                        DocumentDto.builder()
-                            .url("http://dm-store/doc/tenancy-agreement")
-                            .binaryUrl("http://dm-store/doc/tenancy-agreement/binary")
-                            .filename("tenancy-agreement.pdf")
-                            .contentType(MediaType.APPLICATION_PDF_VALUE)
-                            .size(2048L)
-                            .build())
+                        TestFixture.documentDto("tenancy")
+                            )
                     .build())
             .extraSupportDetails(
                 ExtraSupportDto.builder()
@@ -1295,41 +1167,16 @@ class ApplicationMapperTest {
             .floorPlanManualDetails("Manual plan details")
             .floorPlanDocuments(
                 List.of(
-                    DocumentDto.builder()
-                        .url("http://dm-store/doc/floor")
-                        .binaryUrl("http://dm-store/doc/floor/binary")
-                        .filename("floor.pdf")
-                        .contentType(MediaType.APPLICATION_PDF_VALUE)
-                        .size(1000L)
-                        .build()))
+                    TestFixture.documentDto("floor")
+                )
+            )
             .indoorFeatures("Indoor features")
             .otherFacilitiesAvailable(YesOrNo.YES)
             .otherFacilitiesDetails("Parking and garden")
-            .outsidePropertyDocuments(
-                List.of(
-                    DocumentDto.builder()
-                        .url("http://dm-store/doc/outside")
-                        .binaryUrl("http://dm-store/doc/outside/binary")
-                        .filename("outside.pdf")
-                        .contentType(MediaType.APPLICATION_PDF_VALUE)
-                        .size(2000L)
-                        .build()))
+            .outsidePropertyDocuments(List.of(TestFixture.documentDto("outside")))
             .propertyRoomsDocuments(List.of(
-                DocumentDto.builder()
-                    .url("http://dm-store/doc/room1")
-                    .binaryUrl("http://dm-store/doc/room1/binary")
-                    .filename("room1.pdf")
-                    .contentType(MediaType.APPLICATION_PDF_VALUE)
-                    .size(3000L)
-                    .build(),
-                DocumentDto.builder()
-                    .url("http://dm-store/doc/room2")
-                    .binaryUrl("http://dm-store/doc/room2/binary")
-                    .filename("room2.pdf")
-                    .contentType(MediaType.APPLICATION_PDF_VALUE)
-                    .size(3500L)
-                    .build()
-            ))
+                TestFixture.documentDto("room1"),
+                TestFixture.documentDto("room2")))
             .furnitureProvidedInTenancy(YesOrNo.YES)
             .furnitureProvidedInTenancyDetails("Bed, table")
             .additionalServicesProvidedInTenancy(YesOrNo.NO)
@@ -1342,24 +1189,9 @@ class ApplicationMapperTest {
             .tenantsPropertyRepairsDetails("Repaired a window")
             .repairsEvidenceDocuments(
                 List.of(
-                    DocumentDto.builder()
-                        .url("http://dm-store/doc/repairs")
-                        .binaryUrl("http://dm-store/doc/repairs/binary")
-                        .filename("repairs.pdf")
-                        .contentType(MediaType.APPLICATION_PDF_VALUE)
-                        .size(4000L)
-                        .build()))
-            .build();
-    }
-
-    private static DocumentEntity proposedMarketRentEvidenceDocument() {
-        return DocumentEntity.builder()
-            .documentType(DocumentType.TENANT_PROPOSED_MARKET_RENT_EVIDENCE)
-            .url("http://dm-store/doc/proposed-rent")
-            .binaryUrl("http://dm-store/doc/proposed-rent/binary")
-            .fileName("proposed-rent.pdf")
-            .contentType(MediaType.APPLICATION_PDF_VALUE)
-            .size(1024L)
+                    TestFixture.documentDto("repairs")
+                )
+            )
             .build();
     }
 
@@ -1401,13 +1233,9 @@ class ApplicationMapperTest {
             .applicantSuggestedMarketRent(new BigDecimal("1500.00"))
             .applicantSuggestedMarketRentReasons("Similar properties in the area rent for this amount")
             .suggestedMarketRentEvidence(List.of(
-                    DocumentDto.builder()
-                        .url("http://dm-store/doc/proposed-rent")
-                        .binaryUrl("http://dm-store/doc/proposed-rent/binary")
-                        .filename("proposed-rent.pdf")
-                        .contentType(MediaType.APPLICATION_PDF_VALUE)
-                        .size(1024L)
-                        .build()))
+                                         TestFixture.documentDto("proposed_rent")
+                )
+            )
             .additionalPropertyInfoToConsiderWhenDetermining(YesOrNo.YES)
             .additionalPropertyInfoToConsiderWhenDeterminingDetails("Renovations")
             .build();

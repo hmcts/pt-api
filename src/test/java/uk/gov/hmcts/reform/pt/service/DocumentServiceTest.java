@@ -9,7 +9,6 @@ import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import uk.gov.hmcts.ccd.sdk.type.Document;
 import uk.gov.hmcts.ccd.sdk.type.ListValue;
 import uk.gov.hmcts.reform.pt.ccd.domain.DocumentType;
 import uk.gov.hmcts.reform.pt.ccd.domain.LandlordResponse;
@@ -22,6 +21,7 @@ import uk.gov.hmcts.reform.pt.entity.DocumentEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 import uk.gov.hmcts.reform.pt.repository.DocumentRepository;
 import uk.gov.hmcts.reform.pt.service.document.CaseDocumentService;
+import uk.gov.hmcts.reform.pt.testsupport.TestFixture;
 
 import java.util.List;
 import java.util.Optional;
@@ -60,7 +60,7 @@ class DocumentServiceTest {
         void updateSingleDocumentCreatesNew() {
             PTCaseEntity ptCase = caseWithDocuments();
 
-            UploadedDocument newUploadDoc = newUploadDoc("notice", DocumentType.NEW_RENT_INCREASE_NOTICE);
+            UploadedDocument newUploadDoc = TestFixture.uploadDoc("notice", DocumentType.NEW_RENT_INCREASE_NOTICE);
 
             documentService.updateSingleDocument(DocumentType.NEW_RENT_INCREASE_NOTICE, newUploadDoc, ptCase);
 
@@ -77,11 +77,11 @@ class DocumentServiceTest {
         @Test
         @DisplayName("Should update existing DocumentEntity when single document of that type already exists")
         void updateSingleDocumentUpdatesExisting() {
-            DocumentEntity existing = existingDocument("old", DocumentType.NEW_RENT_INCREASE_NOTICE);
+            DocumentEntity existing = TestFixture.documentEntity("old", DocumentType.NEW_RENT_INCREASE_NOTICE);
 
             PTCaseEntity ptCase = caseWithDocuments(existing);
 
-            UploadedDocument newUploadDoc = newUploadDoc("new_notice", DocumentType.NEW_RENT_INCREASE_NOTICE);
+            UploadedDocument newUploadDoc = TestFixture.uploadDoc("new_notice", DocumentType.NEW_RENT_INCREASE_NOTICE);
 
             documentService.updateSingleDocument(DocumentType.NEW_RENT_INCREASE_NOTICE, newUploadDoc, ptCase);
 
@@ -97,7 +97,7 @@ class DocumentServiceTest {
         @Test
         @DisplayName("Should leave an existing document alone when the incoming field is null")
         void updateSingleDocumentLeavesExistingWhenUploadedDocumentIsNull() {
-            DocumentEntity existing = existingDocument("hardship", DocumentType.HARDSHIP_EVIDENCE);
+            DocumentEntity existing = TestFixture.documentEntity("hardship", DocumentType.HARDSHIP_EVIDENCE);
             PTCaseEntity ptCase = caseWithDocuments(existing);
 
             documentService.updateSingleDocument(DocumentType.HARDSHIP_EVIDENCE, null, ptCase);
@@ -120,13 +120,17 @@ class DocumentServiceTest {
         @Test
         @DisplayName("Should upsert multiple documents and leave ones absent from the list alone")
         void updateMultipleDocuments() {
-            DocumentEntity existingRoom1 = existingDocument("room1", DocumentType.PROPERTY_ROOMS);
-            DocumentEntity existingUntouched = existingDocument("untouched_room", DocumentType.PROPERTY_ROOMS);
+            DocumentEntity existingRoom1 = TestFixture.documentEntity("room1",
+                                                                      DocumentType.PROPERTY_ROOMS);
+            DocumentEntity existingUntouched = TestFixture.documentEntity("untouched_room",
+                                                                          DocumentType.PROPERTY_ROOMS);
 
             PTCaseEntity ptCase = caseWithDocuments(existingRoom1, existingUntouched);
 
-            UploadedDocument room1Upload = newUploadDocWithSize("room1new", DocumentType.PROPERTY_ROOMS, 500L);
-            UploadedDocument room2Upload = newUploadDocWithSize("second_room", DocumentType.PROPERTY_ROOMS, 600L);
+            UploadedDocument room1Upload = TestFixture.uploadDocWithSize("room1new",
+                                                                         DocumentType.PROPERTY_ROOMS, 500L);
+            UploadedDocument room2Upload = TestFixture.uploadDocWithSize("second_room",
+                                                                         DocumentType.PROPERTY_ROOMS, 600L);
 
             documentService.updateMultipleDocuments(
                 DocumentType.PROPERTY_ROOMS,
@@ -152,9 +156,12 @@ class DocumentServiceTest {
         void updateDocumentsForNoticeOfRentChangeUpdatesAllDocuments() {
             PTCaseEntity ptCase = caseWithDocuments();
 
-            UploadedDocument noticeDoc = newUploadDoc("notice", DocumentType.NEW_RENT_INCREASE_NOTICE);
-            UploadedDocument legalDoc = newUploadDoc("invalid", DocumentType.NOTICE_NOT_LEGALLY_VALID_EVIDENCE);
-            UploadedDocument hardshipDoc = newUploadDoc("hardship", DocumentType.HARDSHIP_EVIDENCE);
+            UploadedDocument noticeDoc = TestFixture.uploadDoc("notice",
+                                                               DocumentType.NEW_RENT_INCREASE_NOTICE);
+            UploadedDocument legalDoc = TestFixture.uploadDoc("invalid",
+                                                              DocumentType.NOTICE_NOT_LEGALLY_VALID_EVIDENCE);
+            UploadedDocument hardshipDoc = TestFixture.uploadDoc("hardship",
+                                                                 DocumentType.HARDSHIP_EVIDENCE);
 
             NoticeOfRentIncreaseDetails details = NoticeOfRentIncreaseDetails.builder()
                 .landlordNoticeProposingNewRentDocument(noticeDoc)
@@ -177,10 +184,14 @@ class DocumentServiceTest {
         void updateDocumentsForPropertyDetailsUpdatesAllDocuments() {
             PTCaseEntity ptCase = caseWithDocuments();
 
-            UploadedDocument floorPlanDoc = newUploadDoc("floor", DocumentType.PROPERTY_FLOOR_PLAN);
-            UploadedDocument outsidePropertyDoc = newUploadDoc("outside", DocumentType.OUTSIDE_PROPERTY);
-            UploadedDocument repairsDoc = newUploadDoc("repairs", DocumentType.TENANT_REPAIRS_EVIDENCE);
-            UploadedDocument roomDoc = newUploadDoc("room", DocumentType.PROPERTY_ROOMS);
+            UploadedDocument floorPlanDoc = TestFixture.uploadDoc("floor",
+                                                                  DocumentType.PROPERTY_FLOOR_PLAN);
+            UploadedDocument outsidePropertyDoc = TestFixture.uploadDoc("outside",
+                                                                        DocumentType.OUTSIDE_PROPERTY);
+            UploadedDocument repairsDoc = TestFixture.uploadDoc("repairs",
+                                                                DocumentType.TENANT_REPAIRS_EVIDENCE);
+            UploadedDocument roomDoc = TestFixture.uploadDoc("room",
+                                                             DocumentType.PROPERTY_ROOMS);
 
             PropertyDetails details = PropertyDetails.builder()
                 .floorPlanDocuments(singleItemList(floorPlanDoc))
@@ -205,7 +216,8 @@ class DocumentServiceTest {
         void updateDocumentsForRentDetailsUpdatesDocument() {
             PTCaseEntity ptCase = caseWithDocuments();
 
-            UploadedDocument rentDoc = newUploadDoc("market-rent", DocumentType.TENANT_PROPOSED_MARKET_RENT_EVIDENCE);
+            UploadedDocument rentDoc = TestFixture.uploadDoc("market-rent",
+                                                             DocumentType.TENANT_PROPOSED_MARKET_RENT_EVIDENCE);
 
             RentDetails details = RentDetails.builder()
                 .suggestedMarketRentEvidence(singleItemList(rentDoc))
@@ -226,8 +238,9 @@ class DocumentServiceTest {
         void updateDocumentsForLandlordResponseUpdatesDocument() {
             PTCaseEntity ptCase = caseWithDocuments();
 
-            UploadedDocument responseDoc = newUploadDoc("tenancy",
-                                                        DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS);
+            UploadedDocument responseDoc = TestFixture.uploadDoc(
+                "tenancy",
+                         DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS);
 
             LandlordResponse details = LandlordResponse.builder()
                 .tenancyDetailsResponseEvidence(singleItemList(responseDoc))
@@ -249,8 +262,8 @@ class DocumentServiceTest {
             PTCaseEntity ptCase = caseWithDocuments();
 
             UploadedDocument evidenceDoc =
-                newUploadDoc("property",
-                             DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS);
+                TestFixture.uploadDoc("property",
+                                      DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS);
 
             LandlordResponse details = LandlordResponse.builder()
                 .propertyDetailsResponseEvidence(singleItemList(evidenceDoc))
@@ -271,7 +284,8 @@ class DocumentServiceTest {
         void updateDocumentsForTenancyAgreementDetailsUpdatesDocument() {
             PTCaseEntity ptCase = caseWithDocuments();
 
-            UploadedDocument agreementDoc = newUploadDoc("tenancy-agreement", DocumentType.TENANCY_AGREEMENT);
+            UploadedDocument agreementDoc = TestFixture.uploadDoc("tenancy-agreement",
+                                                                  DocumentType.TENANCY_AGREEMENT);
 
             TenancyAgreementDetails details = TenancyAgreementDetails.builder()
                 .tenancyAgreementDocument(agreementDoc)
@@ -374,37 +388,6 @@ class DocumentServiceTest {
         assertThat(theDocument.getBinaryUrl()).isEqualTo(uploaded.getDocument().getBinaryUrl());
         assertThat(theDocument.getSize()).isEqualTo(uploaded.getSizeInBytes());
         assertThat(theDocument.getContentType()).isEqualTo(uploaded.getContentType());
-    }
-
-
-    private static UploadedDocument newUploadDoc(String rootname, DocumentType documentType) {
-        return newUploadDocWithSize(rootname, documentType, 1024L);
-    }
-
-    private static UploadedDocument newUploadDocWithSize(String rootname, DocumentType documentType, long size) {
-        String url = "http://dm-store/documents/" + rootname.substring(0, 1);
-        String binaryUrl = "http://dm-store/binary/binary-" + rootname;
-        String filename = rootname + ".pdf";
-
-        return UploadedDocument.builder()
-            .document(Document.builder().url(url).filename(filename).binaryUrl(binaryUrl).build())
-            .contentType("application/pdf")
-            .documentType(documentType)
-            .sizeInBytes(size)
-            .build();
-    }
-
-    private static DocumentEntity existingDocument(String rootname, DocumentType documentType) {
-        String url = "http://dm-store/documents/" + rootname.substring(0, 1);
-        String binaryUrl = "http://dm-store/binary/binary-" + rootname;
-        String filename = rootname + ".pdf";
-
-        return DocumentEntity.builder()
-            .documentType(documentType)
-            .binaryUrl(binaryUrl)
-            .url(url)
-            .fileName(filename)
-            .build();
     }
 
     private static PTCaseEntity caseWithDocuments(DocumentEntity... documents) {
