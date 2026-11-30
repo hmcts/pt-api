@@ -179,8 +179,8 @@ class ApplicationMapperTest {
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
             .casePropertyDetails(
                 CasePropertyDetailsEntity.builder()
-                    .hearingRequested(YesOrNo.NO)
-                    .reasonHearingRequested("Some reason")
+                    .decisionWithoutHearing(YesOrNo.NO)
+                    .decisionWithoutHearingReason("Some reason")
                     .agreeToDecisionWithoutInspection(YesOrNo.YES)
                     .noDecisionWithoutInspectionReason("Some reason")
                     .build()
@@ -200,8 +200,8 @@ class ApplicationMapperTest {
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
             .casePropertyDetails(
                 CasePropertyDetailsEntity.builder()
-                    .hearingRequested(YesOrNo.YES)
-                    .reasonHearingRequested("Hearing reason")
+                    .decisionWithoutHearing(YesOrNo.YES)
+                    .decisionWithoutHearingReason("Hearing reason")
                     .build()
             )
             .build();
@@ -294,7 +294,7 @@ class ApplicationMapperTest {
             .receivedLandlordNoticeProposingNewRent(YesOrNo.YES)
             .noUploadOfNoticeProposingNewRentReason("Paper copy only")
             .noticeLegallyValid(YesOrNo.NO)
-            .noticeNotLegallyValidDetails("Incorrect notice period")
+            .noticeNotLegallyValidReason("Incorrect notice period")
             .rentIncreaseToCauseHardship(YesOrNo.YES)
             .rentIncreaseToCauseHardshipDetails("Financial hardship")
             .build();
@@ -1027,8 +1027,8 @@ class ApplicationMapperTest {
             .applicantSuggestedMarketRentReasons("Market rate for the area")
             .additionalPropertyInfoToConsiderWhenDeterminingRent(YesOrNo.YES)
             .additionalPropertyInfoToConsiderWhenDeterminingRentDetails("Renovations")
-            .hearingRequested(YesOrNo.YES)
-            .reasonHearingRequested("Hearing reason")
+            .decisionWithoutHearing(YesOrNo.YES)
+            .decisionWithoutHearingReason("Hearing reason")
             .agreeToDecisionWithoutInspection(YesOrNo.YES)
             .noDecisionWithoutInspectionReason("Inspection reason")
             .build();

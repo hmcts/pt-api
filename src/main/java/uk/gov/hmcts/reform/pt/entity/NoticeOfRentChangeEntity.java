@@ -38,7 +38,7 @@ public class NoticeOfRentChangeEntity extends AuditableEntity {
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     private YesOrNo rentIncreaseToCauseHardship;
 
-    @Column(length = 100)
+    @Column(length = 500)
     private String rentIncreaseToCauseHardshipDetails;
 
     @Enumerated(EnumType.STRING)
@@ -46,7 +46,7 @@ public class NoticeOfRentChangeEntity extends AuditableEntity {
     private YesOrNo noticeLegallyValid;
 
     @Column(length = 500)
-    private String noticeNotLegallyValidDetails;
+    private String noticeNotLegallyValidReason;
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "case_property_details_id", unique = true)
