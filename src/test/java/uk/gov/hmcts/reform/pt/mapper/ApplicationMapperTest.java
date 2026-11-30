@@ -541,7 +541,6 @@ class ApplicationMapperTest {
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
             .casePropertyDetails(withTenancyDetails(casePropertyDetails, tenancyDetails))
             .documents(List.of(
-                //proposedMarketRentEvidenceDocument()
                 TestFixture.documentEntity("proposed_rent", DocumentType.TENANT_PROPOSED_MARKET_RENT_EVIDENCE)
                 )
             )
