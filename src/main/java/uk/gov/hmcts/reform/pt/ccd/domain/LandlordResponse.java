@@ -42,6 +42,18 @@ public class LandlordResponse {
     private String respondToTenantAnswersAboutPropertyDetailsDescription;
 
     @CCD(
+        label = "Agrees to a decision without a hearing",
+        access = {CitizenAccess.class}
+    )
+    private YesOrNo decisionWithoutHearing;
+
+    @CCD(
+        label = "Reason a decision cannot be made without a hearing",
+        access = {CitizenAccess.class}
+    )
+    private String decisionWithoutHearingReason;
+
+    @CCD(
         label = "Landlord phone number",
         access = {CitizenAccess.class}
     )
