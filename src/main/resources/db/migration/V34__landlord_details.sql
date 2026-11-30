@@ -23,9 +23,3 @@ ALTER TABLE case_party_representative
 
 ALTER TABLE case_party_representative
   ALTER COLUMN representative_type_id SET NOT NULL;
-
-ALTER TABLE case_property_address
-  ADD COLUMN country VARCHAR(100);
-
-ALTER TABLE case_party_address
-  ADD COLUMN country VARCHAR(100);
