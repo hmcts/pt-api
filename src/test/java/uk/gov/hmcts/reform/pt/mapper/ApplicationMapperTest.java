@@ -283,12 +283,12 @@ class ApplicationMapperTest {
 
     @Test
     void shouldMapNoticeOfRentChangeDetails() {
-        DocumentEntity rentNoticeDoc = TestFixture.documentEntity("rent_notice",
-                                                                  DocumentType.NEW_RENT_INCREASE_NOTICE);
-        DocumentEntity invalidNoticeDoc = TestFixture.documentEntity("invalid_notice",
-                                                                     DocumentType.NOTICE_NOT_LEGALLY_VALID_EVIDENCE);
-        DocumentEntity hardshipDoc = TestFixture.documentEntity("hardship",
-                                                                DocumentType.HARDSHIP_EVIDENCE);
+        DocumentEntity rentNoticeDoc = TestFixture.newDocumentEntity("rent_notice",
+                                                                     DocumentType.NEW_RENT_INCREASE_NOTICE);
+        DocumentEntity invalidNoticeDoc = TestFixture.newDocumentEntity("invalid_notice",
+                                                                        DocumentType.NOTICE_NOT_LEGALLY_VALID_EVIDENCE);
+        DocumentEntity hardshipDoc = TestFixture.newDocumentEntity("hardship",
+                                                                   DocumentType.HARDSHIP_EVIDENCE);
 
         NoticeOfRentChangeEntity noticeOfRentChange = NoticeOfRentChangeEntity.builder()
             .receivedLandlordNoticeProposingNewRent(YesOrNo.YES)
@@ -316,11 +316,11 @@ class ApplicationMapperTest {
         assertThat(result.getRentIncreaseToCauseHardshipDetails()).isEqualTo("Financial hardship");
 
         assertThat(result.getLandlordNoticeProposingNewRentDocument()).isEqualTo(
-            TestFixture.documentDto("rent_notice"));
+            TestFixture.newDocumentDto("rent_notice"));
         assertThat(result.getNoticeNotLegallyValidDocuments()).containsExactly(
-            TestFixture.documentDto("invalid_notice"));
+            TestFixture.newDocumentDto("invalid_notice"));
         assertThat(result.getRentIncreaseHardshipDocuments()).containsExactly(
-            TestFixture.documentDto("hardship"));
+            TestFixture.newDocumentDto("hardship"));
     }
 
     @Test
@@ -370,11 +370,11 @@ class ApplicationMapperTest {
 
     @Test
     void shouldMapPropertyDetails() {
-        DocumentEntity floorPlanDoc = TestFixture.documentEntity("floor", DocumentType.PROPERTY_FLOOR_PLAN);
-        DocumentEntity outsidePropertyDoc = TestFixture.documentEntity("outside", DocumentType.OUTSIDE_PROPERTY);
-        DocumentEntity roomDoc1 = TestFixture.documentEntity("room1", DocumentType.PROPERTY_ROOMS);
-        DocumentEntity roomDoc2 = TestFixture.documentEntity("room2", DocumentType.PROPERTY_ROOMS);
-        DocumentEntity repairsDoc = TestFixture.documentEntity("repairs", DocumentType.TENANT_REPAIRS_EVIDENCE);
+        DocumentEntity floorPlanDoc = TestFixture.newDocumentEntity("floor", DocumentType.PROPERTY_FLOOR_PLAN);
+        DocumentEntity outsidePropertyDoc = TestFixture.newDocumentEntity("outside", DocumentType.OUTSIDE_PROPERTY);
+        DocumentEntity roomDoc1 = TestFixture.newDocumentEntity("room1", DocumentType.PROPERTY_ROOMS);
+        DocumentEntity roomDoc2 = TestFixture.newDocumentEntity("room2", DocumentType.PROPERTY_ROOMS);
+        DocumentEntity repairsDoc = TestFixture.newDocumentEntity("repairs", DocumentType.TENANT_REPAIRS_EVIDENCE);
 
         TenancyDetailsEntity tenancyDetails = TenancyDetailsEntity.builder()
             .tenancyIncludeFacilities(YesOrNo.YES)
@@ -477,7 +477,7 @@ class ApplicationMapperTest {
 
     @Test
     void shouldMapPropertyDocumentsWhenNoOtherPropertyEntitiesExist() {
-        DocumentEntity floorPlan = TestFixture.documentEntity("floor-plan", DocumentType.PROPERTY_FLOOR_PLAN);
+        DocumentEntity floorPlan = TestFixture.newDocumentEntity("floor-plan", DocumentType.PROPERTY_FLOOR_PLAN);
 
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
             .documents(List.of(floorPlan))
@@ -487,7 +487,7 @@ class ApplicationMapperTest {
         assertThat(result).isNotNull();
         assertThat(result.getFloorPlanDocuments()).hasSize(1);
         assertThat(result.getFloorPlanDocuments().getFirst().getUrl())
-            .isEqualTo(TestFixture.urlWith("floor-plan"));
+            .isEqualTo(TestFixture.docStoreUrlFor("floor-plan"));
         assertThat(result.getFloorPlanDocuments().getFirst().getFilename()).isEqualTo("floor-plan.pdf");
         assertThat(result.getAddressLine1()).isNull();
         assertThat(result.getPropertyType()).isNull();
@@ -541,7 +541,7 @@ class ApplicationMapperTest {
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
             .casePropertyDetails(withTenancyDetails(casePropertyDetails, tenancyDetails))
             .documents(List.of(
-                TestFixture.documentEntity("proposed_rent", DocumentType.TENANT_PROPOSED_MARKET_RENT_EVIDENCE)
+                TestFixture.newDocumentEntity("proposed_rent", DocumentType.TENANT_PROPOSED_MARKET_RENT_EVIDENCE)
                 )
             )
             .build();
@@ -638,7 +638,7 @@ class ApplicationMapperTest {
     void shouldMapMarketRentEvidenceDocumentWhenNoCasePropertyDetailsExists() {
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
             .documents(List.of(
-                TestFixture.documentEntity("proposed-rent", DocumentType.TENANT_PROPOSED_MARKET_RENT_EVIDENCE)
+                TestFixture.newDocumentEntity("proposed-rent", DocumentType.TENANT_PROPOSED_MARKET_RENT_EVIDENCE)
                 )
             )
             .build();
@@ -651,9 +651,9 @@ class ApplicationMapperTest {
         assertThat(result.getCurrentTenancyStartDate()).isNull();
         assertThat(result.getSuggestedMarketRentEvidence()).hasSize(1);
         DocumentDto evidence = result.getSuggestedMarketRentEvidence().getFirst();
-        assertThat(evidence.getUrl()).isEqualTo(TestFixture.urlWith("proposed-rent"));
+        assertThat(evidence.getUrl()).isEqualTo(TestFixture.docStoreUrlFor("proposed-rent"));
         assertThat(evidence.getBinaryUrl())
-            .isEqualTo(TestFixture.binaryUrlWith("proposed-rent"));
+            .isEqualTo(TestFixture.binaryStoreUrlFor("proposed-rent"));
         assertThat(evidence.getFilename()).isEqualTo("proposed-rent.pdf");
         assertThat(evidence.getContentType()).isEqualTo(MediaType.APPLICATION_PDF_VALUE);
         assertThat(evidence.getSize()).isEqualTo(2048L);
@@ -696,7 +696,7 @@ class ApplicationMapperTest {
 
     @Test
     void shouldMapLandlordResponseEvidenceWhenRespondentPropertyDetailsAbsent() {
-        DocumentEntity evidence = TestFixture.documentEntity(
+        DocumentEntity evidence = TestFixture.newDocumentEntity(
             "tenancy-evidence",
                      DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS);
 
@@ -715,8 +715,8 @@ class ApplicationMapperTest {
         assertThat(result.getLandlordPhoneNumber()).isNull();
         assertThat(result.getTenancyDetailsResponseEvidence()).hasSize(1);
         DocumentDto evidenceDto = result.getTenancyDetailsResponseEvidence().getFirst();
-        assertThat(evidenceDto.getUrl()).isEqualTo(TestFixture.urlWith("tenancy-evidence"));
-        assertThat(evidenceDto.getBinaryUrl()).isEqualTo(TestFixture.binaryUrlWith("tenancy-evidence"));
+        assertThat(evidenceDto.getUrl()).isEqualTo(TestFixture.docStoreUrlFor("tenancy-evidence"));
+        assertThat(evidenceDto.getBinaryUrl()).isEqualTo(TestFixture.binaryStoreUrlFor("tenancy-evidence"));
         assertThat(evidenceDto.getFilename()).isEqualTo("tenancy-evidence.pdf");
         assertThat(evidenceDto.getContentType()).isEqualTo(MediaType.APPLICATION_PDF_VALUE);
         assertThat(evidenceDto.getSize()).isEqualTo(2048L);
@@ -725,7 +725,7 @@ class ApplicationMapperTest {
 
     @Test
     void shouldMapLandlordPropertyDetailsEvidenceWhenRespondentPropertyDetailsAbsent() {
-        DocumentEntity evidence = TestFixture.documentEntity(
+        DocumentEntity evidence = TestFixture.newDocumentEntity(
             "property-evidence",
                      DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS);
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
@@ -741,8 +741,8 @@ class ApplicationMapperTest {
         assertThat(result.getTenancyDetailsResponseEvidence()).isEmpty();
         assertThat(result.getPropertyDetailsResponseEvidence()).hasSize(1);
         DocumentDto evidenceDto = result.getPropertyDetailsResponseEvidence().getFirst();
-        assertThat(evidenceDto.getUrl()).isEqualTo(TestFixture.urlWith("property-evidence"));
-        assertThat(evidenceDto.getBinaryUrl()).isEqualTo(TestFixture.binaryUrlWith("property-evidence"));
+        assertThat(evidenceDto.getUrl()).isEqualTo(TestFixture.docStoreUrlFor("property-evidence"));
+        assertThat(evidenceDto.getBinaryUrl()).isEqualTo(TestFixture.binaryStoreUrlFor("property-evidence"));
         assertThat(evidenceDto.getFilename()).isEqualTo("property-evidence.pdf");
         assertThat(evidenceDto.getContentType()).isEqualTo(MediaType.APPLICATION_PDF_VALUE);
         assertThat(evidenceDto.getSize()).isEqualTo(2048L);
@@ -801,7 +801,7 @@ class ApplicationMapperTest {
 
     @Test
     void shouldMapTenancyAgreement() {
-        DocumentEntity document = TestFixture.documentEntity("tenancy-agreement", DocumentType.TENANCY_AGREEMENT);
+        DocumentEntity document = TestFixture.newDocumentEntity("tenancy-agreement", DocumentType.TENANCY_AGREEMENT);
 
         TenancyDetailsEntity tenancyDetails = TenancyDetailsEntity.builder()
             .copyOfTenancyAgreement(YesOrNo.YES)
@@ -820,9 +820,9 @@ class ApplicationMapperTest {
         assertThat(result.getNoTenancyAgreementReason()).isEqualTo("Reason");
         assertThat(result.getTenancyAgreementDocument()).isNotNull();
         assertThat(result.getTenancyAgreementDocument().getUrl())
-            .isEqualTo(TestFixture.urlWith("tenancy-agreement"));
+            .isEqualTo(TestFixture.docStoreUrlFor("tenancy-agreement"));
         assertThat(result.getTenancyAgreementDocument().getBinaryUrl())
-            .isEqualTo(TestFixture.binaryUrlWith("tenancy-agreement"));
+            .isEqualTo(TestFixture.binaryStoreUrlFor("tenancy-agreement"));
         assertThat(result.getTenancyAgreementDocument().getFilename()).isEqualTo("tenancy-agreement.pdf");
         assertThat(result.getTenancyAgreementDocument().getContentType()).isEqualTo(MediaType.APPLICATION_PDF_VALUE);
         assertThat(result.getTenancyAgreementDocument().getSize()).isEqualTo(2048L);
@@ -830,7 +830,7 @@ class ApplicationMapperTest {
 
     @Test
     void shouldMapNoticeDocumentsWhenNoNoticeOfRentChangeExists() {
-        DocumentEntity notice = TestFixture.documentEntity("notice", DocumentType.NEW_RENT_INCREASE_NOTICE);
+        DocumentEntity notice = TestFixture.newDocumentEntity("notice", DocumentType.NEW_RENT_INCREASE_NOTICE);
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
             .documents(List.of(notice))
             .build();
@@ -840,7 +840,7 @@ class ApplicationMapperTest {
         assertThat(result).isNotNull();
         assertThat(result.getLandlordNoticeProposingNewRentDocument()).isNotNull();
         assertThat(result.getLandlordNoticeProposingNewRentDocument().getUrl())
-            .isEqualTo(TestFixture.urlWith("notice"));
+            .isEqualTo(TestFixture.docStoreUrlFor("notice"));
         assertThat(result.getReceivedLandlordNoticeProposingNewRent()).isNull();
     }
 
@@ -877,7 +877,7 @@ class ApplicationMapperTest {
 
     @Test
     public void shouldMapTenancyAgreementDocumentsWhenNoTenancyDetailsExists() {
-        DocumentEntity document = TestFixture.documentEntity("tenancy-agreement", DocumentType.TENANCY_AGREEMENT);
+        DocumentEntity document = TestFixture.newDocumentEntity("tenancy-agreement", DocumentType.TENANCY_AGREEMENT);
 
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
             .documents(List.of(document))
@@ -890,9 +890,9 @@ class ApplicationMapperTest {
         assertThat(result.getNoTenancyAgreementReason()).isNull();
         assertThat(result.getTenancyAgreementDocument()).isNotNull();
         assertThat(result.getTenancyAgreementDocument().getUrl())
-            .isEqualTo(TestFixture.urlWith("tenancy-agreement"));
+            .isEqualTo(TestFixture.docStoreUrlFor("tenancy-agreement"));
         assertThat(result.getTenancyAgreementDocument().getBinaryUrl())
-            .isEqualTo(TestFixture.binaryUrlWith("tenancy-agreement"));
+            .isEqualTo(TestFixture.binaryStoreUrlFor("tenancy-agreement"));
         assertThat(result.getTenancyAgreementDocument().getFilename()).isEqualTo("tenancy-agreement.pdf");
         assertThat(result.getTenancyAgreementDocument().getContentType()).isEqualTo(MediaType.APPLICATION_PDF_VALUE);
         assertThat(result.getTenancyAgreementDocument().getSize()).isEqualTo(2048L);
@@ -900,10 +900,10 @@ class ApplicationMapperTest {
 
     @Test
     void shouldMapDocument() {
-        DocumentEntity entity = TestFixture.documentEntity("file", DocumentType.TENANCY_AGREEMENT);
+        DocumentEntity entity = TestFixture.newDocumentEntity("file", DocumentType.TENANCY_AGREEMENT);
 
         DocumentDto result = ApplicationMapper.mapDocument(entity);
-        DocumentDto expectedDto = TestFixture.documentDto("file");
+        DocumentDto expectedDto = TestFixture.newDocumentDto("file");
 
         assertThat(result).isEqualTo(expectedDto);
     }
@@ -1040,7 +1040,7 @@ class ApplicationMapperTest {
             .propertyAddress(propertyAddress)
             .casePropertyDetails(withTenancyDetails(casePropertyDetails(), tenancyDetails))
             .documents(List.of(
-                TestFixture.documentEntity("tenancy", DocumentType.TENANCY_AGREEMENT)
+                TestFixture.newDocumentEntity("tenancy", DocumentType.TENANCY_AGREEMENT)
             ))
             .build();
     }
@@ -1140,7 +1140,7 @@ class ApplicationMapperTest {
                     .copyOfTenancyAgreement(YesOrNo.YES)
                     .noTenancyAgreementReason("No agreement reason")
                     .tenancyAgreementDocument(
-                        TestFixture.documentDto("tenancy")
+                        TestFixture.newDocumentDto("tenancy")
                             )
                     .build())
             .extraSupportDetails(
@@ -1166,16 +1166,16 @@ class ApplicationMapperTest {
             .floorPlanManualDetails("Manual plan details")
             .floorPlanDocuments(
                 List.of(
-                    TestFixture.documentDto("floor")
+                    TestFixture.newDocumentDto("floor")
                 )
             )
             .indoorFeatures("Indoor features")
             .otherFacilitiesAvailable(YesOrNo.YES)
             .otherFacilitiesDetails("Parking and garden")
-            .outsidePropertyDocuments(List.of(TestFixture.documentDto("outside")))
+            .outsidePropertyDocuments(List.of(TestFixture.newDocumentDto("outside")))
             .propertyRoomsDocuments(List.of(
-                TestFixture.documentDto("room1"),
-                TestFixture.documentDto("room2")))
+                TestFixture.newDocumentDto("room1"),
+                TestFixture.newDocumentDto("room2")))
             .furnitureProvidedInTenancy(YesOrNo.YES)
             .furnitureProvidedInTenancyDetails("Bed, table")
             .additionalServicesProvidedInTenancy(YesOrNo.NO)
@@ -1188,7 +1188,7 @@ class ApplicationMapperTest {
             .tenantsPropertyRepairsDetails("Repaired a window")
             .repairsEvidenceDocuments(
                 List.of(
-                    TestFixture.documentDto("repairs")
+                    TestFixture.newDocumentDto("repairs")
                 )
             )
             .build();
@@ -1232,7 +1232,7 @@ class ApplicationMapperTest {
             .applicantSuggestedMarketRent(new BigDecimal("1500.00"))
             .applicantSuggestedMarketRentReasons("Similar properties in the area rent for this amount")
             .suggestedMarketRentEvidence(List.of(
-                                         TestFixture.documentDto("proposed_rent")
+                                         TestFixture.newDocumentDto("proposed_rent")
                 )
             )
             .additionalPropertyInfoToConsiderWhenDetermining(YesOrNo.YES)

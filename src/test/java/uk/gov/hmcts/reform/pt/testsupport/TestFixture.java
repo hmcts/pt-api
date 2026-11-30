@@ -14,19 +14,19 @@ public class TestFixture {
     public static final String DM_STORE_DOCUMENTS = "http://dm-store/documents/";
     public static final String DM_STORE_BINARY = "http://dm-store/binary/binary-";
 
-    public static String urlWith(String rootName) {
+    public static String docStoreUrlFor(String rootName) {
         return DM_STORE_DOCUMENTS + rootName;
     }
 
-    public static String binaryUrlWith(String rootName) {
+    public static String binaryStoreUrlFor(String rootName) {
         return DM_STORE_BINARY + rootName;
     }
 
-    public static UploadedDocument uploadDoc(String rootName, DocumentType documentType) {
-        return uploadDocWithSize(rootName, documentType, 1024L);
+    public static UploadedDocument newUploadDoc(String rootName, DocumentType documentType) {
+        return newUploadDocWithSize(rootName, documentType, 1024L);
     }
 
-    public static UploadedDocument uploadDocWithSize(String rootName, DocumentType documentType, long size) {
+    public static UploadedDocument newUploadDocWithSize(String rootName, DocumentType documentType, long size) {
         String url = DM_STORE_DOCUMENTS + rootName;
         String binaryUrl = DM_STORE_BINARY + rootName;
         String filename = rootName + ".pdf";
@@ -39,7 +39,7 @@ public class TestFixture {
             .build();
     }
 
-    public static DocumentEntity documentEntity(String rootName, DocumentType documentType) {
+    public static DocumentEntity newDocumentEntity(String rootName, DocumentType documentType) {
         String url = DM_STORE_DOCUMENTS + rootName;
         String binaryUrl = DM_STORE_BINARY + rootName;
         String filename = rootName + ".pdf";
@@ -56,7 +56,7 @@ public class TestFixture {
             .build();
     }
 
-    public static DocumentDto documentDto(String rootName) {
+    public static DocumentDto newDocumentDto(String rootName) {
         String url = DM_STORE_DOCUMENTS + rootName;
         String binaryUrl = DM_STORE_BINARY + rootName;
         String filename = rootName + ".pdf";

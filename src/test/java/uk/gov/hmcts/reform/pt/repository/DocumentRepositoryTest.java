@@ -35,7 +35,7 @@ class DocumentRepositoryTest extends AbstractRepositoryTest<DocumentRepository> 
             .build();
         ptCaseRepository.save(ptCase);
 
-        DocumentEntity document = TestFixture.documentEntity("rent-notice", DocumentType.NEW_RENT_INCREASE_NOTICE);
+        DocumentEntity document = TestFixture.newDocumentEntity("rent-notice", DocumentType.NEW_RENT_INCREASE_NOTICE);
         document.setPtCase(ptCase);
 
         DocumentEntity saved = repository.save(document);
@@ -43,9 +43,9 @@ class DocumentRepositoryTest extends AbstractRepositoryTest<DocumentRepository> 
         Optional<DocumentEntity> result = repository.findById(saved.getId());
 
         assertThat(result).isPresent();
-        assertThat(result.get().getUrl()).isEqualTo(TestFixture.urlWith("rent-notice"));
+        assertThat(result.get().getUrl()).isEqualTo(TestFixture.docStoreUrlFor("rent-notice"));
         assertThat(result.get().getFileName()).isEqualTo("rent-notice.pdf");
-        assertThat(result.get().getBinaryUrl()).isEqualTo(TestFixture.binaryUrlWith("rent-notice"));
+        assertThat(result.get().getBinaryUrl()).isEqualTo(TestFixture.binaryStoreUrlFor("rent-notice"));
         assertThat(result.get().getContentType()).isEqualTo("application/pdf");
         assertThat(result.get().getDescription()).isEqualTo("New rent increase notice");
         assertThat(result.get().getSize()).isEqualTo(2048L);
