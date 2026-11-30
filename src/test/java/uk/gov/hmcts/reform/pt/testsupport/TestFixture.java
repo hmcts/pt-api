@@ -7,6 +7,8 @@ import uk.gov.hmcts.reform.pt.ccd.domain.UploadedDocument;
 import uk.gov.hmcts.reform.pt.dto.DocumentDto;
 import uk.gov.hmcts.reform.pt.entity.DocumentEntity;
 
+import static uk.gov.hmcts.reform.pt.ccd.domain.CaseFileCategory.UNCATEGORISED_DOCUMENTS;
+
 public class TestFixture {
 
     public static final String DM_STORE_DOCUMENTS = "http://dm-store/documents/";
@@ -44,6 +46,8 @@ public class TestFixture {
 
         return DocumentEntity.builder()
             .documentType(documentType)
+            .description(documentType.getLabel())
+            .categoryId(UNCATEGORISED_DOCUMENTS.getId())
             .binaryUrl(binaryUrl)
             .url(url)
             .fileName(filename)
