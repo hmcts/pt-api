@@ -677,6 +677,8 @@ class ApplicationMapperTest {
             .parties(List.of(landlord))
             .casePropertyDetails(CasePropertyDetailsEntity.builder()
                                 .respondentPropertyDetails(respondentPropertyDetails)
+                                .decisionWithoutHearing(YesOrNo.NO)
+                                .decisionWithoutHearingReason("The tenant's account is disputed")
                                 .build())
             .build();
 
@@ -689,6 +691,9 @@ class ApplicationMapperTest {
         assertThat(result.getRespondToTenantAnswersAboutPropertyDetails()).isEqualTo(YesOrNo.YES);
         assertThat(result.getRespondToTenantAnswersAboutPropertyDetailsDescription())
             .isEqualTo("The property has two bedrooms, not three");
+        assertThat(result.getDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
+        assertThat(result.getDecisionWithoutHearingReason())
+            .isEqualTo("The tenant's account is disputed");
         assertThat(result.getLandlordPhoneNumber()).isEqualTo("01234567890");
         assertThat(result.getTenancyDetailsResponseEvidence()).isEmpty();
         assertThat(result.getPropertyDetailsResponseEvidence()).isEmpty();

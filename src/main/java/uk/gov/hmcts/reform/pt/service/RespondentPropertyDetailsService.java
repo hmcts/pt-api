@@ -3,12 +3,14 @@ package uk.gov.hmcts.reform.pt.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import uk.gov.hmcts.ccd.sdk.type.YesOrNo;
 import uk.gov.hmcts.reform.pt.ccd.domain.LandlordResponse;
 import uk.gov.hmcts.reform.pt.entity.CasePropertyDetailsEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 import uk.gov.hmcts.reform.pt.entity.RespondentPropertyDetailsEntity;
 import uk.gov.hmcts.reform.pt.repository.RespondentPropertyDetailsRepository;
 
+import static uk.gov.hmcts.reform.pt.util.NullSafeSetter.setIfElseNull;
 import static uk.gov.hmcts.reform.pt.util.NullSafeSetter.setIfNotNull;
 
 @Service
@@ -43,6 +45,13 @@ public class RespondentPropertyDetailsService {
             landlordResponse.getRespondToTenantAnswersAboutPropertyDetailsDescription(),
             entity::setRespondToTenantAnswersAboutPropertyDetailsDescription
         );
+        YesOrNo decisionWithoutHearing = landlordResponse.getDecisionWithoutHearing();
+        if (decisionWithoutHearing != null) {
+            casePropertyDetails.setDecisionWithoutHearing(decisionWithoutHearing);
+            setIfElseNull(() -> decisionWithoutHearing == YesOrNo.NO,
+                          landlordResponse::getDecisionWithoutHearingReason,
+                          casePropertyDetails::setDecisionWithoutHearingReason);
+        }
         entity.setCasePropertyDetails(casePropertyDetails);
 
         respondentPropertyDetailsRepository.save(entity);
