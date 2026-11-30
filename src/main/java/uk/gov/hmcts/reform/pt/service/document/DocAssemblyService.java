@@ -31,11 +31,16 @@ public class DocAssemblyService {
         this.authTokenGenerator = authTokenGenerator;
     }
 
-    public String generateDocument(FormPayload formPayload, String templateId,
+    public String generateDocument(FormPayload formPayload, DocumentTemplate template,
                                    OutputType outputType, String outputFilename) {
         if (formPayload == null) {
             throw new IllegalArgumentException("formPayload cannot be null");
         }
+        if (template == null) {
+            throw new IllegalArgumentException("template cannot be null");
+        }
+
+        String templateId = template.getTemplateId();
 
         DocAssemblyRequest request = DocAssemblyRequest.builder()
             .templateId(templateId)
