@@ -666,6 +666,8 @@ class ApplicationMapperTest {
             .respondToTenantAnswersAboutTenancyDetailsDescription("Tenancy started in March, not January")
             .respondToTenantAnswersAboutPropertyDetails(YesOrNo.YES)
             .respondToTenantAnswersAboutPropertyDetailsDescription("The property has two bedrooms, not three")
+            .agreeWithRentProposedByTenant(YesOrNo.NO)
+            .landlordProposedRentAmountAndReasons("950 a month, in line with similar flats nearby")
             .build();
 
         CasePartyEntity landlord = CasePartyEntity.builder()
@@ -691,6 +693,9 @@ class ApplicationMapperTest {
         assertThat(result.getRespondToTenantAnswersAboutPropertyDetails()).isEqualTo(YesOrNo.YES);
         assertThat(result.getRespondToTenantAnswersAboutPropertyDetailsDescription())
             .isEqualTo("The property has two bedrooms, not three");
+        assertThat(result.getAgreeWithRentProposedByTenant()).isEqualTo(YesOrNo.NO);
+        assertThat(result.getLandlordProposedRentAmountAndReasons())
+            .isEqualTo("950 a month, in line with similar flats nearby");
         assertThat(result.getDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
         assertThat(result.getDecisionWithoutHearingReason())
             .isEqualTo("The tenant's account is disputed");
