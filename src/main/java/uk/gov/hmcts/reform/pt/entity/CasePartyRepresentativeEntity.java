@@ -28,7 +28,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "case_party_representative")
-public class CasePartyRepresentativeEntity extends AuditableEntity {
+public class CasePartyRepresentativeEntity extends AbstractAddressEntity {
     private LocalDateTime startDate;
     private LocalDateTime endDate;
 
@@ -46,27 +46,6 @@ public class CasePartyRepresentativeEntity extends AuditableEntity {
 
     @Column(length = 16)
     private String phoneNumber;
-
-    @Column(name = "address_line_1", length = 100)
-    private String addressLine1;
-
-    @Column(name = "address_line_2", length = 100)
-    private String addressLine2;
-
-    @Column(name = "address_line_3", length = 100)
-    private String addressLine3;
-
-    @Column(length = 100)
-    private String townCity;
-
-    @Column(length = 100)
-    private String county;
-
-    @Column(name = "post_code", length = 16)
-    private String postcode;
-
-    @Column(length = 100)
-    private String country;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
