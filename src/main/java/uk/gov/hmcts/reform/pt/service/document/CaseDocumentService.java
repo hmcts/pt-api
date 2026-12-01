@@ -1,7 +1,7 @@
 package uk.gov.hmcts.reform.pt.service.document;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.authorisation.generators.AuthTokenGenerator;
 import uk.gov.hmcts.reform.ccd.document.am.feign.CaseDocumentClientApi;
@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class CaseDocumentService {
 
@@ -25,6 +24,18 @@ public class CaseDocumentService {
     private final IdamTokenProvider systemUpdateUserTokenProvider;
     private final AuthTokenGenerator authTokenGenerator;
     private final SecurityContextService securityContextService;
+
+    public CaseDocumentService(
+        CaseDocumentClientApi caseDocumentClientApi,
+        @Qualifier("systemUpdateUserTokenProvider") IdamTokenProvider systemUpdateUserTokenProvider,
+        AuthTokenGenerator authTokenGenerator,
+        SecurityContextService securityContextService
+    ) {
+        this.caseDocumentClientApi = caseDocumentClientApi;
+        this.systemUpdateUserTokenProvider = systemUpdateUserTokenProvider;
+        this.authTokenGenerator = authTokenGenerator;
+        this.securityContextService = securityContextService;
+    }
 
     public void attachToCase(String documentUrl, long caseReference) {
         UUID documentId = extractDocumentId(documentUrl);
