@@ -39,7 +39,10 @@ public enum DocumentType implements HasLabel {
     EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS("Evidence supporting response to tenancy details"),
 
     @JsonProperty("evidenceSupportingResponseToPropertyDetails")
-    EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS("Evidence supporting response to property details");
+    EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS("Evidence supporting response to property details"),
+
+    @JsonProperty("evidenceSupportingResponseToProposedRent")
+    EVIDENCE_SUPPORTING_RESPONSE_TO_PROPOSED_RENT("evidence supporting response to proposed rent");
 
     private final String label;
 }

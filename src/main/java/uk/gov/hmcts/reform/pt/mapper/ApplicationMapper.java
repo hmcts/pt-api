@@ -276,8 +276,10 @@ public class ApplicationMapper {
             findDocumentsOfTypeAndMap(DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS, ptCaseEntity);
         List<DocumentDto> propertyDetailsResponseEvidence =
             findDocumentsOfTypeAndMap(DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS, ptCaseEntity);
+        List<DocumentDto> proposedRentResponseEvidence =
+            findDocumentsOfTypeAndMap(DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPOSED_RENT, ptCaseEntity);
         if (respondentPropertyDetails == null && respondent == null && tenancyDetailsResponseEvidence.isEmpty()
-            && propertyDetailsResponseEvidence.isEmpty()) {
+            && propertyDetailsResponseEvidence.isEmpty()&& proposedRentResponseEvidence.isEmpty()) {
             return null;
         }
 
@@ -309,6 +311,7 @@ public class ApplicationMapper {
             .landlordPhoneNumber(get(respondent, CasePartyEntity::getPhoneNumber))
             .tenancyDetailsResponseEvidence(tenancyDetailsResponseEvidence)
             .propertyDetailsResponseEvidence(propertyDetailsResponseEvidence)
+            .proposedRentResponseEvidence(proposedRentResponseEvidence)
             .build();
     }
 

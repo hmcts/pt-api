@@ -43,7 +43,8 @@ public class PTCaseService {
     private static final Set<DocumentType> RESPONDENT_DOCUMENT_TYPES =
         EnumSet.of(
             DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS,
-            DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS
+            DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS,
+            DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPOSED_RENT
         );
 
     private final CasePartyService casePartyService;

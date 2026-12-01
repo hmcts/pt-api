@@ -1052,7 +1052,8 @@ class PTCaseServiceTest {
                 caseReference,
                 Set.of(
                     DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS,
-                    DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS
+                    DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS,
+                    DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPOSED_RENT
                 )
             );
             verify(documentService, never()).deleteDocument(anyLong(), anyLong());

@@ -726,6 +726,7 @@ class ApplicationMapperTest {
         assertThat(evidenceDto.getContentType()).isEqualTo(MediaType.APPLICATION_PDF_VALUE);
         assertThat(evidenceDto.getSize()).isEqualTo(2048L);
         assertThat(result.getPropertyDetailsResponseEvidence()).isEmpty();
+        assertThat(result.getProposedRentResponseEvidence()).isEmpty();
     }
 
     @Test
@@ -745,12 +746,62 @@ class ApplicationMapperTest {
         assertThat(result.getLandlordPhoneNumber()).isNull();
         assertThat(result.getTenancyDetailsResponseEvidence()).isEmpty();
         assertThat(result.getPropertyDetailsResponseEvidence()).hasSize(1);
+        assertThat(result.getProposedRentResponseEvidence()).isEmpty();
         DocumentDto evidenceDto = result.getPropertyDetailsResponseEvidence().getFirst();
         assertThat(evidenceDto.getUrl()).isEqualTo(TestFixture.docStoreUrlFor("property-evidence"));
         assertThat(evidenceDto.getBinaryUrl()).isEqualTo(TestFixture.binaryStoreUrlFor("property-evidence"));
         assertThat(evidenceDto.getFilename()).isEqualTo("property-evidence.pdf");
         assertThat(evidenceDto.getContentType()).isEqualTo(MediaType.APPLICATION_PDF_VALUE);
         assertThat(evidenceDto.getSize()).isEqualTo(2048L);
+    }
+
+    @Test
+    void shouldMapLandlordProposedRentEvidenceWhenRespondentPropertyDetailsAbsent() {
+        DocumentEntity evidence = DocumentEntity.builder()
+            .documentType(DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPOSED_RENT)
+            .url("http://dm-store/doc/proposed-rent-evidence")
+            .binaryUrl("http://dm-store/doc/proposed-rent-evidence/binary")
+            .fileName("proposed-rent-evidence.pdf")
+            .contentType(MediaType.APPLICATION_PDF_VALUE)
+            .size(1024L)
+            .build();
+
+        PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
+            .casePropertyDetails(CasePropertyDetailsEntity.builder().build())
+            .documents(List.of(evidence))
+            .build();
+
+        LandlordResponseDto result = ApplicationMapper.mapLandlordResponse(ptCaseEntity);
+
+        assertThat(result).isNotNull();
+        assertThat(result.getLandlordPhoneNumber()).isNull();
+        assertThat(result.getTenancyDetailsResponseEvidence()).isEmpty();
+        assertThat(result.getPropertyDetailsResponseEvidence()).isEmpty();
+        assertThat(result.getProposedRentResponseEvidence()).hasSize(1);
+        DocumentDto evidenceDto = result.getProposedRentResponseEvidence().getFirst();
+        assertThat(evidenceDto.getUrl()).isEqualTo("http://dm-store/doc/proposed-rent-evidence");
+        assertThat(evidenceDto.getBinaryUrl()).isEqualTo("http://dm-store/doc/proposed-rent-evidence/binary");
+        assertThat(evidenceDto.getFilename()).isEqualTo("proposed-rent-evidence.pdf");
+        assertThat(evidenceDto.getContentType()).isEqualTo(MediaType.APPLICATION_PDF_VALUE);
+        assertThat(evidenceDto.getSize()).isEqualTo(1024L);
+    }
+
+    @Test
+    void shouldNotMapTenantProposedRentEvidenceAsLandlordEvidence() {
+        // The tenant's own proposed-rent evidence must never show up on the landlord's page
+        DocumentEntity tenantEvidence = DocumentEntity.builder()
+            .documentType(DocumentType.TENANT_PROPOSED_MARKET_RENT_EVIDENCE)
+            .url("http://dm-store/doc/tenant-rent-evidence")
+            .binaryUrl("http://dm-store/doc/tenant-rent-evidence/binary")
+            .fileName("tenant-rent-evidence.pdf")
+            .build();
+
+        PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
+            .casePropertyDetails(CasePropertyDetailsEntity.builder().build())
+            .documents(List.of(tenantEvidence))
+            .build();
+
+        assertThat(ApplicationMapper.mapLandlordResponse(ptCaseEntity)).isNull();
     }
 
     @Test
@@ -771,6 +822,7 @@ class ApplicationMapperTest {
         assertThat(result.getLandlordPhoneNumber()).isEqualTo("01234567890");
         assertThat(result.getRespondToTenantAnswersAboutTenancyDetails()).isNull();
         assertThat(result.getTenancyDetailsResponseEvidence()).isEmpty();
+        assertThat(result.getProposedRentResponseEvidence()).isEmpty();
     }
 
     @Test

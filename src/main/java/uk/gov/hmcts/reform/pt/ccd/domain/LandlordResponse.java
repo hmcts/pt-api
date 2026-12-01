@@ -72,4 +72,11 @@ public class LandlordResponse {
     )
     @Builder.Default
     private List<ListValue<UploadedDocument>> propertyDetailsResponseEvidence = new ArrayList<>();
+
+    @CCD(
+        label = "Evidence supporting response to proposed rent",
+        access = {CitizenAccess.class}
+    )
+    @Builder.Default
+    private List<ListValue<UploadedDocument>> proposedRentResponseEvidence = new ArrayList<>();
 }
