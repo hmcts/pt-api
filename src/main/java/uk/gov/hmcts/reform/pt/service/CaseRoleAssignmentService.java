@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.pt.service;
 
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.authorisation.generators.AuthTokenGenerator;
 import uk.gov.hmcts.reform.ccd.client.CaseAssignmentApi;
@@ -13,12 +13,21 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-@RequiredArgsConstructor
 public class CaseRoleAssignmentService {
 
     private final CaseAssignmentApi caseAssignmentApi;
     private final AuthTokenGenerator authTokenGenerator;
-    private final IdamTokenProvider idamTokenProvider;
+    private final IdamTokenProvider systemUpdateUserTokenProvider;
+
+    public CaseRoleAssignmentService(
+        CaseAssignmentApi caseAssignmentApi,
+        AuthTokenGenerator authTokenGenerator,
+        @Qualifier("systemUpdateUserTokenProvider") IdamTokenProvider systemUpdateUserTokenProvider
+    ) {
+        this.caseAssignmentApi = caseAssignmentApi;
+        this.authTokenGenerator = authTokenGenerator;
+        this.systemUpdateUserTokenProvider = systemUpdateUserTokenProvider;
+    }
 
     public void assignCaseRole(long caseReference, UUID userId, UserRole role) {
         CaseAssignmentUserRolesRequest request = CaseAssignmentUserRolesRequest.builder()
@@ -31,7 +40,7 @@ public class CaseRoleAssignmentService {
             .build();
 
         caseAssignmentApi.addCaseUserRoles(
-            idamTokenProvider.getAuthToken(),
+            systemUpdateUserTokenProvider.getAuthToken(),
             authTokenGenerator.generate(),
             request);
     }
