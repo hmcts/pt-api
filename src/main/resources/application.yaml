@@ -50,7 +50,7 @@ spring:
     name: pt api
   datasource:
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://${PT_DB_HOST:localhost}:${DB_PORT:5432}/${PT_DB_NAME:pt}${PT_DB_OPTIONS:}
+    url: jdbc:postgresql://${PT_DB_HOST:localhost}:${PT_DB_PORT:5432}/${PT_DB_NAME:pt}${PT_DB_OPTIONS:}
     username: ${PT_DB_USER_NAME:postgres}
     password: ${PT_DB_PASSWORD:}
     properties:
