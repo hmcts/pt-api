@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import uk.gov.hmcts.reform.pt.ccd.domain.DocumentType;
 import uk.gov.hmcts.reform.pt.entity.DocumentEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
+import uk.gov.hmcts.reform.pt.testsupport.TestFixture;
 
 import java.util.Optional;
 
@@ -34,28 +35,20 @@ class DocumentRepositoryTest extends AbstractRepositoryTest<DocumentRepository> 
             .build();
         ptCaseRepository.save(ptCase);
 
-        DocumentEntity document = DocumentEntity.builder()
-            .url("http://dm-store/doc/123")
-            .fileName("rent_notice.pdf")
-            .binaryUrl("http://dm-store/doc/123/binary")
-            .contentType("application/pdf")
-            .description(DocumentType.NEW_RENT_INCREASE_NOTICE.getLabel())
-            .size(1024L)
-            .categoryId(UNCATEGORISED_DOCUMENTS.getId())
-            .documentType(DocumentType.NEW_RENT_INCREASE_NOTICE)
-            .ptCase(ptCase)
-            .build();
+        DocumentEntity document = TestFixture.newDocumentEntity("rent-notice", DocumentType.NEW_RENT_INCREASE_NOTICE);
+        document.setPtCase(ptCase);
+
         DocumentEntity saved = repository.save(document);
 
         Optional<DocumentEntity> result = repository.findById(saved.getId());
 
         assertThat(result).isPresent();
-        assertThat(result.get().getUrl()).isEqualTo("http://dm-store/doc/123");
-        assertThat(result.get().getFileName()).isEqualTo("rent_notice.pdf");
-        assertThat(result.get().getBinaryUrl()).isEqualTo("http://dm-store/doc/123/binary");
+        assertThat(result.get().getUrl()).isEqualTo(TestFixture.docStoreUrlFor("rent-notice"));
+        assertThat(result.get().getFileName()).isEqualTo("rent-notice.pdf");
+        assertThat(result.get().getBinaryUrl()).isEqualTo(TestFixture.binaryStoreUrlFor("rent-notice"));
         assertThat(result.get().getContentType()).isEqualTo("application/pdf");
         assertThat(result.get().getDescription()).isEqualTo("New rent increase notice");
-        assertThat(result.get().getSize()).isEqualTo(1024L);
+        assertThat(result.get().getSize()).isEqualTo(2048L);
         assertThat(result.get().getCategoryId()).isEqualTo(UNCATEGORISED_DOCUMENTS.getId());
         assertThat(result.get().getDocumentType()).isEqualTo(DocumentType.NEW_RENT_INCREASE_NOTICE);
         assertThat(result.get().getPtCase().getCaseReference()).isEqualTo(caseReference);
