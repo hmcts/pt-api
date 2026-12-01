@@ -62,17 +62,17 @@ public class CasePropertyDetailsEntity extends AuditableEntity {
     @Column(length = 500)
     private String otherMethodOfRentDetails;
 
-    @Column(length = 200)
+    @Column(length = 500)
     private String floorplanManualDetails;
 
-    @Column(length = 200)
+    @Column(length = 500)
     private String propertyIndoorFeatures;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     private YesOrNo sharePropertyWithLandlord;
 
-    @Column(length = 32)
+    @Column(length = 500)
     private String sharePropertyWithLandlordDetails;
 
     @Enumerated(EnumType.STRING)
