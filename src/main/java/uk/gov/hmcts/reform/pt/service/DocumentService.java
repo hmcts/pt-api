@@ -95,6 +95,11 @@ public class DocumentService {
             details.getPropertyDetailsResponseEvidence(),
             ptCaseEntity
         );
+        this.updateMultipleDocuments(
+            DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPOSED_RENT,
+            details.getProposedRentResponseEvidence(),
+            ptCaseEntity
+        );
     }
 
     @Transactional
