@@ -116,20 +116,25 @@ class CasePartyRepresentativeServiceTest {
     }
 
     @Test
-    @DisplayName("Should delete the landlord representative when present")
+    @DisplayName("Should remove the landlord representative from the party when present")
     void removeRepresentativeForPartyDeletes() {
         CasePartyRepresentativeEntity existing = representativeOfType(landlordRepType);
+        CasePartyRepresentativeEntity retained = representativeOfType(landlordRepType);
+        CasePartyEntity party = partyWith(existing, retained);
 
-        service.removeRepresentativeForParty(partyWith(existing), LANDLORD_REPRESENTATIVE);
+        service.removeRepresentativeForParty(party, LANDLORD_REPRESENTATIVE);
 
+        assertThat(party.getRepresentatives()).containsExactly(retained);
         verify(casePartyRepresentativeRepository).delete(existing);
     }
 
     @Test
     @DisplayName("Should not delete anything when the party has no representative")
     void removeRepresentativeForPartyNoneExists() {
-        service.removeRepresentativeForParty(partyWith(), LANDLORD_REPRESENTATIVE);
+        CasePartyEntity party = partyWith();
+        service.removeRepresentativeForParty(party, LANDLORD_REPRESENTATIVE);
 
+        assertThat(party.getRepresentatives()).isEmpty();
         verify(casePartyRepresentativeRepository, never()).delete(any());
     }
 

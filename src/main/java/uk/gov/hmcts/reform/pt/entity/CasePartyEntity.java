@@ -100,7 +100,7 @@ public class CasePartyEntity extends AuditableEntity {
     @Column(length = 500)
     private String extraSupportRequiredDetails;
 
-    @OneToMany(mappedBy = "party", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "party", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     @Builder.Default
     private List<CasePartyRepresentativeEntity> representatives = new ArrayList<>();

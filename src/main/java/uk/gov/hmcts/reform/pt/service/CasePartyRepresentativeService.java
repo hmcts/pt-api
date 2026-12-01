@@ -58,7 +58,10 @@ public class CasePartyRepresentativeService {
     @Transactional
     public void removeRepresentativeForParty(CasePartyEntity representee, RepresentativeType representativeType) {
         getRepresentativeForPartyByType(representee, representativeType)
-            .ifPresent(casePartyRepresentativeRepository::delete);
+            .ifPresent(representative -> {
+                representee.getRepresentatives().remove(representative);
+                casePartyRepresentativeRepository.delete(representative);
+            });
     }
 
     @Transactional
