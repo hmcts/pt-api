@@ -302,6 +302,13 @@ public class ApplicationMapper {
                     respondentPropertyDetails,
                     RespondentPropertyDetailsEntity::getRespondToTenantAnswersAboutPropertyDetailsDescription
                 ))
+            .agreeWithRentProposedByTenant(
+                get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getAgreeWithRentProposedByTenant))
+            .landlordProposedRentAmountAndReasons(
+                get(
+                    respondentPropertyDetails,
+                    RespondentPropertyDetailsEntity::getLandlordProposedRentAmountAndReasons
+                ))
             .decisionWithoutHearing(
                 get(casePropertyDetails, CasePropertyDetailsEntity::getDecisionWithoutHearing))
             .decisionWithoutHearingReason(
