@@ -336,6 +336,29 @@ class DocumentServiceTest {
         }
 
         @Test
+        @DisplayName("Should update document for landlord response when proposed rent evidence is present")
+        void updateDocumentsForLandlordResponseUpdatesProposedRentDocument() {
+            PTCaseEntity ptCase = caseWithDocuments();
+
+            UploadedDocument evidenceDoc =
+                TestFixture.newUploadDoc("proposed-rent",
+                                         DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPOSED_RENT);
+
+            LandlordResponse details = LandlordResponse.builder()
+                .proposedRentResponseEvidence(singleItemList(evidenceDoc))
+                .build();
+
+            documentService.updateDocumentsForLandlordResponse(details, ptCase);
+
+            DocumentEntity savedDoc = captureSingleSave();
+            assertRequiredDocumentEntityProperties(
+                ptCase,
+                evidenceDoc,
+                savedDoc
+            );
+        }
+
+        @Test
         @DisplayName("Should update document for tenancy agreement details when evidence document is present")
         void updateDocumentsForTenancyAgreementDetailsUpdatesDocument() {
             PTCaseEntity ptCase = caseWithDocuments();
