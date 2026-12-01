@@ -24,6 +24,9 @@ public class CaseType implements CCDConfig<PTCase, State, UserRole> {
     private static final String JURISDICTION_NAME = "Property Tribunal";
     private static final String JURISDICTION_DESCRIPTION = "Property Tribunal Jurisdiction";
 
+    @Value("${hmcts.hmctsOrgId}")
+    private String hmctsServiceId;
+
     @Value("${caseApi.url}")
     private String caseApiUrl;
 
@@ -51,8 +54,9 @@ public class CaseType implements CCDConfig<PTCase, State, UserRole> {
 
         builder.caseType(getCaseType(), getCaseTypeName(), CASE_TYPE_DESCRIPTION);
         builder.jurisdiction(JURISDICTION_ID, JURISDICTION_NAME, JURISDICTION_DESCRIPTION);
+        builder.hmctsServiceId(hmctsServiceId);
 
-        var label = "Applicant First Name";
+        final String label = "Applicant First Name";
         builder.searchInputFields()
             .field(PTCase::getApplicantFirstName, label);
         builder.searchCasesFields()
