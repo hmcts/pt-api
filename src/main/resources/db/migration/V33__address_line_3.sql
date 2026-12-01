@@ -1,18 +1,12 @@
 ALTER TABLE case_property_address
   ADD COLUMN address_line_3 VARCHAR(100),
   ADD COLUMN country VARCHAR(100),
-  ALTER COLUMN post_code TYPE VARCHAR(16),
-  ALTER COLUMN address_line_1 SET NOT NULL,
-  ALTER COLUMN town_city SET NOT NULL,
-  ALTER COLUMN post_code SET NOT NULL;
+  ALTER COLUMN post_code TYPE VARCHAR(16);
 
 ALTER TABLE case_party_address
   ADD COLUMN address_line_3 VARCHAR(100),
   ADD COLUMN country VARCHAR(100),
-  ALTER COLUMN post_code TYPE VARCHAR(16),
-  ALTER COLUMN address_line_1 SET NOT NULL,
-  ALTER COLUMN town_city SET NOT NULL,
-  ALTER COLUMN post_code SET NOT NULL;
+  ALTER COLUMN post_code TYPE VARCHAR(16);
 
 ALTER TABLE case_party
   ADD COLUMN contact_by_phone YES_NO,
@@ -47,9 +41,6 @@ ALTER TABLE tenancy_details
 
 ALTER TABLE notice_of_rent_change
   RENAME COLUMN notice_not_legally_valid_details TO notice_not_legally_valid_reason;
-
-ALTER TABLE notice_of_rent_change
-  ALTER COLUMN received_landlord_notice_proposing_new_rent SET NOT NULL;
 
 ALTER TABLE fee_help_with_fees
   ADD COLUMN applied_for_help_with_fees YES_NO NOT NULL,

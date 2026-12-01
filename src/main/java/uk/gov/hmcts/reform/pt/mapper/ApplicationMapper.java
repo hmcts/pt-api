@@ -273,6 +273,7 @@ public class ApplicationMapper {
 
     public static LandlordResponseDto mapLandlordResponse(PTCaseEntity ptCaseEntity) {
         RespondentPropertyDetailsEntity respondentPropertyDetails = respondentPropertyDetailsOf(ptCaseEntity);
+        CasePropertyDetailsEntity casePropertyDetails = ptCaseEntity.getCasePropertyDetails();
         CasePartyEntity respondent = getPartyWithRole(ptCaseEntity, PartyRole.LANDLORD);
         List<DocumentDto> tenancyDetailsResponseEvidence =
             findDocumentsOfTypeAndMap(DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS, ptCaseEntity);
@@ -304,6 +305,10 @@ public class ApplicationMapper {
                     respondentPropertyDetails,
                     RespondentPropertyDetailsEntity::getRespondToTenantAnswersAboutPropertyDetailsDescription
                 ))
+            .decisionWithoutHearing(
+                get(casePropertyDetails, CasePropertyDetailsEntity::getDecisionWithoutHearing))
+            .decisionWithoutHearingReason(
+                get(casePropertyDetails, CasePropertyDetailsEntity::getDecisionWithoutHearingReason))
             .landlordPhoneNumber(get(respondent, CasePartyEntity::getPhoneNumber))
             .tenancyDetailsResponseEvidence(tenancyDetailsResponseEvidence)
             .propertyDetailsResponseEvidence(propertyDetailsResponseEvidence)

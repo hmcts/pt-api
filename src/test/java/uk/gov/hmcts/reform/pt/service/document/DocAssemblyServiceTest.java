@@ -31,13 +31,13 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static uk.gov.hmcts.reform.pt.service.document.DocumentTemplate.MR1_FORM;
 
 @ExtendWith(MockitoExtension.class)
 class DocAssemblyServiceTest {
 
     private static final String SYSTEM_USER_TOKEN = "Bearer system-user-token";
     private static final String SERVICE_AUTH_TOKEN = "service-auth-token";
-    private static final String TEMPLATE_ID = "PT-TEST-TEMPLATE.docx";
     private static final String OUTPUT_FILENAME = "generated-document.pdf";
     private static final String DOCUMENT_URL =
         "http://ccd-case-document-am-api/cases/documents/6f1b1c2e-3a4d-4b5c-8d9e-0f1a2b3c4d5e";
@@ -71,7 +71,7 @@ class DocAssemblyServiceTest {
                                              any(DocAssemblyRequest.class)))
             .thenReturn(response);
 
-        String result = docAssemblyService.generateDocument(formPayload, TEMPLATE_ID, OutputType.PDF,
+        String result = docAssemblyService.generateDocument(formPayload, MR1_FORM, OutputType.PDF,
                                                             OUTPUT_FILENAME);
 
         assertThat(result).isEqualTo(DOCUMENT_URL);
@@ -86,13 +86,13 @@ class DocAssemblyServiceTest {
                                              any(DocAssemblyRequest.class)))
             .thenReturn(response);
 
-        docAssemblyService.generateDocument(formPayload, TEMPLATE_ID, OutputType.PDF, OUTPUT_FILENAME);
+        docAssemblyService.generateDocument(formPayload, MR1_FORM, OutputType.PDF, OUTPUT_FILENAME);
 
         ArgumentCaptor<DocAssemblyRequest> captor = ArgumentCaptor.forClass(DocAssemblyRequest.class);
         verify(docAssemblyClient).generateOrder(eq(SYSTEM_USER_TOKEN), eq(SERVICE_AUTH_TOKEN), captor.capture());
         DocAssemblyRequest request = captor.getValue();
         assertThat(new String(Base64.getDecoder().decode(request.getTemplateId()), StandardCharsets.UTF_8))
-            .isEqualTo(TEMPLATE_ID);
+            .isEqualTo(MR1_FORM.getTemplateId());
         assertThat(request.getOutputType()).isEqualTo(OutputType.PDF);
         assertThat(request.getFormPayload()).isSameAs(formPayload);
         assertThat(request.getOutputFilename()).isEqualTo(OUTPUT_FILENAME);
@@ -104,7 +104,7 @@ class DocAssemblyServiceTest {
     @Test
     @DisplayName("Should reject a null payload without calling Doc Assembly")
     void rejectsNullPayload() {
-        assertThatThrownBy(() -> docAssemblyService.generateDocument(null, TEMPLATE_ID, OutputType.PDF,
+        assertThatThrownBy(() -> docAssemblyService.generateDocument(null, MR1_FORM, OutputType.PDF,
                                                                      OUTPUT_FILENAME))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessage("formPayload cannot be null");
@@ -122,10 +122,10 @@ class DocAssemblyServiceTest {
                                              any(DocAssemblyRequest.class)))
             .thenThrow(failure);
 
-        assertThatThrownBy(() -> docAssemblyService.generateDocument(formPayload, TEMPLATE_ID, OutputType.PDF,
+        assertThatThrownBy(() -> docAssemblyService.generateDocument(formPayload, MR1_FORM, OutputType.PDF,
                                                                      OUTPUT_FILENAME))
             .isInstanceOf(DocAssemblyException.class)
-            .hasMessage("Document generation failed for template " + TEMPLATE_ID)
+            .hasMessage("Document generation failed for template " + MR1_FORM.getTemplateId())
             .hasCause(failure);
     }
 
@@ -139,10 +139,21 @@ class DocAssemblyServiceTest {
                                              any(DocAssemblyRequest.class)))
             .thenReturn(response);
 
-        assertThatThrownBy(() -> docAssemblyService.generateDocument(formPayload, TEMPLATE_ID, OutputType.PDF,
+        assertThatThrownBy(() -> docAssemblyService.generateDocument(formPayload, MR1_FORM, OutputType.PDF,
                                                                      OUTPUT_FILENAME))
             .isInstanceOf(DocAssemblyException.class)
-            .hasMessage("No document URL returned from Doc Assembly for template " + TEMPLATE_ID);
+            .hasMessage("No document URL returned from Doc Assembly for template " + MR1_FORM.getTemplateId());
+    }
+
+    @Test
+    @DisplayName("Should reject a null template without calling Doc Assembly")
+    void rejectsNullTemplate() {
+        assertThatThrownBy(() -> docAssemblyService.generateDocument(formPayload, null, OutputType.PDF,
+                                                                     OUTPUT_FILENAME))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("template cannot be null");
+
+        verifyNoInteractions(docAssemblyClient);
     }
 
     private void stubTokens() {
