@@ -10,6 +10,7 @@ import uk.gov.hmcts.reform.pt.ccd.accesscontrol.UserRole;
 
 import static java.lang.System.getenv;
 import static java.util.Optional.ofNullable;
+import static uk.gov.hmcts.reform.pt.ccd.domain.State.AWAITING_SUBMISSION_TO_HMCTS;
 
 /**
  * Setup some common PT case type configuration.
@@ -48,6 +49,10 @@ public class CaseType implements CCDConfig<PTCase, State, UserRole> {
             .orElse(base);
     }
 
+    private static String stateNotEquals(State state) {
+        return "[STATE]!=\"%s\"".formatted(state.name());
+    }
+
     @Override
     public void configure(final ConfigBuilder<PTCase, State, UserRole> builder) {
         builder.setCallbackHost(caseApiUrl);
@@ -71,5 +76,11 @@ public class CaseType implements CCDConfig<PTCase, State, UserRole> {
 
         builder.tab("Example", "Example Tab")
             .field(PTCase::getApplicantFirstName);
+        builder.tab("serviceRequest", "Service Request")
+            .showCondition(stateNotEquals(AWAITING_SUBMISSION_TO_HMCTS))
+            .field("waysToPay");
+        builder.tab("paymentHistory", "Payment History")
+            .showCondition(stateNotEquals(AWAITING_SUBMISSION_TO_HMCTS))
+            .field(PTCase::getCasePaymentHistoryViewer);
     }
 }
