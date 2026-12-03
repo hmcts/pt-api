@@ -82,7 +82,7 @@ public interface CasePartyRepository extends JpaRepository<CasePartyEntity, Long
             pc.application_submitted_date AS submittedDate,
             cd.state                      AS state
         FROM case_party cp
-        JOIN case_party_access_code pac ON pac.case_party_id = cp.id
+        JOIN case_party_access pac ON pac.case_party_id = cp.id
         JOIN pt_case pc ON pc.id = cp.pt_case_id
         JOIN ccd.case_data cd ON cd.reference = pc.case_reference
         WHERE cp.idam_id = :idamId

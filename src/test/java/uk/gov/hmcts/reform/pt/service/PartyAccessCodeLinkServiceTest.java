@@ -10,11 +10,11 @@ import uk.gov.hmcts.reform.pt.ccd.accesscontrol.UserRole;
 import uk.gov.hmcts.reform.pt.ccd.domain.PartyRole;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
-import uk.gov.hmcts.reform.pt.entity.PartyAccessCodeEntity;
+import uk.gov.hmcts.reform.pt.entity.CasePartyAccessEntity;
 import uk.gov.hmcts.reform.pt.exception.AccessCodeAlreadyUsedException;
 import uk.gov.hmcts.reform.pt.exception.AccessCodeExpiredException;
 import uk.gov.hmcts.reform.pt.exception.InvalidAccessCodeException;
-import uk.gov.hmcts.reform.pt.repository.PartyAccessCodeRepository;
+import uk.gov.hmcts.reform.pt.repository.CasePartyAccessRepository;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -41,7 +41,7 @@ class PartyAccessCodeLinkServiceTest {
     private static final UUID USER_ID = UUID.randomUUID();
 
     @Mock
-    private PartyAccessCodeRepository repository;
+    private CasePartyAccessRepository repository;
 
     @Mock
     private PasswordEncoder encoder;
@@ -75,9 +75,9 @@ class PartyAccessCodeLinkServiceTest {
     @Test
     void shouldMatchTheCorrectCodeWhenCaseHasSeveral() {
         CasePartyEntity otherParty = party(2L, PartyRole.LANDLORD, null);
-        PartyAccessCodeEntity otherCode = accessCodeFor(otherParty, NOW.plusDays(1));
+        CasePartyAccessEntity otherCode = accessCodeFor(otherParty, NOW.plusDays(1));
         otherCode.setCode("other-hash");
-        PartyAccessCodeEntity landlordCode = accessCodeFor(landlord, NOW.plusDays(1));
+        CasePartyAccessEntity landlordCode = accessCodeFor(landlord, NOW.plusDays(1));
 
         when(repository.findAllByPtCaseCaseReference(CASE_REFERENCE)).thenReturn(List.of(otherCode, landlordCode));
         when(encoder.matches(ENTERED_CODE, "other-hash")).thenReturn(false);
@@ -161,7 +161,7 @@ class PartyAccessCodeLinkServiceTest {
 
     @Test
     void shouldLinkLandlordRecordUsageAndAssignCaseRole() {
-        PartyAccessCodeEntity accessCode = givenStoredCode(accessCodeFor(landlord, NOW.plusDays(1)));
+        CasePartyAccessEntity accessCode = givenStoredCode(accessCodeFor(landlord, NOW.plusDays(1)));
 
         service.linkPartyByAccessCode(CASE_REFERENCE, ENTERED_CODE, USER_ID);
 
@@ -172,7 +172,7 @@ class PartyAccessCodeLinkServiceTest {
 
     @Test
     void shouldRejectExpiredCode() {
-        PartyAccessCodeEntity accessCode = givenStoredCode(accessCodeFor(landlord, NOW));
+        CasePartyAccessEntity accessCode = givenStoredCode(accessCodeFor(landlord, NOW));
 
         assertThatThrownBy(() -> service.linkPartyByAccessCode(CASE_REFERENCE, ENTERED_CODE, USER_ID))
             .isInstanceOf(AccessCodeExpiredException.class);
@@ -188,13 +188,13 @@ class PartyAccessCodeLinkServiceTest {
         return party;
     }
 
-    private PartyAccessCodeEntity accessCodeFor(CasePartyEntity party, LocalDateTime expiresAt) {
-        return PartyAccessCodeEntity.builder()
+    private CasePartyAccessEntity accessCodeFor(CasePartyEntity party, LocalDateTime expiresAt) {
+        return CasePartyAccessEntity.builder()
             .ptCase(ptCase).party(party).code(STORED_HASH).expiresAt(expiresAt)
             .build();
     }
 
-    private PartyAccessCodeEntity givenStoredCode(PartyAccessCodeEntity accessCode) {
+    private CasePartyAccessEntity givenStoredCode(CasePartyAccessEntity accessCode) {
         when(repository.findAllByPtCaseCaseReference(CASE_REFERENCE)).thenReturn(List.of(accessCode));
         when(encoder.matches(ENTERED_CODE, STORED_HASH)).thenReturn(true);
         return accessCode;
@@ -205,7 +205,7 @@ class PartyAccessCodeLinkServiceTest {
         verify(caseRoleAssignmentService, never()).assignCaseRole(anyLong(), any(), any());
     }
 
-    private void verifyNotLinked(PartyAccessCodeEntity accessCode) {
+    private void verifyNotLinked(CasePartyAccessEntity accessCode) {
         assertThat(landlord.getIdamId()).isNull();
         assertThat(accessCode.getUsedAt()).isNull();
         verify(caseRoleAssignmentService, never()).assignCaseRole(anyLong(), any(), any());

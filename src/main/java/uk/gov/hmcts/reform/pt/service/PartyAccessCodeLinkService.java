@@ -7,11 +7,11 @@ import org.springframework.transaction.annotation.Transactional;
 import uk.gov.hmcts.reform.pt.ccd.accesscontrol.UserRole;
 import uk.gov.hmcts.reform.pt.ccd.domain.PartyRole;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
-import uk.gov.hmcts.reform.pt.entity.PartyAccessCodeEntity;
+import uk.gov.hmcts.reform.pt.entity.CasePartyAccessEntity;
 import uk.gov.hmcts.reform.pt.exception.AccessCodeAlreadyUsedException;
 import uk.gov.hmcts.reform.pt.exception.AccessCodeExpiredException;
 import uk.gov.hmcts.reform.pt.exception.InvalidAccessCodeException;
-import uk.gov.hmcts.reform.pt.repository.PartyAccessCodeRepository;
+import uk.gov.hmcts.reform.pt.repository.CasePartyAccessRepository;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -21,14 +21,14 @@ import java.util.UUID;
 @Service
 public class PartyAccessCodeLinkService {
 
-    private final PartyAccessCodeRepository repository;
+    private final CasePartyAccessRepository repository;
     private final PasswordEncoder encoder;
     private final CaseRoleAssignmentService caseRoleAssignmentService;
     private final Clock clock;
 
     @Transactional
     public void linkPartyByAccessCode(long caseReference, String enteredCode, UUID idamUserId) {
-        PartyAccessCodeEntity accessCode = repository.findAllByPtCaseCaseReference(caseReference)
+        CasePartyAccessEntity accessCode = repository.findAllByPtCaseCaseReference(caseReference)
             .stream()
             .filter(pac -> encoder.matches(enteredCode, pac.getCode()))
             .findFirst()
@@ -55,7 +55,7 @@ public class PartyAccessCodeLinkService {
         caseRoleAssignmentService.assignCaseRole(caseReference, idamUserId, UserRole.DEFENDANT);
     }
 
-    private static CasePartyEntity getParty(PartyAccessCodeEntity accessCode) {
+    private static CasePartyEntity getParty(CasePartyAccessEntity accessCode) {
         CasePartyEntity party = accessCode.getParty();
 
         // TODO: this check may need to be altered in future as
