@@ -353,7 +353,7 @@ project.tasks.named("generateCCDConfig") {
   environment 'SPRING_JPA_HIBERNATE_DDL_AUTO', 'none'
   environment 'PT_DB_USER_NAME', 'postgres'
   environment 'PT_DB_PASSWORD', 'postgres'
-  environment 'DB_PORT', '6432'
+  environment 'PT_DB_PORT', '6432'
 }
 
 tasks.withType(CftlibExec).configureEach {
@@ -371,7 +371,7 @@ tasks.withType(CftlibExec).configureEach {
   environment 'RSE_LIB_ADDITIONAL_DATABASES', 'pt'
   environment 'PT_DB_USER_NAME', 'postgres'
   environment 'PT_DB_PASSWORD', 'postgres'
-  environment 'DB_PORT', '6432'
+  environment 'PT_DB_PORT', '6432'
   environment 'CCD_DECENTRALISED_CASE-TYPE-SERVICE-URLS_PT', 'http://localhost:4550'
   environment 'SPRING_FLYWAY_ENABLED', 'true'
   environment 'XUI_JURISDICTIONS', 'PT'
