@@ -10,6 +10,7 @@ import uk.gov.hmcts.reform.pt.ccd.domain.PartyRole;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 import uk.gov.hmcts.reform.pt.repository.CasePartyRepository;
+import uk.gov.hmcts.reform.pt.security.SecurityContextService;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -26,6 +27,7 @@ public class CasePartyService {
 
     private final CasePartyRepository casePartyRepository;
     private final AddressService addressService;
+    private final SecurityContextService securityContextService;
 
     @Transactional
     public CasePartyEntity createApplicantCaseParty(PTCaseEntity ptCaseEntity, PTCase ptCase, UUID idamId) {
@@ -112,5 +114,12 @@ public class CasePartyService {
         return ptCaseEntity.getParties().stream()
             .filter(caseParty -> caseParty.getCasePartyRole() == roleName)
             .findFirst();
+    }
+
+    public Optional<CasePartyEntity> getPartyForCurrentUser(PTCaseEntity ptCaseEntity) {
+        return securityContextService.findCurrentUserIdamId()
+            .flatMap(idamId -> ptCaseEntity.getParties().stream()
+                .filter(caseParty -> idamId.equals(caseParty.getIdamId()))
+                .findFirst());
     }
 }

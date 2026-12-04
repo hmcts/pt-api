@@ -17,6 +17,7 @@ import uk.gov.hmcts.reform.pt.ccd.domain.PropertyDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.RentDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.TenancyAgreementDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.UploadedDocument;
+import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
 import uk.gov.hmcts.reform.pt.entity.DocumentEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 import uk.gov.hmcts.reform.pt.repository.DocumentRepository;
@@ -50,6 +51,9 @@ class DocumentServiceTest {
     @Mock
     private CaseDocumentService caseDocumentService;
 
+    @Mock
+    private CasePartyService casePartyService;
+
     @InjectMocks
     private DocumentService documentService;
 
@@ -72,6 +76,56 @@ class DocumentServiceTest {
                 newUploadDoc,
                 saved
             );
+        }
+
+        @Test
+        @DisplayName("Should set case party from the current user when saving a document")
+        void saveDocumentSetsCasePartyForCurrentUser() {
+            PTCaseEntity ptCase = caseWithDocuments();
+            CasePartyEntity caseParty = CasePartyEntity.builder().build();
+
+            when(casePartyService.getPartyForCurrentUser(ptCase)).thenReturn(Optional.of(caseParty));
+
+            UploadedDocument newUploadDoc = TestFixture.newUploadDoc(
+                "notice", DocumentType.NEW_RENT_INCREASE_NOTICE);
+
+            documentService.updateSingleDocument(DocumentType.NEW_RENT_INCREASE_NOTICE, newUploadDoc, ptCase);
+
+            assertThat(captureSingleSave().getCaseParty()).isEqualTo(caseParty);
+        }
+
+        @Test
+        @DisplayName("Should leave case party null when the current user is not a party on the case")
+        void saveDocumentLeavesCasePartyNullWhenUnresolved() {
+            PTCaseEntity ptCase = caseWithDocuments();
+
+            when(casePartyService.getPartyForCurrentUser(ptCase)).thenReturn(Optional.empty());
+
+            UploadedDocument newUploadDoc = TestFixture.newUploadDoc(
+                "notice", DocumentType.NEW_RENT_INCREASE_NOTICE);
+
+            documentService.updateSingleDocument(DocumentType.NEW_RENT_INCREASE_NOTICE, newUploadDoc, ptCase);
+
+            assertThat(captureSingleSave().getCaseParty()).isNull();
+        }
+
+        @Test
+        @DisplayName("Should keep the original case party when updating an existing document")
+        void saveDocumentKeepsExistingCaseParty() {
+            CasePartyEntity originalParty = CasePartyEntity.builder().build();
+            DocumentEntity existing = TestFixture.newDocumentEntity(
+                "old", DocumentType.NEW_RENT_INCREASE_NOTICE);
+            existing.setCaseParty(originalParty);
+
+            PTCaseEntity ptCase = caseWithDocuments(existing);
+
+            UploadedDocument newUploadDoc = TestFixture.newUploadDoc(
+                "new_notice", DocumentType.NEW_RENT_INCREASE_NOTICE);
+
+            documentService.updateSingleDocument(DocumentType.NEW_RENT_INCREASE_NOTICE, newUploadDoc, ptCase);
+
+            assertThat(existing.getCaseParty()).isEqualTo(originalParty);
+            verify(casePartyService, never()).getPartyForCurrentUser(any());
         }
 
         @Test
