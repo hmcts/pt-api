@@ -21,8 +21,8 @@ import java.time.LocalDateTime;
 @SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "case_party_access_code")
-public class PartyAccessCodeEntity extends AuditableEntity {
+@Table(name = "case_party_access")
+public class CasePartyAccessEntity extends AuditableEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pt_case_id", nullable = false)

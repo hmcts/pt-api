@@ -9,9 +9,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
-import uk.gov.hmcts.reform.pt.entity.PartyAccessCodeEntity;
+import uk.gov.hmcts.reform.pt.entity.CasePartyAccessEntity;
 import uk.gov.hmcts.reform.pt.exception.AccessCodeAlreadyUsedException;
-import uk.gov.hmcts.reform.pt.repository.PartyAccessCodeRepository;
+import uk.gov.hmcts.reform.pt.repository.CasePartyAccessRepository;
 import uk.gov.hmcts.reform.pt.util.AccessCodeGenerator;
 
 import java.time.Clock;
@@ -39,7 +39,7 @@ class RespondentAccessCodeServiceTest {
     private AccessCodeGenerator generator;
 
     @Mock
-    private PartyAccessCodeRepository repository;
+    private CasePartyAccessRepository repository;
 
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(4);
 
@@ -63,9 +63,9 @@ class RespondentAccessCodeServiceTest {
 
         String returned = service.createFor(ptCase, landlord);
 
-        ArgumentCaptor<PartyAccessCodeEntity> captor = ArgumentCaptor.forClass(PartyAccessCodeEntity.class);
+        ArgumentCaptor<CasePartyAccessEntity> captor = ArgumentCaptor.forClass(CasePartyAccessEntity.class);
         verify(repository).save(captor.capture());
-        PartyAccessCodeEntity saved = captor.getValue();
+        CasePartyAccessEntity saved = captor.getValue();
 
         assertThat(returned).isEqualTo(PLAIN_CODE);
         assertThat(saved.getPtCase()).isSameAs(ptCase);
@@ -100,7 +100,7 @@ class RespondentAccessCodeServiceTest {
     @Test
     void shouldReplaceCodeAndRestartExpiryWhenReissuing() {
         String oldCode = "OLDCODE23456";
-        PartyAccessCodeEntity existing = PartyAccessCodeEntity.builder()
+        CasePartyAccessEntity existing = CasePartyAccessEntity.builder()
             .id(99L).ptCase(ptCase).party(landlord)
             .code(encoder.encode(oldCode)).expiresAt(LocalDateTime.of(2026, 10, 24, 10, 0))
             .build();
@@ -118,7 +118,7 @@ class RespondentAccessCodeServiceTest {
 
     @Test
     void shouldIssueNewCodeWhenPreviousCodeExpired() {
-        PartyAccessCodeEntity expired = PartyAccessCodeEntity.builder()
+        CasePartyAccessEntity expired = CasePartyAccessEntity.builder()
             .id(99L).ptCase(ptCase).party(landlord)
             .code("old-hash").expiresAt(LocalDateTime.of(2026, 10, 1, 10, 0))
             .build();
@@ -134,7 +134,7 @@ class RespondentAccessCodeServiceTest {
 
     @Test
     void shouldRefuseReissueWhenCodeAlreadyUsed() {
-        PartyAccessCodeEntity used = PartyAccessCodeEntity.builder()
+        CasePartyAccessEntity used = CasePartyAccessEntity.builder()
             .id(99L).ptCase(ptCase).party(landlord)
             .code("old-hash").expiresAt(LocalDateTime.of(2027, 1, 1, 10, 0))
             .usedAt(LocalDateTime.of(2026, 10, 10, 10, 0))
