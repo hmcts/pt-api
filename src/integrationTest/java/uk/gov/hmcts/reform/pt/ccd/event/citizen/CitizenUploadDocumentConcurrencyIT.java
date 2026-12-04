@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import uk.gov.hmcts.ccd.data.casedetails.SecurityClassification;
 import uk.gov.hmcts.ccd.decentralised.dto.DecentralisedCaseEvent;
@@ -116,9 +118,15 @@ class CitizenUploadDocumentConcurrencyIT extends AbstractPostgresContainerIT {
         List<Future<DecentralisedSubmitEventResponse>> futures = new ArrayList<>();
         for (int i = 0; i < uploads; i++) {
             DecentralisedCaseEvent event = event(payload.forUpload(i));
+            UUID idamId = UUID.randomUUID();
             futures.add(pool.submit(() -> {
                 start.await();
-                return caseSubmissionService.submit(event, "Bearer token", UUID.randomUUID());
+                authenticate(idamId);
+                try {
+                    return caseSubmissionService.submit(event, "Bearer token", idamId);
+                } finally {
+                    SecurityContextHolder.clearContext();
+                }
             }));
         }
         start.countDown();
@@ -128,6 +136,15 @@ class CitizenUploadDocumentConcurrencyIT extends AbstractPostgresContainerIT {
         }
         pool.shutdown();
         return responses;
+    }
+
+    private static void authenticate(UUID idamId) {
+        uk.gov.hmcts.reform.pt.idam.User principal = new uk.gov.hmcts.reform.pt.idam.User(
+            "Bearer token",
+            uk.gov.hmcts.reform.pt.idam.UserInfo.builder().uid(idamId.toString()).build()
+        );
+        SecurityContextHolder.getContext().setAuthentication(
+            new UsernamePasswordAuthenticationToken(principal, null, List.of()));
     }
 
     private Map<String, Object> document(String name, long size) {
