@@ -6,13 +6,16 @@ import lombok.Data;
 import uk.gov.hmcts.ccd.sdk.api.CCD;
 import uk.gov.hmcts.ccd.sdk.type.FieldType;
 import uk.gov.hmcts.ccd.sdk.type.TTL;
+import uk.gov.hmcts.ccd.sdk.type.WaysToPay;
 import uk.gov.hmcts.reform.pt.ccd.accesscontrol.CaseworkerAccess;
 import uk.gov.hmcts.reform.pt.ccd.accesscontrol.CitizenAccess;
+import uk.gov.hmcts.reform.pt.ccd.accesscontrol.PaymentTabAccess;
 import uk.gov.hmcts.reform.pt.ccd.accesscontrol.SystemUserAccess;
 import uk.gov.hmcts.reform.pt.ccd.accesscontrol.SuperUserAccess;
 
 import java.util.Set;
 
+import static uk.gov.hmcts.ccd.sdk.type.FieldType.CasePaymentHistoryViewer;
 import static uk.gov.hmcts.ccd.sdk.type.FieldType.FixedList;
 
 @Builder
@@ -156,4 +159,16 @@ public class PTCase {
         access = {CaseworkerAccess.class}
     )
     private String vettingInfoOther;
+
+    @CCD(
+        access = {PaymentTabAccess.class},
+        label = "Ways to pay"
+    )
+    private WaysToPay waysToPay;
+
+    @CCD(
+        access = {PaymentTabAccess.class},
+        typeOverride = CasePaymentHistoryViewer
+    )
+    private String casePaymentHistoryViewer;
 }
