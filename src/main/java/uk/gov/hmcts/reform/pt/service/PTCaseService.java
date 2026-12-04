@@ -17,6 +17,7 @@ import uk.gov.hmcts.reform.pt.ccd.domain.PartyRole;
 import uk.gov.hmcts.reform.pt.ccd.domain.PropertyDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.TenancyAgreementDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.TenantDetails;
+import uk.gov.hmcts.reform.pt.ccd.domain.YesNoNotSure;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 import uk.gov.hmcts.reform.pt.exception.CaseNotFoundException;
@@ -274,6 +275,25 @@ public class PTCaseService {
         tenancyDetailsService.updateWithPropertyDetails(ptCaseEntity, propertyDetails);
         casePropertyDetailsService.updateWithPropertyDetails(ptCaseEntity, propertyDetails);
         documentService.updateDocumentsForPropertyDetails(propertyDetails, ptCaseEntity);
+
+        if (propertyDetails.getPropertyFloorPlanAvailable() == YesOrNo.NO) {
+            long caseReference = ptCaseEntity.getCaseReference();
+            ptCaseEntity.getDocuments()
+                .removeIf(document -> document.getDocumentType() == DocumentType.PROPERTY_FLOOR_PLAN);
+            documentService.findAllForCase(caseReference).stream()
+                .filter(document -> document.getDocumentType() == DocumentType.PROPERTY_FLOOR_PLAN)
+                .forEach(document -> documentService.deleteDocument(document.getId(), caseReference));
+        }
+
+        YesNoNotSure repairs = propertyDetails.getAnyTenantsMadePropertyRepairs();
+        if (repairs != null && repairs != YesNoNotSure.YES) {
+            long caseReference = ptCaseEntity.getCaseReference();
+            ptCaseEntity.getDocuments()
+                .removeIf(document -> document.getDocumentType() == DocumentType.TENANT_REPAIRS_EVIDENCE);
+            documentService.findAllForCase(caseReference).stream()
+                .filter(document -> document.getDocumentType() == DocumentType.TENANT_REPAIRS_EVIDENCE)
+                .forEach(document -> documentService.deleteDocument(document.getId(), caseReference));
+        }
     }
 
     @Transactional

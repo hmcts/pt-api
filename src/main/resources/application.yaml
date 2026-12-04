@@ -14,6 +14,9 @@ security:
 testing-support:
   enabled: ${ENABLE_TESTING_SUPPORT:false}
 
+hmcts:
+  hmctsOrgId: ${PT_HMCTS_ORG_ID:BGA3}
+
 ccd:
   decentralised-runtime:
     retain-and-dispose:
@@ -50,7 +53,7 @@ spring:
     name: pt api
   datasource:
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://${PT_DB_HOST:localhost}:${DB_PORT:5432}/${PT_DB_NAME:pt}${PT_DB_OPTIONS:}
+    url: jdbc:postgresql://${PT_DB_HOST:localhost}:${PT_DB_PORT:5432}/${PT_DB_NAME:pt}${PT_DB_OPTIONS:}
     username: ${PT_DB_USER_NAME:postgres}
     password: ${PT_DB_PASSWORD:}
     properties:
@@ -166,4 +169,4 @@ payments:
     url: ${PAYMENT_API_URL:http://localhost:8083/payments}
     callback-url: ${PAY_CALLBACK_URL:http://host.docker.internal:4550/payment-update}
   params:
-    hmctsOrgId: ${PT_HMCTS_ORG_ID:BGA3}
+    hmctsOrgId: ${hmcts.hmctsOrgId}

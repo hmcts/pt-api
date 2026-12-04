@@ -42,6 +42,8 @@ class RespondentPropertyDetailsServiceTest {
             .respondToTenantAnswersAboutTenancyDetailsDescription("Tenancy started in March, not January")
             .respondToTenantAnswersAboutPropertyDetails(YesOrNo.YES)
             .respondToTenantAnswersAboutPropertyDetailsDescription("The property has two bedrooms, not three")
+            .agreeWithRentProposedByTenant(YesOrNo.NO)
+            .landlordProposedRentAmountAndReasons("950 a month, in line with similar flats nearby")
             .decisionWithoutHearing(YesOrNo.NO)
             .decisionWithoutHearingReason("The tenant's account of the repairs is disputed")
             .build();
@@ -61,6 +63,9 @@ class RespondentPropertyDetailsServiceTest {
         assertThat(saved.getRespondToTenantAnswersAboutPropertyDetails()).isEqualTo(YesOrNo.YES);
         assertThat(saved.getRespondToTenantAnswersAboutPropertyDetailsDescription())
             .isEqualTo("The property has two bedrooms, not three");
+        assertThat(saved.getAgreeWithRentProposedByTenant()).isEqualTo(YesOrNo.NO);
+        assertThat(saved.getLandlordProposedRentAmountAndReasons())
+            .isEqualTo("950 a month, in line with similar flats nearby");
         assertThat(casePropertyDetails.getDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
         assertThat(casePropertyDetails.getDecisionWithoutHearingReason())
             .isEqualTo("The tenant's account of the repairs is disputed");
@@ -125,6 +130,30 @@ class RespondentPropertyDetailsServiceTest {
     }
 
     @Test
+    @DisplayName("Should clear the proposed rent and reasons when the answer changes from no to yes")
+    void updateLandlordResponseClearsProposedRentWhenAnswerBecomesYes() {
+        RespondentPropertyDetailsEntity existing = RespondentPropertyDetailsEntity.builder()
+            .agreeWithRentProposedByTenant(YesOrNo.NO)
+            .landlordProposedRentAmountAndReasons("950 a month, in line with similar flats nearby")
+            .build();
+        PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
+        CasePropertyDetailsEntity casePropertyDetails = CasePropertyDetailsEntity.builder()
+            .respondentPropertyDetails(existing)
+            .build();
+        when(casePropertyDetailsService.getOrCreateCasePropertyDetails(ptCaseEntity)).thenReturn(casePropertyDetails);
+
+        respondentPropertyDetailsService.updateLandlordResponse(
+            LandlordResponse.builder()
+                .agreeWithRentProposedByTenant(YesOrNo.YES)
+                .landlordProposedRentAmountAndReasons("Sent by mistake")
+                .build(),
+            ptCaseEntity);
+
+        assertThat(existing.getAgreeWithRentProposedByTenant()).isEqualTo(YesOrNo.YES);
+        assertThat(existing.getLandlordProposedRentAmountAndReasons()).isNull();
+    }
+
+    @Test
     @DisplayName("Should leave existing values untouched when the response fields are null")
     void updateLandlordResponseKeepsExistingValuesWhenNull() {
         RespondentPropertyDetailsEntity existing = RespondentPropertyDetailsEntity.builder()
@@ -132,6 +161,8 @@ class RespondentPropertyDetailsServiceTest {
             .respondToTenantAnswersAboutTenancyDetailsDescription("Existing description")
             .respondToTenantAnswersAboutPropertyDetails(YesOrNo.YES)
             .respondToTenantAnswersAboutPropertyDetailsDescription("Existing property description")
+            .agreeWithRentProposedByTenant(YesOrNo.NO)
+            .landlordProposedRentAmountAndReasons("Existing proposed rent and reasons")
             .build();
 
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
@@ -151,6 +182,8 @@ class RespondentPropertyDetailsServiceTest {
         assertThat(existing.getRespondToTenantAnswersAboutPropertyDetails()).isEqualTo(YesOrNo.YES);
         assertThat(existing.getRespondToTenantAnswersAboutPropertyDetailsDescription())
             .isEqualTo("Existing property description");
+        assertThat(existing.getAgreeWithRentProposedByTenant()).isEqualTo(YesOrNo.NO);
+        assertThat(existing.getLandlordProposedRentAmountAndReasons()).isEqualTo("Existing proposed rent and reasons");
         assertThat(casePropertyDetails.getDecisionWithoutHearing()).isEqualTo(YesOrNo.YES);
         assertThat(casePropertyDetails.getDecisionWithoutHearingReason()).isEqualTo("Existing hearing reason");
     }

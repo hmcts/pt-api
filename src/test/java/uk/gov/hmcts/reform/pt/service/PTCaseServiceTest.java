@@ -1048,6 +1048,66 @@ class PTCaseServiceTest {
 
             verify(documentService, never()).deleteDocument(anyLong(), anyLong(), any());
         }
+        
+        @Test
+        @DisplayName("Should delete only floor plan documents when floor plan answer is No")
+        void shouldDeleteFloorPlanDocumentsWhenFloorPlanAnswerIsNo() {
+            long caseReference = 1234567890123456L;
+            DocumentEntity floorPlan = DocumentEntity.builder()
+                .id(1L)
+                .documentType(DocumentType.PROPERTY_FLOOR_PLAN)
+                .build();
+            DocumentEntity outsidePhoto = DocumentEntity.builder()
+                .id(2L)
+                .documentType(DocumentType.OUTSIDE_PROPERTY)
+                .build();
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(caseReference).build();
+            ptCaseEntity.getDocuments().addAll(List.of(floorPlan, outsidePhoto));
+            when(documentService.findAllForCase(caseReference)).thenReturn(List.of(floorPlan, outsidePhoto));
+
+            PTCase ptCase = PTCase.builder()
+                .propertyDetails(PropertyDetails.builder()
+                                     .propertyFloorPlanAvailable(YesOrNo.NO)
+                                     .anyTenantsMadePropertyRepairs(YesNoNotSure.YES)
+                                     .build())
+                .build();
+
+            ptCaseService.updatePropertyDetails(ptCase, ptCaseEntity, CasePartyEntity.builder().build());
+
+            assertThat(ptCaseEntity.getDocuments()).containsExactly(outsidePhoto);
+            verify(documentService).deleteDocument(1L, caseReference);
+            verify(documentService, never()).deleteDocument(eq(2L), anyLong());
+        }
+
+        @Test
+        @DisplayName("Should delete only repairs evidence when repairs answer is No")
+        void shouldDeleteRepairsEvidenceWhenRepairsAnswerIsNo() {
+            long caseReference = 1234567890123456L;
+            DocumentEntity repairsEvidence = DocumentEntity.builder()
+                .id(3L)
+                .documentType(DocumentType.TENANT_REPAIRS_EVIDENCE)
+                .build();
+            DocumentEntity roomPhoto = DocumentEntity.builder()
+                .id(4L)
+                .documentType(DocumentType.PROPERTY_ROOMS)
+                .build();
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(caseReference).build();
+            ptCaseEntity.getDocuments().addAll(List.of(repairsEvidence, roomPhoto));
+            when(documentService.findAllForCase(caseReference)).thenReturn(List.of(repairsEvidence, roomPhoto));
+
+            PTCase ptCase = PTCase.builder()
+                .propertyDetails(PropertyDetails.builder()
+                                     .propertyFloorPlanAvailable(YesOrNo.YES)
+                                     .anyTenantsMadePropertyRepairs(YesNoNotSure.NO)
+                                     .build())
+                .build();
+
+            ptCaseService.updatePropertyDetails(ptCase, ptCaseEntity, CasePartyEntity.builder().build());
+
+            assertThat(ptCaseEntity.getDocuments()).containsExactly(roomPhoto);
+            verify(documentService).deleteDocument(3L, caseReference);
+            verify(documentService, never()).deleteDocument(eq(4L), anyLong());
+        }
     }
 
     @Nested

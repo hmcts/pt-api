@@ -10,6 +10,7 @@ import uk.gov.hmcts.reform.pt.ccd.accesscontrol.UserRole;
 
 import static java.lang.System.getenv;
 import static java.util.Optional.ofNullable;
+import static uk.gov.hmcts.reform.pt.ccd.domain.State.AWAITING_SUBMISSION_TO_HMCTS;
 
 /**
  * Setup some common PT case type configuration.
@@ -23,6 +24,9 @@ public class CaseType implements CCDConfig<PTCase, State, UserRole> {
     private static final String JURISDICTION_ID = "PT";
     private static final String JURISDICTION_NAME = "Property Tribunal";
     private static final String JURISDICTION_DESCRIPTION = "Property Tribunal Jurisdiction";
+
+    @Value("${hmcts.hmctsOrgId}")
+    private String hmctsServiceId;
 
     @Value("${caseApi.url}")
     private String caseApiUrl;
@@ -45,14 +49,19 @@ public class CaseType implements CCDConfig<PTCase, State, UserRole> {
             .orElse(base);
     }
 
+    private static String stateNotEquals(State state) {
+        return "[STATE]!=\"%s\"".formatted(state.name());
+    }
+
     @Override
     public void configure(final ConfigBuilder<PTCase, State, UserRole> builder) {
         builder.setCallbackHost(caseApiUrl);
 
         builder.caseType(getCaseType(), getCaseTypeName(), CASE_TYPE_DESCRIPTION);
         builder.jurisdiction(JURISDICTION_ID, JURISDICTION_NAME, JURISDICTION_DESCRIPTION);
+        builder.hmctsServiceId(hmctsServiceId);
 
-        var label = "Applicant First Name";
+        final String label = "Applicant First Name";
         builder.searchInputFields()
             .field(PTCase::getApplicantFirstName, label);
         builder.searchCasesFields()
@@ -67,5 +76,11 @@ public class CaseType implements CCDConfig<PTCase, State, UserRole> {
 
         builder.tab("Example", "Example Tab")
             .field(PTCase::getApplicantFirstName);
+        builder.tab("serviceRequest", "Service Request")
+            .showCondition(stateNotEquals(AWAITING_SUBMISSION_TO_HMCTS))
+            .field("waysToPay");
+        builder.tab("paymentHistory", "Payment History")
+            .showCondition(stateNotEquals(AWAITING_SUBMISSION_TO_HMCTS))
+            .field(PTCase::getCasePaymentHistoryViewer);
     }
 }

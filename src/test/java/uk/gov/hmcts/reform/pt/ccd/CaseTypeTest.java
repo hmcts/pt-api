@@ -3,6 +3,7 @@ package uk.gov.hmcts.reform.pt.ccd;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Answers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -16,6 +17,7 @@ import uk.gov.hmcts.reform.pt.ccd.accesscontrol.UserRole;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -34,7 +36,7 @@ class CaseTypeTest {
     @Mock
     private SearchCases.SearchCasesBuilder<PTCase> searchCasesBuilder;
 
-    @Mock
+    @Mock(answer = Answers.RETURNS_SELF)
     private TabBuilder<PTCase, UserRole> tabBuilder;
 
     @AfterEach
@@ -77,5 +79,9 @@ class CaseTypeTest {
         verify(builder).workBasketResultFields();
 
         verify(builder).tab("Example", "Example Tab");
+        verify(builder).tab("serviceRequest", "Service Request");
+        verify(builder).tab("paymentHistory", "Payment History");
+        verify(tabBuilder, times(2)).showCondition("[STATE]!=\"AWAITING_SUBMISSION_TO_HMCTS\"");
+        verify(tabBuilder).field("waysToPay");
     }
 }
