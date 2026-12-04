@@ -276,8 +276,7 @@ class CasePartyServiceTest {
             .build();
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder().parties(List.of(applicant, landlord)).build();
 
-        when(securityContextService.findCurrentUserIdamId())
-            .thenReturn(UUID.randomUUID());
+        when(securityContextService.findCurrentUserIdamId()).thenReturn(idamId);
 
         Optional<CasePartyEntity> result = casePartyService.getPartyForCurrentUser(ptCaseEntity);
 
