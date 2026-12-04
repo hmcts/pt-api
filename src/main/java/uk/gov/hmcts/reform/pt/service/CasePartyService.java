@@ -117,9 +117,10 @@ public class CasePartyService {
     }
 
     public Optional<CasePartyEntity> getPartyForCurrentUser(PTCaseEntity ptCaseEntity) {
-        return securityContextService.findCurrentUserIdamId()
-            .flatMap(idamId -> ptCaseEntity.getParties().stream()
-                .filter(caseParty -> idamId.equals(caseParty.getIdamId()))
-                .findFirst());
+        UUID idamId = securityContextService.findCurrentUserIdamId();
+
+        return ptCaseEntity.getParties().stream()
+            .filter(caseParty -> idamId.equals(caseParty.getIdamId()))
+            .findFirst();
     }
 }

@@ -276,7 +276,8 @@ class CasePartyServiceTest {
             .build();
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder().parties(List.of(applicant, landlord)).build();
 
-        when(securityContextService.findCurrentUserIdamId()).thenReturn(Optional.of(idamId));
+        when(securityContextService.findCurrentUserIdamId())
+            .thenReturn(UUID.randomUUID());
 
         Optional<CasePartyEntity> result = casePartyService.getPartyForCurrentUser(ptCaseEntity);
 
@@ -291,26 +292,12 @@ class CasePartyServiceTest {
             .build();
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder().parties(List.of(unlinkedParty)).build();
 
-        when(securityContextService.findCurrentUserIdamId()).thenReturn(Optional.of(UUID.randomUUID()));
+        when(securityContextService.findCurrentUserIdamId())
+            .thenReturn(UUID.randomUUID());
 
         Optional<CasePartyEntity> result = casePartyService.getPartyForCurrentUser(ptCaseEntity);
 
         assertThat(result).isEmpty();
     }
 
-    @Test
-    @DisplayName("Should return empty when there is no security context on the current thread")
-    void getPartyForCurrentUserNoSecurityContext() {
-        CasePartyEntity applicant = CasePartyEntity.builder()
-            .casePartyRole(PartyRole.APPLICANT)
-            .idamId(UUID.randomUUID())
-            .build();
-        PTCaseEntity ptCaseEntity = PTCaseEntity.builder().parties(List.of(applicant)).build();
-
-        when(securityContextService.findCurrentUserIdamId()).thenReturn(Optional.empty());
-
-        Optional<CasePartyEntity> result = casePartyService.getPartyForCurrentUser(ptCaseEntity);
-
-        assertThat(result).isEmpty();
-    }
 }

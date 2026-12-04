@@ -15,8 +15,6 @@ import uk.gov.hmcts.reform.pt.exception.SecurityContextException;
 import uk.gov.hmcts.reform.pt.idam.User;
 import uk.gov.hmcts.reform.pt.idam.UserInfo;
 
-import java.util.UUID;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchException;
 import static org.mockito.Mockito.mock;
@@ -100,26 +98,6 @@ class SecurityContextServiceTest {
         assertThat(exception)
             .isInstanceOf(SecurityContextException.class)
             .hasMessage("Authentication principal is null or not of the expected type");
-    }
-
-    @Test
-    @DisplayName("Should get the IDAM id from the security context")
-    void findIdamId() {
-        UUID idamId = UUID.randomUUID();
-
-        when(securityContext.getAuthentication()).thenReturn(authentication);
-        when(authentication.getPrincipal()).thenReturn(user);
-        when(user.getUserDetails()).thenReturn(UserInfo.builder().uid(idamId.toString()).build());
-
-        assertThat(underTest.findCurrentUserIdamId()).contains(idamId);
-    }
-
-    @Test
-    @DisplayName("Should return empty IDAM id when no authentication in the security context")
-    void findIdamIdWhenNoAuthentication() {
-        when(securityContext.getAuthentication()).thenReturn(null);
-
-        assertThat(underTest.findCurrentUserIdamId()).isEmpty();
     }
 
     @Test

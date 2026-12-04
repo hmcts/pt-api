@@ -7,7 +7,6 @@ import uk.gov.hmcts.reform.pt.exception.SecurityContextException;
 import uk.gov.hmcts.reform.pt.idam.User;
 import uk.gov.hmcts.reform.pt.idam.UserInfo;
 
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -27,14 +26,8 @@ public class SecurityContextService {
         }
     }
 
-    public Optional<UUID> findCurrentUserIdamId() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        if (authentication != null && authentication.getPrincipal() instanceof User user) {
-            return Optional.of(UUID.fromString(user.getUserDetails().getUid()));
-        }
-
-        return Optional.empty();
+    public UUID findCurrentUserIdamId() {
+        return UUID.fromString(getCurrentUserDetails().getUid());
     }
 
     public String getCurrentUserAuthToken() {
