@@ -54,4 +54,9 @@ public class DocumentEntity extends AuditableEntity {
     @JoinColumn(name = "pt_case_id")
     @JsonBackReference
     private PTCaseEntity ptCase;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "case_party_id")
+    @JsonBackReference("caseParty")
+    private CasePartyEntity caseParty;
 }
