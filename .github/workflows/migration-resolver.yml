@@ -1,0 +1,42 @@
+name: Resolve Flyway Migration Conflicts
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'src/main/resources/db/migration/**'
+
+concurrency:
+  group: migration-resolver-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  resolve-migration-conflicts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+      - name: Renumber migrations above master
+        env:
+          BASE_BRANCH: ${{ github.base_ref }}
+        run: |
+          git fetch --quiet origin "$BASE_BRANCH"
+          .github/scripts/resolve-migrations.sh "origin/$BASE_BRANCH"
+      - name: Commit and push migration renames
+        env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: |
+          git add src/main/resources/db/migration
+
+          if git diff --cached --quiet; then
+            echo "Migration versions are already above master; nothing to do."
+            exit 0
+          fi
+
+          git commit -m "chore: bump migration version"
+          git push origin "HEAD:refs/heads/$HEAD_BRANCH"
