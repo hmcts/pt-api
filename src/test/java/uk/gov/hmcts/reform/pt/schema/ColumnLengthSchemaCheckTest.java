@@ -2,6 +2,7 @@ package uk.gov.hmcts.reform.pt.schema;
 
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -58,6 +59,7 @@ class ColumnLengthSchemaCheckTest {
     }
 
     @Test
+    @DisplayName("Match columns defined in entities have DB counterparts and check lengths")
     void entityLengthsMatchDatabaseColumns() throws Exception {
         List<String> problems = new ArrayList<>();
 
