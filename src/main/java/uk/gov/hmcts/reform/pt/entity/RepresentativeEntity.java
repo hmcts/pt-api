@@ -33,7 +33,7 @@ public class RepresentativeEntity extends AuditableEntity {
     @Column(length = 100)
     private String emailAddress;
 
-    @Column(length = 100)
+    @Column(length = 20)
     private String phoneNumber;
 
     @ManyToOne(fetch = FetchType.LAZY)
