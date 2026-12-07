@@ -298,6 +298,8 @@ dependencies {
   testImplementation "org.springframework.security:spring-security-test"
   testImplementation 'org.springframework.boot:spring-boot-starter-test'
 
+  testImplementation 'io.github.classgraph:classgraph:6.0.2'
+
   highLevelDataSetupImplementation("com.github.hmcts:befta-fw:9.2.12_CCD-8388") {
     exclude group: 'org.apache.commons', module: 'commons-compress'
     exclude group: 'com.google.guava', module: 'guava'
