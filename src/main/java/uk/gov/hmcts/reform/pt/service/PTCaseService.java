@@ -238,6 +238,18 @@ public class PTCaseService {
 
         noticeOfRentIncreaseService.updateNoticeOfRentIncreaseDetails(noticeOfRentIncreaseDetails, ptCaseEntity);
         documentService.updateDocumentsForNoticeOfRentIncrease(noticeOfRentIncreaseDetails, ptCaseEntity);
+
+        if (noticeOfRentIncreaseDetails.getReceivedLandlordNoticeProposingNewRent() == YesOrNo.NO) {
+            documentService.deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.NEW_RENT_INCREASE_NOTICE);
+        }
+
+        if (noticeOfRentIncreaseDetails.getNoticeLegallyValid() == YesOrNo.YES) {
+            documentService.deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.NOTICE_NOT_LEGALLY_VALID_EVIDENCE);
+        }
+
+        if (noticeOfRentIncreaseDetails.getRentIncreaseToCauseHardship() == YesOrNo.NO) {
+            documentService.deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.HARDSHIP_EVIDENCE);
+        }
     }
 
     @Transactional
@@ -252,6 +264,13 @@ public class PTCaseService {
 
         respondentPropertyDetailsService.updateLandlordResponse(landlordResponse, ptCaseEntity);
         casePartyService.updateLandlordWithLandlordResponse(landlordResponse, landlord);
+
+        if (landlordResponse.getRespondToTenantAnswersAboutTenancyDetails() == YesOrNo.NO) {
+            documentService.deleteDocumentsOfTypeForCase(
+                ptCaseEntity,
+                DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS
+            );
+        }
     }
 
     @Transactional
@@ -275,22 +294,12 @@ public class PTCaseService {
         documentService.updateDocumentsForPropertyDetails(propertyDetails, ptCaseEntity);
 
         if (propertyDetails.getPropertyFloorPlanAvailable() == YesOrNo.NO) {
-            long caseReference = ptCaseEntity.getCaseReference();
-            ptCaseEntity.getDocuments()
-                .removeIf(document -> document.getDocumentType() == DocumentType.PROPERTY_FLOOR_PLAN);
-            documentService.findAllForCase(caseReference).stream()
-                .filter(document -> document.getDocumentType() == DocumentType.PROPERTY_FLOOR_PLAN)
-                .forEach(document -> documentService.deleteDocument(document.getId(), caseReference));
+            documentService.deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.PROPERTY_FLOOR_PLAN);
         }
 
         YesNoNotSure repairs = propertyDetails.getAnyTenantsMadePropertyRepairs();
         if (repairs != null && repairs != YesNoNotSure.YES) {
-            long caseReference = ptCaseEntity.getCaseReference();
-            ptCaseEntity.getDocuments()
-                .removeIf(document -> document.getDocumentType() == DocumentType.TENANT_REPAIRS_EVIDENCE);
-            documentService.findAllForCase(caseReference).stream()
-                .filter(document -> document.getDocumentType() == DocumentType.TENANT_REPAIRS_EVIDENCE)
-                .forEach(document -> documentService.deleteDocument(document.getId(), caseReference));
+            documentService.deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.TENANT_REPAIRS_EVIDENCE);
         }
     }
 
@@ -315,6 +324,10 @@ public class PTCaseService {
 
         tenancyDetailsService.updateWithTenancyAgreementDetails(ptCaseEntity, tenancyAgreementDetails);
         documentService.updateDocumentsForTenancyAgreementDetails(tenancyAgreementDetails, ptCaseEntity);
+
+        if (tenancyAgreementDetails.getCopyOfTenancyAgreement() == YesOrNo.NO) {
+            documentService.deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.TENANCY_AGREEMENT);
+        }
     }
 
     @Transactional
