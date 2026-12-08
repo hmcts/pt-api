@@ -30,6 +30,7 @@ import static uk.gov.hmcts.reform.pt.util.NullSafeSetter.setIfNotNull;
 public class DocumentService {
     private final DocumentRepository documentRepository;
     private final CaseDocumentService caseDocumentService;
+    private final CasePartyService casePartyService;
 
     @Transactional
     public void updateDocumentsForNoticeOfRentChange(NoticeOfRentIncreaseDetails details, PTCaseEntity ptCaseEntity) {
@@ -192,6 +193,11 @@ public class DocumentService {
         entity.setDocumentType(documentType);
         entity.setPtCase(ptCaseEntity);
         entity.setCategoryId(CaseFileCategory.UNCATEGORISED_DOCUMENTS.getId());
+
+        if (entity.getCaseParty() == null) {
+            casePartyService.getPartyForCurrentUser(ptCaseEntity).ifPresent(entity::setCaseParty);
+        }
+
         documentRepository.save(entity);
     }
 

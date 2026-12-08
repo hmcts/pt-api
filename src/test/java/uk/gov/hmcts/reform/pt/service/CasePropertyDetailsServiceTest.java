@@ -104,6 +104,31 @@ class CasePropertyDetailsServiceTest {
     }
 
     @Test
+    @DisplayName("Should keep details when the answers are missing")
+    void updateWithPropertyDetailsKeepsDetailsWhenAnswersMissing() {
+        CasePropertyDetailsEntity existing = CasePropertyDetailsEntity.builder()
+            .typeOfPropertyRenting(PropertyType.OTHER)
+            .otherMethodOfRentDetails("Previous other details")
+            .propertyFloorPlanAvailable(YesOrNo.NO)
+            .floorplanManualDetails("Previous layout")
+            .sharePropertyWithLandlord(YesOrNo.YES)
+            .sharePropertyWithLandlordDetails("Previous sharing details")
+            .build();
+        PTCaseEntity ptCase = PTCaseEntity.builder()
+            .casePropertyDetails(existing)
+            .build();
+
+        PropertyDetails details = PropertyDetails.builder().addressLine1("1 Test Street").build();
+
+        casePropertyDetailsService.updateWithPropertyDetails(ptCase, details);
+
+        verify(casePropertyDetailsRepository).save(existing);
+        assertThat(existing.getOtherMethodOfRentDetails()).isEqualTo("Previous other details");
+        assertThat(existing.getFloorplanManualDetails()).isEqualTo("Previous layout");
+        assertThat(existing.getSharePropertyWithLandlordDetails()).isEqualTo("Previous sharing details");
+    }
+
+    @Test
     @DisplayName("Should create and save new CasePropertyDetailsEntity with property details when list is empty")
     void updateWithPropertyDetailsWhenEmpty() {
         PTCaseEntity ptCase = PTCaseEntity.builder()

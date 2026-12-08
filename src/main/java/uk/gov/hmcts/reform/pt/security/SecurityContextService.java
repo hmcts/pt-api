@@ -7,6 +7,8 @@ import uk.gov.hmcts.reform.pt.exception.SecurityContextException;
 import uk.gov.hmcts.reform.pt.idam.User;
 import uk.gov.hmcts.reform.pt.idam.UserInfo;
 
+import java.util.UUID;
+
 @Service
 public class SecurityContextService {
 
@@ -22,6 +24,10 @@ public class SecurityContextService {
         } else {
             throw new SecurityContextException("Authentication principal is null or not of the expected type");
         }
+    }
+
+    public UUID findCurrentUserIdamId() {
+        return UUID.fromString(getCurrentUserDetails().getUid());
     }
 
     public String getCurrentUserAuthToken() {
