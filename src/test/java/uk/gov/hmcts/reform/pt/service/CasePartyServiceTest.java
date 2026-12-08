@@ -14,6 +14,7 @@ import uk.gov.hmcts.reform.pt.ccd.domain.PartyRole;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 import uk.gov.hmcts.reform.pt.repository.CasePartyRepository;
+import uk.gov.hmcts.reform.pt.security.SecurityContextService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +27,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class CasePartyServiceTest {
@@ -35,6 +37,9 @@ class CasePartyServiceTest {
 
     @Mock
     private AddressService addressService;
+
+    @Mock
+    private SecurityContextService securityContextService;
 
     @InjectMocks
     private CasePartyService casePartyService;
@@ -256,4 +261,42 @@ class CasePartyServiceTest {
 
         assertThat(result).isEmpty();
     }
+
+    @Test
+    @DisplayName("Should return party matching the current user's IDAM id")
+    void getPartyForCurrentUserFound() {
+        UUID idamId = UUID.randomUUID();
+        CasePartyEntity applicant = CasePartyEntity.builder()
+            .casePartyRole(PartyRole.APPLICANT)
+            .idamId(UUID.randomUUID())
+            .build();
+        CasePartyEntity landlord = CasePartyEntity.builder()
+            .casePartyRole(PartyRole.LANDLORD)
+            .idamId(idamId)
+            .build();
+        PTCaseEntity ptCaseEntity = PTCaseEntity.builder().parties(List.of(applicant, landlord)).build();
+
+        when(securityContextService.findCurrentUserIdamId()).thenReturn(idamId);
+
+        Optional<CasePartyEntity> result = casePartyService.getPartyForCurrentUser(ptCaseEntity);
+
+        assertThat(result).contains(landlord);
+    }
+
+    @Test
+    @DisplayName("Should return empty when no party on the case is linked to the current user")
+    void getPartyForCurrentUserNoMatchingParty() {
+        CasePartyEntity unlinkedParty = CasePartyEntity.builder()
+            .casePartyRole(PartyRole.LANDLORD)
+            .build();
+        PTCaseEntity ptCaseEntity = PTCaseEntity.builder().parties(List.of(unlinkedParty)).build();
+
+        when(securityContextService.findCurrentUserIdamId())
+            .thenReturn(UUID.randomUUID());
+
+        Optional<CasePartyEntity> result = casePartyService.getPartyForCurrentUser(ptCaseEntity);
+
+        assertThat(result).isEmpty();
+    }
+
 }
