@@ -289,7 +289,7 @@ dependencies {
 
   implementation "com.github.hmcts:service-auth-provider-java-client:5.3.5"
 
-  testImplementation ('co.elastic.clients:elasticsearch-java:9.4.5') {
+  implementation ('co.elastic.clients:elasticsearch-java:9.4.5') {
     because 'ES client 9.6 introduces Jackson mis-match'
   }
 
