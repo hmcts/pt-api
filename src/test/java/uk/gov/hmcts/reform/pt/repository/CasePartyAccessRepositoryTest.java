@@ -5,21 +5,21 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
-import uk.gov.hmcts.reform.pt.entity.PartyAccessCodeEntity;
+import uk.gov.hmcts.reform.pt.entity.CasePartyAccessEntity;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class PartyAccessCodeRepositoryTest extends AbstractRepositoryTest<PartyAccessCodeRepository> {
+class CasePartyAccessRepositoryTest extends AbstractRepositoryTest<CasePartyAccessRepository> {
 
     private final PTCaseRepository ptCaseRepository;
     private final CasePartyRepository casePartyRepository;
 
     @Autowired
-    protected PartyAccessCodeRepositoryTest(
-        PartyAccessCodeRepository repository,
+    protected CasePartyAccessRepositoryTest(
+        CasePartyAccessRepository repository,
         PTCaseRepository ptCaseRepository,
         CasePartyRepository casePartyRepository
     ) {
@@ -41,16 +41,16 @@ class PartyAccessCodeRepositoryTest extends AbstractRepositoryTest<PartyAccessCo
                 .build());
 
         LocalDateTime expiresAt = LocalDateTime.of(2026, 12, 31, 23, 59, 59);
-        PartyAccessCodeEntity accessCode = PartyAccessCodeEntity.builder()
+        CasePartyAccessEntity accessCode = CasePartyAccessEntity.builder()
             .ptCase(ptCase)
             .party(party)
             .code("ABC123XYZ")
             .expiresAt(expiresAt)
             .build();
 
-        PartyAccessCodeEntity saved = repository.save(accessCode);
+        CasePartyAccessEntity saved = repository.save(accessCode);
 
-        Optional<PartyAccessCodeEntity> result = repository.findById(saved.getId());
+        Optional<CasePartyAccessEntity> result = repository.findById(saved.getId());
 
         assertThat(result).isPresent();
         assertThat(result.get().getId()).isNotNull();
@@ -59,7 +59,7 @@ class PartyAccessCodeRepositoryTest extends AbstractRepositoryTest<PartyAccessCo
         assertThat(result.get().getPtCase().getId()).isEqualTo(ptCase.getId());
         assertThat(result.get().getParty().getId()).isEqualTo(party.getId());
 
-        Optional<PartyAccessCodeEntity> byCaseAndParty = repository.findByPtCaseIdAndPartyId(
+        Optional<CasePartyAccessEntity> byCaseAndParty = repository.findByPtCaseIdAndPartyId(
             ptCase.getId(), party.getId());
         assertThat(byCaseAndParty).isPresent();
         assertThat(byCaseAndParty.get().getId()).isEqualTo(saved.getId());

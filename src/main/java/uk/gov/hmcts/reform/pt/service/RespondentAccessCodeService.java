@@ -7,9 +7,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
-import uk.gov.hmcts.reform.pt.entity.PartyAccessCodeEntity;
+import uk.gov.hmcts.reform.pt.entity.CasePartyAccessEntity;
 import uk.gov.hmcts.reform.pt.exception.AccessCodeAlreadyUsedException;
-import uk.gov.hmcts.reform.pt.repository.PartyAccessCodeRepository;
+import uk.gov.hmcts.reform.pt.repository.CasePartyAccessRepository;
 import uk.gov.hmcts.reform.pt.util.AccessCodeGenerator;
 
 import java.time.Clock;
@@ -22,7 +22,7 @@ public class RespondentAccessCodeService {
 
     private final AccessCodeGenerator generator;
     private final PasswordEncoder encoder;
-    private final PartyAccessCodeRepository repository;
+    private final CasePartyAccessRepository repository;
     private final Clock clock;
     @Value("${access-code.validity}")
     private final Duration validity;
@@ -33,9 +33,9 @@ public class RespondentAccessCodeService {
             throw new IllegalArgumentException("Party does not belong to case " + ptCase.getId());
         }
 
-        PartyAccessCodeEntity entity = repository
+        CasePartyAccessEntity entity = repository
             .findByPtCaseIdAndPartyId(ptCase.getId(), respondent.getId())
-            .orElseGet(() -> PartyAccessCodeEntity.builder()
+            .orElseGet(() -> CasePartyAccessEntity.builder()
                 .ptCase(ptCase)
                 .party(respondent)
                 .build());

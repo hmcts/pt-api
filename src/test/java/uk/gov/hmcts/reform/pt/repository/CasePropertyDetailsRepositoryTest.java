@@ -34,9 +34,6 @@ class CasePropertyDetailsRepositoryTest extends AbstractRepositoryTest<CasePrope
         PTCaseEntity ptCase = ptCaseRepository.save(PTCaseEntity.builder().caseReference(caseReference).build());
 
         CasePropertyDetailsEntity casePropertyDetails = CasePropertyDetailsEntity.builder()
-            .method("Online")
-            .channel("Citizen")
-            .status("In Progress")
             .propertyFloorPlanAvailable(YesOrNo.YES)
             .typeOfPropertyRenting(PropertyType.FLAT)
             .rentPaymentFrequency(Frequency.MONTHLY)
@@ -53,9 +50,6 @@ class CasePropertyDetailsRepositoryTest extends AbstractRepositoryTest<CasePrope
 
         assertThat(result).isPresent();
         assertThat(result.get().getId()).isNotNull();
-        assertThat(result.get().getMethod()).isEqualTo("Online");
-        assertThat(result.get().getChannel()).isEqualTo("Citizen");
-        assertThat(result.get().getStatus()).isEqualTo("In Progress");
         assertThat(result.get().getPropertyFloorPlanAvailable()).isEqualTo(YesOrNo.YES);
         assertThat(result.get().getTypeOfPropertyRenting()).isEqualTo(PropertyType.FLAT);
         assertThat(result.get().getRentPaymentFrequency()).isEqualTo(Frequency.MONTHLY);
