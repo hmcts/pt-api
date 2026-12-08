@@ -14,7 +14,7 @@ import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 import uk.gov.hmcts.reform.pt.entity.TenancyDetailsEntity;
 import uk.gov.hmcts.reform.pt.repository.TenancyDetailsRepository;
 
-import static uk.gov.hmcts.reform.pt.util.NullSafeSetter.setIfElseNull;
+import static uk.gov.hmcts.reform.pt.util.NullSafeSetter.setIfAnswerIs;
 import static uk.gov.hmcts.reform.pt.util.NullSafeSetter.setIfNotNull;
 
 @Service
@@ -48,14 +48,16 @@ public class TenancyDetailsService {
     public void updateWithPropertyDetails(PTCaseEntity ptCaseEntity, PropertyDetails details) {
         TenancyDetailsEntity tenancyDetails = getOrCreateTenancyDetails(ptCaseEntity);
         setIfNotNull(details.getOtherFacilitiesAvailable(), tenancyDetails::setTenancyIncludeFacilities);
-        setIfElseNull(
-            () -> details.getOtherFacilitiesAvailable() == YesOrNo.YES,
+        setIfAnswerIs(
+            details.getOtherFacilitiesAvailable(),
+            YesOrNo.YES,
             details::getOtherFacilitiesDetails,
             tenancyDetails::setOtherFacilitiesDetails
         );
         setIfNotNull(details.getFurnitureProvidedInTenancy(), tenancyDetails::setFurnitureProvidedInTenancy);
-        setIfElseNull(
-            () -> details.getFurnitureProvidedInTenancy() == YesOrNo.YES,
+        setIfAnswerIs(
+            details.getFurnitureProvidedInTenancy(),
+            YesOrNo.YES,
             details::getFurnitureProvidedInTenancyDetails,
             tenancyDetails::setFurnitureProvidedInTenancyDetails
         );
@@ -63,17 +65,21 @@ public class TenancyDetailsService {
             details.getAdditionalServicesProvidedInTenancy(),
             tenancyDetails::setAdditionalServicesProvidedInTenancy
         );
-        setIfElseNull(
-            () -> details.getAdditionalServicesProvidedInTenancy() == YesOrNo.YES,
+        setIfAnswerIs(
+            details.getAdditionalServicesProvidedInTenancy(),
+            YesOrNo.YES,
             details::getAdditionalServicesProvidedInTenancyDetails,
             tenancyDetails::setAdditionalServicesProvidedInTenancyDetails
         );
         setIfNotNull(details.getLandlordRepairsDetails(), tenancyDetails::setLandlordRepairsDetails);
         setIfNotNull(details.getTenantRepairsDetails(), tenancyDetails::setTenantRepairsDetails);
         setIfNotNull(details.getAnyTenantsMadePropertyRepairs(), tenancyDetails::setAnyTenantsMadePropertyRepairs);
-        setIfElseNull(() -> details.getAnyTenantsMadePropertyRepairs() == YesNoNotSure.YES,
-                      details::getTenantsPropertyRepairsDetails,
-                      tenancyDetails::setTenantsPropertyRepairsDetails);
+        setIfAnswerIs(
+            details.getAnyTenantsMadePropertyRepairs(),
+            YesNoNotSure.YES,
+            details::getTenantsPropertyRepairsDetails,
+            tenancyDetails::setTenantsPropertyRepairsDetails
+        );
 
         tenancyDetailsRepository.save(tenancyDetails);
     }

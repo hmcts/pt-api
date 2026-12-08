@@ -29,4 +29,15 @@ public final class NullSafeSetter {
             setter.accept(null);
         }
     }
+
+    /**
+     * Sets the value when the answer matches and clears it for any other answer.
+     * A null answer leaves the stored value alone, because CCD sends every event with the case view's
+     * property details merged in, and their answers are null.
+     */
+    public static <A, T> void setIfAnswerIs(A answer, A expected, Supplier<T> value, Consumer<T> setter) {
+        if (answer != null) {
+            setIfElseNull(() -> answer.equals(expected), value, setter);
+        }
+    }
 }

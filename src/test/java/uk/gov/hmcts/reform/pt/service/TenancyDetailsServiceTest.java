@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.junit.jupiter.params.provider.NullSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -185,7 +184,6 @@ class TenancyDetailsServiceTest {
     }
 
     @ParameterizedTest
-    @NullSource
     @EnumSource(value = YesNoNotSure.class, names = {"NO", "NOT_SURE"})
     void updateWithPropertyDetailsClearsTenantRepairsWhenNotYes(YesNoNotSure answer) {
         TenancyDetailsEntity existing = TenancyDetailsEntity.builder()
@@ -207,6 +205,37 @@ class TenancyDetailsServiceTest {
 
         assertThat(existing.getTenantsPropertyRepairsDetails()).isNull();
         verify(tenancyDetailsRepository).save(existing);
+    }
+
+    @Test
+    @DisplayName("Should keep details when the answers are missing")
+    void updateWithPropertyDetailsKeepsDetailsWhenAnswersMissing() {
+        TenancyDetailsEntity existing = TenancyDetailsEntity.builder()
+            .tenancyIncludeFacilities(YesOrNo.YES)
+            .otherFacilitiesDetails("Previous facilities")
+            .furnitureProvidedInTenancy(YesOrNo.YES)
+            .furnitureProvidedInTenancyDetails("Previous furniture")
+            .additionalServicesProvidedInTenancy(YesOrNo.YES)
+            .additionalServicesProvidedInTenancyDetails("Previous services")
+            .anyTenantsMadePropertyRepairs(YesNoNotSure.YES)
+            .tenantsPropertyRepairsDetails("Previous repairs")
+            .build();
+        PTCaseEntity ptCase = PTCaseEntity.builder().build();
+        CasePropertyDetailsEntity casePropertyDetails = CasePropertyDetailsEntity
+            .builder()
+            .tenancyDetails(existing)
+            .build();
+        when(casePropertyDetailsService.getOrCreateCasePropertyDetails(ptCase)).thenReturn(casePropertyDetails);
+
+        PropertyDetails details = PropertyDetails.builder().addressLine1("1 Test Street").build();
+
+        tenancyDetailsService.updateWithPropertyDetails(ptCase, details);
+
+        verify(tenancyDetailsRepository).save(existing);
+        assertThat(existing.getOtherFacilitiesDetails()).isEqualTo("Previous facilities");
+        assertThat(existing.getFurnitureProvidedInTenancyDetails()).isEqualTo("Previous furniture");
+        assertThat(existing.getAdditionalServicesProvidedInTenancyDetails()).isEqualTo("Previous services");
+        assertThat(existing.getTenantsPropertyRepairsDetails()).isEqualTo("Previous repairs");
     }
 
     @Test
