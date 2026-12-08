@@ -289,6 +289,10 @@ dependencies {
 
   implementation "com.github.hmcts:service-auth-provider-java-client:5.3.5"
 
+  implementation ('co.elastic.clients:elasticsearch-java:9.4.5') {
+    because 'ES client 9.6 introduces Jackson mis-match'
+  }
+
   testImplementation "com.github.hmcts:fortify-client:1.4.10:all"
 
   testImplementation 'org.testcontainers:testcontainers:2.0.5'
