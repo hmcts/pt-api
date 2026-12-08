@@ -14,7 +14,7 @@ import uk.gov.hmcts.reform.pt.repository.CasePropertyDetailsRepository;
 
 import java.math.BigDecimal;
 
-import static uk.gov.hmcts.reform.pt.util.NullSafeSetter.setIfElseNull;
+import static uk.gov.hmcts.reform.pt.util.NullSafeSetter.setIfAnswerIs;
 import static uk.gov.hmcts.reform.pt.util.NullSafeSetter.setIfNotNull;
 
 @Service
@@ -27,32 +27,37 @@ public class CasePropertyDetailsService {
     public void updateWithPropertyDetails(PTCaseEntity ptCaseEntity, PropertyDetails propertyDetails) {
         CasePropertyDetailsEntity casePropertyDetails = findOrBuildCasePropertyDetails(ptCaseEntity);
         setIfNotNull(propertyDetails.getPropertyType(), casePropertyDetails::setTypeOfPropertyRenting);
-        setIfElseNull(
-            () -> propertyDetails.getPropertyType() == PropertyType.FLAT,
+        setIfAnswerIs(
+            propertyDetails.getPropertyType(),
+            PropertyType.FLAT,
             propertyDetails::getRentingFlatDetails,
             casePropertyDetails::setRentingFlatDetails
         );
-        setIfElseNull(
-            () -> propertyDetails.getPropertyType() == PropertyType.ROOM,
+        setIfAnswerIs(
+            propertyDetails.getPropertyType(),
+            PropertyType.ROOM,
             propertyDetails::getRentingRoomDetails,
             casePropertyDetails::setRentingRoomDetails
         );
-        setIfElseNull(
-            () -> propertyDetails.getPropertyType() == PropertyType.OTHER,
+        setIfAnswerIs(
+            propertyDetails.getPropertyType(),
+            PropertyType.OTHER,
             propertyDetails::getOtherMethodRentingDetails,
             casePropertyDetails::setOtherMethodOfRentDetails
         );
         setIfNotNull(propertyDetails.getPropertyFloorPlanAvailable(),
                      casePropertyDetails::setPropertyFloorPlanAvailable);
-        setIfElseNull(
-            () -> propertyDetails.getPropertyFloorPlanAvailable() == YesOrNo.NO,
+        setIfAnswerIs(
+            propertyDetails.getPropertyFloorPlanAvailable(),
+            YesOrNo.NO,
             propertyDetails::getFloorPlanManualDetails,
             casePropertyDetails::setFloorplanManualDetails
         );
         setIfNotNull(propertyDetails.getIndoorFeatures(), casePropertyDetails::setPropertyIndoorFeatures);
         setIfNotNull(propertyDetails.getSharePropertyWithLandlord(), casePropertyDetails::setSharePropertyWithLandlord);
-        setIfElseNull(
-            () -> propertyDetails.getSharePropertyWithLandlord() == YesOrNo.YES,
+        setIfAnswerIs(
+            propertyDetails.getSharePropertyWithLandlord(),
+            YesOrNo.YES,
             propertyDetails::getSharePropertyWithLandlordDetails,
             casePropertyDetails::setSharePropertyWithLandlordDetails
         );
