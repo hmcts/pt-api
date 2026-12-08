@@ -84,6 +84,36 @@ class NullSafeSetterTest {
         assertThat(target.getValue()).isNull();
     }
 
+    @Test
+    @DisplayName("Should invoke setter when the answer matches and value is not null")
+    void setIfAnswerIsWhenAnswerMatches() {
+        StringHolder target = new StringHolder("initial");
+
+        NullSafeSetter.setIfAnswerIs("Yes", "Yes", () -> "updated", target::setValue);
+
+        assertThat(target.getValue()).isEqualTo("updated");
+    }
+
+    @Test
+    @DisplayName("Should set null when the answer does not match")
+    void setIfAnswerIsWhenAnswerDiffers() {
+        StringHolder target = new StringHolder("initial");
+
+        NullSafeSetter.setIfAnswerIs("No", "Yes", () -> "updated", target::setValue);
+
+        assertThat(target.getValue()).isNull();
+    }
+
+    @Test
+    @DisplayName("Should not invoke setter when the answer is null")
+    void setIfAnswerIsWhenAnswerNull() {
+        StringHolder target = new StringHolder("initial");
+
+        NullSafeSetter.setIfAnswerIs(null, "Yes", () -> "updated", target::setValue);
+
+        assertThat(target.getValue()).isEqualTo("initial");
+    }
+
     @Data
     @AllArgsConstructor
     private static final class StringHolder {
