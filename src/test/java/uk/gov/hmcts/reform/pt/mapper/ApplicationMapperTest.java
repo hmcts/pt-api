@@ -705,7 +705,7 @@ class ApplicationMapperTest {
         assertThat(result.getDecisionWithoutHearingReason())
             .isEqualTo("The tenant's account is disputed");
         assertThat(result.getAgreeToDecisionWithoutInspection()).isEqualTo(YesOrNo.NO);
-        assertThat(result.getDecisionWithoutInspectionReason())
+        assertThat(result.getNoDecisionWithoutInspectionReason())
             .isEqualTo("Condition in pictures not accurate");
         assertThat(result.getLandlordPhoneNumber()).isEqualTo("01234567890");
         assertThat(result.getTenancyDetailsResponseEvidence()).isEmpty();
@@ -732,7 +732,7 @@ class ApplicationMapperTest {
         assertThat(result.getRespondToTenantAnswersAboutPropertyDetailsDescription()).isNull();
         assertThat(result.getLandlordPhoneNumber()).isNull();
         assertThat(result.getAgreeToDecisionWithoutInspection()).isNull();
-        assertThat(result.getDecisionWithoutInspectionReason()).isNull();
+        assertThat(result.getNoDecisionWithoutInspectionReason()).isNull();
         assertThat(result.getTenancyDetailsResponseEvidence()).hasSize(1);
         DocumentDto evidenceDto = result.getTenancyDetailsResponseEvidence().getFirst();
         assertThat(evidenceDto.getUrl()).isEqualTo(TestFixture.docStoreUrlFor("tenancy-evidence"));
@@ -761,7 +761,7 @@ class ApplicationMapperTest {
         assertThat(result.getTenancyDetailsResponseEvidence()).isEmpty();
         assertThat(result.getPropertyDetailsResponseEvidence()).hasSize(1);
         assertThat(result.getAgreeToDecisionWithoutInspection()).isNull();
-        assertThat(result.getDecisionWithoutInspectionReason()).isNull();
+        assertThat(result.getNoDecisionWithoutInspectionReason()).isNull();
         DocumentDto evidenceDto = result.getPropertyDetailsResponseEvidence().getFirst();
         assertThat(evidenceDto.getUrl()).isEqualTo(TestFixture.docStoreUrlFor("property-evidence"));
         assertThat(evidenceDto.getBinaryUrl()).isEqualTo(TestFixture.binaryStoreUrlFor("property-evidence"));

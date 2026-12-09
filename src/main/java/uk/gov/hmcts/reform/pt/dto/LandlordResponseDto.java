@@ -18,7 +18,7 @@ public class LandlordResponseDto {
     private YesOrNo decisionWithoutHearing;
     private String decisionWithoutHearingReason;
     private YesOrNo agreeToDecisionWithoutInspection;
-    private String decisionWithoutInspectionReason;
+    private String noDecisionWithoutInspectionReason;
     private String landlordPhoneNumber;
     private List<DocumentDto> tenancyDetailsResponseEvidence;
     private List<DocumentDto> propertyDetailsResponseEvidence;
