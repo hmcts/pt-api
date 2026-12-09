@@ -316,6 +316,8 @@ public class ApplicationMapper {
                 get(casePropertyDetails, CasePropertyDetailsEntity::getDecisionWithoutHearing))
             .decisionWithoutHearingReason(
                 get(casePropertyDetails, CasePropertyDetailsEntity::getDecisionWithoutHearingReason))
+            .landlordAddressCorrect(
+                get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getLandlordAddressCorrect))
             .landlordPhoneNumber(get(respondent, CasePartyEntity::getPhoneNumber))
             .tenancyDetailsResponseEvidence(tenancyDetailsResponseEvidence)
             .propertyDetailsResponseEvidence(propertyDetailsResponseEvidence)

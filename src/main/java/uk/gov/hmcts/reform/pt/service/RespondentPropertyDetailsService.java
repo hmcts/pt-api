@@ -45,6 +45,7 @@ public class RespondentPropertyDetailsService {
             landlordResponse.getRespondToTenantAnswersAboutPropertyDetailsDescription(),
             entity::setRespondToTenantAnswersAboutPropertyDetailsDescription
         );
+        setIfNotNull(landlordResponse.getLandlordAddressCorrect(), entity::setLandlordAddressCorrect);
         YesOrNo agreeWithRentProposedByTenant = landlordResponse.getAgreeWithRentProposedByTenant();
         if (agreeWithRentProposedByTenant != null) {
             entity.setAgreeWithRentProposedByTenant(agreeWithRentProposedByTenant);

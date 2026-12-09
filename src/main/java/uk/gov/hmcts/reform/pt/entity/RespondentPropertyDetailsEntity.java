@@ -48,6 +48,10 @@ public class RespondentPropertyDetailsEntity extends AuditableEntity {
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    private YesOrNo landlordAddressCorrect;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     private YesOrNo servedNoticeProposingNewRentProvidedInTenantApplication;
 
     @Enumerated(EnumType.STRING)

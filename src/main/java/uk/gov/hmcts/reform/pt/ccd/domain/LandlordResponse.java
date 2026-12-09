@@ -66,6 +66,12 @@ public class LandlordResponse {
     private String decisionWithoutHearingReason;
 
     @CCD(
+        label = "Landlord's address is correct",
+        access = {CitizenAccess.class}
+    )
+    private YesOrNo landlordAddressCorrect;
+
+    @CCD(
         label = "Landlord phone number",
         access = {CitizenAccess.class}
     )
