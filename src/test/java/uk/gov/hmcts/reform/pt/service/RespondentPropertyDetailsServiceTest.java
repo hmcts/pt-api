@@ -66,8 +66,8 @@ class RespondentPropertyDetailsServiceTest {
         assertThat(saved.getAgreeWithRentProposedByTenant()).isEqualTo(YesOrNo.NO);
         assertThat(saved.getLandlordProposedRentAmountAndReasons())
             .isEqualTo("950 a month, in line with similar flats nearby");
-        assertThat(casePropertyDetails.getDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
-        assertThat(casePropertyDetails.getDecisionWithoutHearingReason())
+        assertThat(saved.getAgreeToDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
+        assertThat(saved.getNoDecisionWithoutHearingReason())
             .isEqualTo("The tenant's account of the repairs is disputed");
     }
 
@@ -79,13 +79,15 @@ class RespondentPropertyDetailsServiceTest {
             .respondToTenantAnswersAboutTenancyDetailsDescription("Old description")
             .respondToTenantAnswersAboutPropertyDetails(YesOrNo.YES)
             .respondToTenantAnswersAboutPropertyDetailsDescription("Old property description")
+            .agreeToDecisionWithoutHearing(YesOrNo.YES)
+            .noDecisionWithoutHearingReason("Old hearing reason")
+            .agreeToDecisionWithoutInspection(YesOrNo.YES)
+            .noDecisionWithoutInspectionReason("Old inspection reason")
             .build();
 
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
         CasePropertyDetailsEntity casePropertyDetails = CasePropertyDetailsEntity.builder()
             .respondentPropertyDetails(existing)
-            .decisionWithoutHearing(YesOrNo.YES)
-            .decisionWithoutHearingReason("Old hearing reason")
             .build();
         when(casePropertyDetailsService.getOrCreateCasePropertyDetails(ptCaseEntity)).thenReturn(casePropertyDetails);
 
@@ -96,6 +98,8 @@ class RespondentPropertyDetailsServiceTest {
             .respondToTenantAnswersAboutPropertyDetailsDescription("")
             .decisionWithoutHearing(YesOrNo.NO)
             .decisionWithoutHearingReason("Updated hearing reason")
+            .agreeToDecisionWithoutInspection(YesOrNo.NO)
+            .noDecisionWithoutInspectionReason("Updated inspection reason")
             .build();
 
         respondentPropertyDetailsService.updateLandlordResponse(landlordResponse, ptCaseEntity);
@@ -107,26 +111,38 @@ class RespondentPropertyDetailsServiceTest {
             .isEqualTo("Updated description");
         assertThat(existing.getRespondToTenantAnswersAboutPropertyDetails()).isEqualTo(YesOrNo.NO);
         assertThat(existing.getRespondToTenantAnswersAboutPropertyDetailsDescription()).isEmpty();
-        assertThat(casePropertyDetails.getDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
-        assertThat(casePropertyDetails.getDecisionWithoutHearingReason()).isEqualTo("Updated hearing reason");
+        assertThat(existing.getAgreeToDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
+        assertThat(existing.getNoDecisionWithoutHearingReason()).isEqualTo("Updated hearing reason");
+        assertThat(existing.getAgreeToDecisionWithoutInspection()).isEqualTo(YesOrNo.NO);
+        assertThat(existing.getNoDecisionWithoutInspectionReason()).isEqualTo("Updated inspection reason");
     }
 
     @Test
     @DisplayName("Should clear the hearing reason when the answer changes from no to yes")
     void updateLandlordResponseClearsReasonWhenAnswerBecomesYes() {
+        RespondentPropertyDetailsEntity existing = RespondentPropertyDetailsEntity.builder()
+            .agreeToDecisionWithoutHearing(YesOrNo.NO)
+            .noDecisionWithoutHearingReason("Old hearing reason")
+            .agreeToDecisionWithoutInspection(YesOrNo.NO)
+            .noDecisionWithoutInspectionReason("Old inspection reason")
+            .build();
+
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
         CasePropertyDetailsEntity casePropertyDetails = CasePropertyDetailsEntity.builder()
-            .respondentPropertyDetails(RespondentPropertyDetailsEntity.builder().build())
-            .decisionWithoutHearing(YesOrNo.NO)
-            .decisionWithoutHearingReason("A hearing is needed to question the tenant")
+            .respondentPropertyDetails(existing)
             .build();
         when(casePropertyDetailsService.getOrCreateCasePropertyDetails(ptCaseEntity)).thenReturn(casePropertyDetails);
 
         respondentPropertyDetailsService.updateLandlordResponse(
-            LandlordResponse.builder().decisionWithoutHearing(YesOrNo.YES).build(), ptCaseEntity);
+            LandlordResponse.builder()
+                .decisionWithoutHearing(YesOrNo.YES)
+                .agreeToDecisionWithoutInspection(YesOrNo.YES)
+                .build(), ptCaseEntity);
 
-        assertThat(casePropertyDetails.getDecisionWithoutHearing()).isEqualTo(YesOrNo.YES);
-        assertThat(casePropertyDetails.getDecisionWithoutHearingReason()).isNull();
+        assertThat(existing.getAgreeToDecisionWithoutHearing()).isEqualTo(YesOrNo.YES);
+        assertThat(existing.getNoDecisionWithoutHearingReason()).isNull();
+        assertThat(existing.getAgreeToDecisionWithoutInspection()).isEqualTo(YesOrNo.YES);
+        assertThat(existing.getNoDecisionWithoutInspectionReason()).isNull();
     }
 
     @Test
