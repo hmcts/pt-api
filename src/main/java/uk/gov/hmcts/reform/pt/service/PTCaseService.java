@@ -45,7 +45,7 @@ public class PTCaseService {
         EnumSet.of(
             DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS,
             DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS,
-            DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPOSED_RENT
+            DocumentType.EVIDENCE_SUPPORTING_RESPONDENT_PROPOSED_RENT_AND_REASONS
         );
 
     private final CasePartyService casePartyService;

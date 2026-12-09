@@ -342,7 +342,7 @@ class DocumentServiceTest {
 
             UploadedDocument evidenceDoc =
                 TestFixture.newUploadDoc("proposed-rent",
-                                         DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPOSED_RENT);
+                                         DocumentType.EVIDENCE_SUPPORTING_RESPONDENT_PROPOSED_RENT_AND_REASONS);
 
             LandlordResponse details = LandlordResponse.builder()
                 .proposedRentResponseEvidence(singleItemList(evidenceDoc))

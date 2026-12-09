@@ -277,7 +277,10 @@ public class ApplicationMapper {
         List<DocumentDto> propertyDetailsResponseEvidence =
             findDocumentsOfTypeAndMap(DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS, ptCaseEntity);
         List<DocumentDto> proposedRentResponseEvidence =
-            findDocumentsOfTypeAndMap(DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPOSED_RENT, ptCaseEntity);
+            findDocumentsOfTypeAndMap(
+                DocumentType.EVIDENCE_SUPPORTING_RESPONDENT_PROPOSED_RENT_AND_REASONS,
+                ptCaseEntity
+            );
         if (respondentPropertyDetails == null && respondent == null && tenancyDetailsResponseEvidence.isEmpty()
             && propertyDetailsResponseEvidence.isEmpty() && proposedRentResponseEvidence.isEmpty()) {
             return null;

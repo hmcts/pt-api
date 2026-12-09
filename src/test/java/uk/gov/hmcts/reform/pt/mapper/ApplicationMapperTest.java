@@ -763,7 +763,7 @@ class ApplicationMapperTest {
     @Test
     void shouldMapLandlordProposedRentEvidenceWhenRespondentPropertyDetailsAbsent() {
         DocumentEntity evidence = DocumentEntity.builder()
-            .documentType(DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPOSED_RENT)
+            .documentType(DocumentType.EVIDENCE_SUPPORTING_RESPONDENT_PROPOSED_RENT_AND_REASONS)
             .url("http://dm-store/doc/proposed-rent-evidence")
             .binaryUrl("http://dm-store/doc/proposed-rent-evidence/binary")
             .fileName("proposed-rent-evidence.pdf")

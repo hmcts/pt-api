@@ -97,7 +97,7 @@ public class DocumentService {
             ptCaseEntity
         );
         this.updateMultipleDocuments(
-            DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPOSED_RENT,
+            DocumentType.EVIDENCE_SUPPORTING_RESPONDENT_PROPOSED_RENT_AND_REASONS,
             details.getProposedRentResponseEvidence(),
             ptCaseEntity
         );
