@@ -6,11 +6,11 @@ import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class PartyAccessCodeEntityTest {
+class CasePartyAccessEntityTest {
 
     private static final LocalDateTime EXPIRES_AT = LocalDateTime.of(2026, 11, 11, 10, 0);
 
-    private final PartyAccessCodeEntity entity = PartyAccessCodeEntity.builder().expiresAt(EXPIRES_AT).build();
+    private final CasePartyAccessEntity entity = CasePartyAccessEntity.builder().expiresAt(EXPIRES_AT).build();
 
     @Test
     void shouldNotBeExpiredBeforeExpiryTime() {

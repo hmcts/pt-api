@@ -24,7 +24,7 @@ import uk.gov.hmcts.reform.pt.exception.CaseNotFoundException;
 import uk.gov.hmcts.reform.pt.ccd.domain.PTCase;
 import uk.gov.hmcts.reform.pt.repository.CasePartyRepository;
 import uk.gov.hmcts.reform.pt.repository.PTCaseRepository;
-import uk.gov.hmcts.reform.pt.repository.PartyAccessCodeRepository;
+import uk.gov.hmcts.reform.pt.repository.CasePartyAccessRepository;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -51,7 +51,7 @@ public class PTCaseService {
     private final TenancyDetailsService tenancyDetailsService;
     private final PTCaseRepository ptCaseRepository;
     private final CasePartyRepository casePartyRepository;
-    private final PartyAccessCodeRepository partyAccessCodeRepository;
+    private final CasePartyAccessRepository casePartyAccessRepository;
     private final NoticeOfRentChangeService noticeOfRentChangeService;
     private final RespondentPropertyDetailsService respondentPropertyDetailsService;
     private final DocumentService documentService;
@@ -92,7 +92,7 @@ public class PTCaseService {
         PTCaseEntity ptCaseEntity = ptCaseRepository.findByCaseReference(caseReference)
             .orElseThrow(() -> new CaseNotFoundException(caseReference));
 
-        partyAccessCodeRepository.deleteAll(partyAccessCodeRepository.findAllByPtCaseCaseReference(caseReference));
+        casePartyAccessRepository.deleteAll(casePartyAccessRepository.findAllByPtCaseCaseReference(caseReference));
 
         ptCaseRepository.delete(ptCaseEntity);
     }

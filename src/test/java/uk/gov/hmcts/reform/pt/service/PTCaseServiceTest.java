@@ -32,13 +32,13 @@ import uk.gov.hmcts.reform.pt.ccd.domain.TenantDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.YesNoNotSure;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
 import uk.gov.hmcts.reform.pt.entity.DocumentEntity;
-import uk.gov.hmcts.reform.pt.entity.PartyAccessCodeEntity;
+import uk.gov.hmcts.reform.pt.entity.CasePartyAccessEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 import uk.gov.hmcts.reform.pt.entity.TenancyDetailsEntity;
 import uk.gov.hmcts.reform.pt.exception.CaseNotFoundException;
 import uk.gov.hmcts.reform.pt.repository.CasePartyRepository;
 import uk.gov.hmcts.reform.pt.repository.PTCaseRepository;
-import uk.gov.hmcts.reform.pt.repository.PartyAccessCodeRepository;
+import uk.gov.hmcts.reform.pt.repository.CasePartyAccessRepository;
 
 import java.util.List;
 import java.util.Map;
@@ -72,7 +72,7 @@ class PTCaseServiceTest {
     private TenancyDetailsService tenancyDetailsService;
 
     @Mock
-    private PartyAccessCodeRepository partyAccessCodeRepository;
+    private CasePartyAccessRepository casePartyAccessRepository;
 
     @Mock
     private CasePartyRepository casePartyRepository;
@@ -154,14 +154,14 @@ class PTCaseServiceTest {
         void deleteCaseDeletesCase() {
             long caseReference = 1234567890123456L;
             PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(caseReference).build();
-            List<PartyAccessCodeEntity> accessCodes = List.of(PartyAccessCodeEntity.builder().build());
+            List<CasePartyAccessEntity> accessCodes = List.of(CasePartyAccessEntity.builder().build());
 
             when(ptCaseRepository.findByCaseReference(caseReference)).thenReturn(Optional.of(ptCaseEntity));
-            when(partyAccessCodeRepository.findAllByPtCaseCaseReference(caseReference)).thenReturn(accessCodes);
+            when(casePartyAccessRepository.findAllByPtCaseCaseReference(caseReference)).thenReturn(accessCodes);
 
             ptCaseService.deleteCase(caseReference);
 
-            verify(partyAccessCodeRepository).deleteAll(accessCodes);
+            verify(casePartyAccessRepository).deleteAll(accessCodes);
             verify(ptCaseRepository).delete(ptCaseEntity);
         }
 

@@ -11,7 +11,6 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.Version;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -33,18 +32,6 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @Table(name = "case_property_details")
 public class CasePropertyDetailsEntity extends AuditableEntity {
-    @Version
-    private Integer version;
-
-    @Column(length = 100)
-    private String method;
-
-    @Column(length = 100)
-    private String channel;
-
-    @Column(length = 100)
-    private String status;
-
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     private YesOrNo propertyFloorPlanAvailable;
