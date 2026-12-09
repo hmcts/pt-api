@@ -25,8 +25,8 @@ import uk.gov.hmcts.ccd.sdk.type.YesOrNo;
 @SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "notice_of_rent_change")
-public class NoticeOfRentChangeEntity extends AuditableEntity {
+@Table(name = "notice_of_rent_increase")
+public class NoticeOfRentIncreaseEntity extends AuditableEntity {
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     private YesOrNo receivedLandlordNoticeProposingNewRent;
@@ -47,6 +47,11 @@ public class NoticeOfRentChangeEntity extends AuditableEntity {
 
     @Column(length = 500)
     private String noticeNotLegallyValidReason;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "pt_case_id", unique = true)
+    @JsonBackReference
+    private PTCaseEntity ptCase;
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "case_property_details_id", unique = true)

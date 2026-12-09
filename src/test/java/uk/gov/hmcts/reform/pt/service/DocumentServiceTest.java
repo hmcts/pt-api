@@ -209,7 +209,7 @@ class DocumentServiceTest {
 
         @Test
         @DisplayName("Should update all documents for notice of rent increase")
-        void updateDocumentsForNoticeOfRentChangeUpdatesAllDocuments() {
+        void updateDocumentsForNoticeOfRentIncreaseUpdatesAllDocuments() {
             PTCaseEntity ptCase = caseWithDocuments();
 
             UploadedDocument noticeDoc = TestFixture.newUploadDoc("notice",
@@ -225,7 +225,7 @@ class DocumentServiceTest {
                 .rentIncreaseHardshipDocuments(singleItemList(hardshipDoc))
                 .build();
 
-            documentService.updateDocumentsForNoticeOfRentChange(details, ptCase);
+            documentService.updateDocumentsForNoticeOfRentIncrease(details, ptCase);
 
             List<DocumentEntity> savedDocs = captureSaves(3);
             assertThat(savedDocs).extracting(DocumentEntity::getDocumentType)

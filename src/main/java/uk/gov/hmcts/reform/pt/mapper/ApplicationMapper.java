@@ -24,7 +24,7 @@ import uk.gov.hmcts.reform.pt.entity.CasePartyRepresentativeEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePropertyAddressEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePropertyDetailsEntity;
 import uk.gov.hmcts.reform.pt.entity.DocumentEntity;
-import uk.gov.hmcts.reform.pt.entity.NoticeOfRentChangeEntity;
+import uk.gov.hmcts.reform.pt.entity.NoticeOfRentIncreaseEntity;
 import uk.gov.hmcts.reform.pt.entity.RespondentPropertyDetailsEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 import uk.gov.hmcts.reform.pt.entity.projection.ApplicationSummary;
@@ -66,7 +66,7 @@ public class ApplicationMapper {
             .applicantContactPreferences(mapContactPreferences(caseParty))
             .tenantDetails(mapTenantDetails(caseParty))
             .hearingInspectionDetails(mapHearingInspectionDetails(ptCase))
-            .noticeOfRentIncreaseDetails(mapNoticeOfRentChangeDetails(ptCase))
+            .noticeOfRentIncreaseDetails(mapNoticeOfRentIncreaseDetails(ptCase))
             .propertyDetails(mapPropertyDetails(ptCase))
             .rentDetails(mapRentDetails(ptCase))
             .tenancyAgreementDetails(mapTenancyAgreement(ptCase))
@@ -109,26 +109,26 @@ public class ApplicationMapper {
             .build();
     }
 
-    public static NoticeOfRentIncreaseDto mapNoticeOfRentChangeDetails(PTCaseEntity ptCaseEntity) {
-        NoticeOfRentChangeEntity entity =
-            get(ptCaseEntity.getCasePropertyDetails(), CasePropertyDetailsEntity::getNoticeOfRentChange);
+    public static NoticeOfRentIncreaseDto mapNoticeOfRentIncreaseDetails(PTCaseEntity ptCaseEntity) {
+        NoticeOfRentIncreaseEntity entity =
+            get(ptCaseEntity.getCasePropertyDetails(), CasePropertyDetailsEntity::getNoticeOfRentIncrease);
 
         return NoticeOfRentIncreaseDto.builder()
             .receivedLandlordNoticeProposingNewRent(
-                get(entity, NoticeOfRentChangeEntity::getReceivedLandlordNoticeProposingNewRent))
+                get(entity, NoticeOfRentIncreaseEntity::getReceivedLandlordNoticeProposingNewRent))
             .noUploadOfNoticeProposingNewRentReason(
-                get(entity, NoticeOfRentChangeEntity::getNoUploadOfNoticeProposingNewRentReason))
+                get(entity, NoticeOfRentIncreaseEntity::getNoUploadOfNoticeProposingNewRentReason))
             .landlordNoticeProposingNewRentDocument(
                 findDocumentOfTypeAndMap(DocumentType.NEW_RENT_INCREASE_NOTICE, ptCaseEntity))
-            .noticeLegallyValid(get(entity, NoticeOfRentChangeEntity::getNoticeLegallyValid))
+            .noticeLegallyValid(get(entity, NoticeOfRentIncreaseEntity::getNoticeLegallyValid))
             .noticeNotLegallyValidDetails(
-                get(entity, NoticeOfRentChangeEntity::getNoticeNotLegallyValidReason))
+                get(entity, NoticeOfRentIncreaseEntity::getNoticeNotLegallyValidReason))
             .noticeNotLegallyValidDocuments(
                 findDocumentsOfTypeAndMap(DocumentType.NOTICE_NOT_LEGALLY_VALID_EVIDENCE, ptCaseEntity))
             .rentIncreaseToCauseHardship(
-                get(entity, NoticeOfRentChangeEntity::getRentIncreaseToCauseHardship))
+                get(entity, NoticeOfRentIncreaseEntity::getRentIncreaseToCauseHardship))
             .rentIncreaseToCauseHardshipDetails(
-                get(entity, NoticeOfRentChangeEntity::getRentIncreaseToCauseHardshipDetails))
+                get(entity, NoticeOfRentIncreaseEntity::getRentIncreaseToCauseHardshipDetails))
             .rentIncreaseHardshipDocuments(
                 findDocumentsOfTypeAndMap(DocumentType.HARDSHIP_EVIDENCE, ptCaseEntity))
             .build();
