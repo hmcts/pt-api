@@ -28,14 +28,28 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "case_party_representative")
-public class CasePartyRepresentativeEntity extends AuditableEntity {
+public class CasePartyRepresentativeEntity extends AbstractAddressEntity {
     private LocalDateTime startDate;
     private LocalDateTime endDate;
 
-    @Column(name = "isPrimary")
+    @Column(length = 100)
+    private String firstName;
+
+    @Column(length = 100)
+    private String lastName;
+
+    @Column(length = 100)
+    private String organisationName;
+
+    @Column(length = 100)
+    private String emailAddress;
+
+    @Column(length = 16)
+    private String phoneNumber;
+
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    private YesOrNo primary;
+    private YesOrNo isPrimary;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
@@ -45,4 +59,8 @@ public class CasePartyRepresentativeEntity extends AuditableEntity {
     @JoinColumn(name = "case_party_id")
     @JsonBackReference
     private CasePartyEntity party;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "representative_type_id")
+    private RepresentativeTypeEntity representativeType;
 }

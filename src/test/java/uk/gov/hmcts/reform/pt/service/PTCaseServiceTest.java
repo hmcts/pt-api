@@ -20,7 +20,6 @@ import uk.gov.hmcts.reform.pt.ccd.domain.RentDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.ExtraSupportDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.HearingPropertyInspectionDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.LandlordDetails;
-import uk.gov.hmcts.reform.pt.ccd.domain.LandlordRepresentativeType;
 import uk.gov.hmcts.reform.pt.ccd.domain.DocumentType;
 import uk.gov.hmcts.reform.pt.ccd.domain.LandlordResponse;
 import uk.gov.hmcts.reform.pt.ccd.domain.NoticeOfRentIncreaseDetails;
@@ -225,7 +224,7 @@ class PTCaseServiceTest {
                 .build();
             TenancyAgreementDetails tenancyAgreementDetails = TenancyAgreementDetails.builder().build();
             LandlordDetails landlordDetails = LandlordDetails.builder()
-                .representativeType(LandlordRepresentativeType.LETTING_AGENT)
+                .hasRepresentative(YesNoNotSure.YES)
                 .build();
             ExtraSupportDetails extraSupportDetails = ExtraSupportDetails.builder()
                 .extraSupportRequired(YesOrNo.YES)
@@ -288,7 +287,7 @@ class PTCaseServiceTest {
             verify(casePartyRepository).save(landlord);
             verify(addressService).updatePropertyAddress(any(PartyDetails.class), eq(caseParty), eq(ptCaseEntity));
             assertThat(caseParty.getContactByText()).isEqualTo(YesOrNo.YES);
-            verify(ptCaseRepository, times(2)).save(ptCaseEntity);
+            verify(ptCaseRepository).save(ptCaseEntity);
             verify(casePropertyDetailsService).updateWithPropertyInspectionDetails(
                 ptCaseEntity,
                 hearingInspectionDetails
@@ -385,24 +384,6 @@ class PTCaseServiceTest {
         }
 
         @Test
-        @DisplayName("Should preserve landlord type when representativeType is null in landlordDetails")
-        void updateLandlordDetailsPreservesLandlordTypeWhenRepresentativeTypeIsNull() {
-            PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
-                .landlordType(LandlordRepresentativeType.LETTING_AGENT)
-                .build();
-            LandlordDetails landlordDetails = LandlordDetails.builder().build();
-            PTCase ptCase = PTCase.builder()
-                .landlordDetails(landlordDetails)
-                .build();
-
-            ptCaseService.updateLandlordDetails(ptCase, ptCaseEntity);
-
-            verify(casePartyService).updateWithLandlordDetails(ptCaseEntity, landlordDetails);
-            assertThat(ptCaseEntity.getLandlordType()).isEqualTo(LandlordRepresentativeType.LETTING_AGENT);
-            verify(ptCaseRepository).save(ptCaseEntity);
-        }
-
-        @Test
         @DisplayName("Should skip updating extra support details when extraSupportDetails is null")
         void updateExtraSupportDetailsSkippedWhenNull() {
             CasePartyEntity caseParty = CasePartyEntity.builder().build();
@@ -456,7 +437,7 @@ class PTCaseServiceTest {
         void updateLandlordDetailsSuccess() {
             PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
             LandlordDetails landlordDetails = LandlordDetails.builder()
-                .representativeType(LandlordRepresentativeType.LETTING_AGENT)
+                .hasRepresentative(YesNoNotSure.YES)
                 .build();
             PTCase ptCase = PTCase.builder()
                 .landlordDetails(landlordDetails)
@@ -465,8 +446,6 @@ class PTCaseServiceTest {
             ptCaseService.updateLandlordDetails(ptCase, ptCaseEntity);
 
             verify(casePartyService).updateWithLandlordDetails(ptCaseEntity, landlordDetails);
-            assertThat(ptCaseEntity.getLandlordType()).isEqualTo(LandlordRepresentativeType.LETTING_AGENT);
-            verify(ptCaseRepository).save(ptCaseEntity);
         }
 
         @Test
