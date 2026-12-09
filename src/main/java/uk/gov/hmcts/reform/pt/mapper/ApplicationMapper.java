@@ -321,7 +321,7 @@ public class ApplicationMapper {
             .agreeToDecisionWithoutInspection(
                 get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getAgreeToDecisionWithoutInspection)
             )
-            .decisionWithoutInspectionReason(
+            .noDecisionWithoutInspectionReason(
                 get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getNoDecisionWithoutInspectionReason)
             )
             .landlordPhoneNumber(get(respondent, CasePartyEntity::getPhoneNumber))
