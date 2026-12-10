@@ -25,8 +25,8 @@ import uk.gov.hmcts.ccd.sdk.type.YesOrNo;
 @SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "notice_of_rent_change")
-public class NoticeOfRentChangeEntity extends AuditableEntity {
+@Table(name = "notice_of_rent_increase")
+public class NoticeOfRentIncreaseEntity extends AuditableEntity {
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     private YesOrNo receivedLandlordNoticeProposingNewRent;
