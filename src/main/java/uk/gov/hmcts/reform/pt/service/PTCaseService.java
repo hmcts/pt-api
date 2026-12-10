@@ -251,9 +251,7 @@ public class PTCaseService {
         }
 
         respondentPropertyDetailsService.updateLandlordResponse(landlordResponse, ptCaseEntity);
-
-        setIfNotNull(landlordResponse.getLandlordPhoneNumber(), landlord::setPhoneNumber);
-        casePartyRepository.save(landlord);
+        casePartyService.updateLandlordWithLandlordResponse(landlordResponse, landlord);
     }
 
     @Transactional

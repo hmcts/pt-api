@@ -72,6 +72,12 @@ public class LandlordResponse {
     private YesOrNo landlordAddressCorrect;
 
     @CCD(
+        label = "Landlord's address",
+        access = {CitizenAccess.class}
+    )
+    private AddressDetails landlordAddress;
+
+    @CCD(
         label = "Landlord phone number",
         access = {CitizenAccess.class}
     )
