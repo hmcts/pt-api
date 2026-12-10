@@ -43,7 +43,6 @@ public class NoticeOfRentIncreaseService {
         setIfNotNull(details.getRentIncreaseToCauseHardshipDetails(),
                      noticeOfRentIncreaseEntity::setRentIncreaseToCauseHardshipDetails);
         noticeOfRentIncreaseEntity.setCasePropertyDetails(casePropertyDetails);
-        noticeOfRentIncreaseEntity.setPtCase(ptCaseEntity);
 
         noticeOfRentIncreaseRepository.save(noticeOfRentIncreaseEntity);
     }

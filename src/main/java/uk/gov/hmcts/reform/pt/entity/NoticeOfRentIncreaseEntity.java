@@ -49,11 +49,6 @@ public class NoticeOfRentIncreaseEntity extends AuditableEntity {
     private String noticeNotLegallyValidReason;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "pt_case_id", unique = true)
-    @JsonBackReference
-    private PTCaseEntity ptCase;
-
-    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "case_property_details_id", unique = true)
     @JsonBackReference
     private CasePropertyDetailsEntity casePropertyDetails;

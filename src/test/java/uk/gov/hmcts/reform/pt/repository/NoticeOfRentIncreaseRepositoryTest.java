@@ -48,14 +48,12 @@ class NoticeOfRentIncreaseRepositoryTest extends AbstractRepositoryTest<NoticeOf
             .rentIncreaseToCauseHardship(YesOrNo.YES)
             .rentIncreaseToCauseHardshipDetails("Financial hardship")
             .casePropertyDetails(casePropertyDetails)
-            .ptCase(ptCase)
             .build();
         NoticeOfRentIncreaseEntity saved = repository.save(noticeOfRentIncrease);
 
         Optional<NoticeOfRentIncreaseEntity> result = repository.findById(saved.getId());
 
         assertThat(result).isPresent();
-        assertThat(result.get().getPtCase()).isEqualTo(ptCase);
         assertThat(result.get().getReceivedLandlordNoticeProposingNewRent()).isEqualTo(YesOrNo.YES);
         assertThat(result.get().getNoUploadOfNoticeProposingNewRentReason()).isEqualTo("Hard copy only");
         assertThat(result.get().getNoticeLegallyValid()).isEqualTo(YesOrNo.NO);

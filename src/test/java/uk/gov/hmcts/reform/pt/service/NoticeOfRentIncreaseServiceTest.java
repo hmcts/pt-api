@@ -55,7 +55,6 @@ class NoticeOfRentIncreaseServiceTest {
         NoticeOfRentIncreaseEntity saved = captor.getValue();
 
         assertThat(saved.getCasePropertyDetails()).isEqualTo(casePropertyDetails);
-        assertThat(saved.getPtCase()).isEqualTo(ptCaseEntity);
         assertThat(casePropertyDetails.getNoticeOfRentIncrease()).isEqualTo(saved);
         assertThat(saved.getReceivedLandlordNoticeProposingNewRent()).isEqualTo(YesOrNo.YES);
         assertThat(saved.getNoUploadOfNoticeProposingNewRentReason()).isEqualTo("Lost paper copy");
@@ -95,7 +94,6 @@ class NoticeOfRentIncreaseServiceTest {
         noticeOfRentIncreaseService.updateNoticeOfRentIncreaseDetails(details, ptCaseEntity);
 
         verify(noticeOfRentIncreaseRepository).save(existing);
-        assertThat(existing.getPtCase()).isEqualTo(ptCaseEntity);
         assertThat(existing.getCasePropertyDetails()).isEqualTo(casePropertyDetails);
         assertThat(existing.getReceivedLandlordNoticeProposingNewRent()).isEqualTo(YesOrNo.YES);
         assertThat(existing.getNoUploadOfNoticeProposingNewRentReason()).isEqualTo("New reason");
