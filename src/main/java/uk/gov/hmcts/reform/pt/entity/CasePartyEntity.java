@@ -24,6 +24,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import uk.gov.hmcts.ccd.sdk.type.YesOrNo;
 import uk.gov.hmcts.reform.pt.ccd.domain.PartyRole;
+import uk.gov.hmcts.reform.pt.ccd.domain.YesNoNotSure;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -68,6 +69,10 @@ public class CasePartyEntity extends AuditableEntity {
 
     private Integer accessCode;
 
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    private YesNoNotSure hasRepresentative;
+
     @OneToOne(mappedBy = "party", cascade = CascadeType.ALL)
     @JsonManagedReference
     private CasePartyAddressEntity address;
@@ -95,7 +100,7 @@ public class CasePartyEntity extends AuditableEntity {
     @Column(length = 500)
     private String extraSupportRequiredDetails;
 
-    @OneToMany(mappedBy = "party", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "party", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     @Builder.Default
     private List<CasePartyRepresentativeEntity> representatives = new ArrayList<>();
