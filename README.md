@@ -83,7 +83,7 @@ To build the project execute the following command:
 To start PT API, CCD and all dependencies, run the following command:
 
 ```bash
-  ./gradlew buildWithCCD
+  ./gradlew bootWithCCD
 ```
 
 This will start several containers, including CCD and PostgreSQL. Here is a list of containers and the ports they are accessible from:
