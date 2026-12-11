@@ -36,6 +36,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import static uk.gov.hmcts.reform.pt.util.NullSafeSetter.setIfAnswerIs;
 import static uk.gov.hmcts.reform.pt.util.NullSafeSetter.setIfElseNull;
 import static uk.gov.hmcts.reform.pt.util.NullSafeSetter.setIfNotNull;
 
@@ -268,6 +269,9 @@ public class PTCaseService {
         }
 
         respondentPropertyDetailsService.updateLandlordResponse(landlordResponse, ptCaseEntity);
+        setIfNotNull(landlordResponse.getExtraSupportRequired(), landlord::setExtraSupportRequired);
+        setIfAnswerIs(landlordResponse.getExtraSupportRequired(), YesOrNo.YES,
+                      landlordResponse::getExtraSupportRequiredDetails, landlord::setExtraSupportRequiredDetails);
         casePartyService.updateLandlordWithLandlordResponse(landlordResponse, landlord);
 
         if (landlordResponse.getRespondToTenantAnswersAboutTenancyDetails() == YesOrNo.NO) {
