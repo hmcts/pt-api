@@ -78,7 +78,7 @@ class PTCaseServiceTest {
     private CasePartyRepository casePartyRepository;
 
     @Mock
-    private NoticeOfRentChangeService noticeOfRentChangeService;
+    private NoticeOfRentIncreaseService noticeOfRentIncreaseService;
 
     @Mock
     private RespondentPropertyDetailsService respondentPropertyDetailsService;
@@ -291,8 +291,8 @@ class PTCaseServiceTest {
                 ptCaseEntity,
                 hearingInspectionDetails
             );
-            verify(noticeOfRentChangeService).updateNoticeOfRentChangeDetails(noticeDetails, ptCaseEntity);
-            verify(documentService).updateDocumentsForNoticeOfRentChange(noticeDetails, ptCaseEntity);
+            verify(noticeOfRentIncreaseService).updateNoticeOfRentIncreaseDetails(noticeDetails, ptCaseEntity);
+            verify(documentService).updateDocumentsForNoticeOfRentIncrease(noticeDetails, ptCaseEntity);
             verify(tenancyDetailsService).updateWithPropertyDetails(ptCaseEntity, propertyDetails);
             verify(casePropertyDetailsService).updateWithPropertyDetails(ptCaseEntity, propertyDetails);
             verify(documentService).updateDocumentsForPropertyDetails(propertyDetails, ptCaseEntity);
@@ -531,8 +531,8 @@ class PTCaseServiceTest {
         }
 
         @Test
-        @DisplayName("Should update notice of rent change details and documents when details present")
-        void updateNoticeOfRentChangeDetailsSuccess() {
+        @DisplayName("Should update notice of rent increase details and documents when details present")
+        void updateNoticeOfRentIncreaseDetailsSuccess() {
             PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
             NoticeOfRentIncreaseDetails noticeDetails = NoticeOfRentIncreaseDetails.builder()
                 .receivedLandlordNoticeProposingNewRent(YesOrNo.YES)
@@ -544,10 +544,10 @@ class PTCaseServiceTest {
                 .noticeOfRentIncreaseDetails(noticeDetails)
                 .build();
 
-            ptCaseService.updateNoticeOfRentChangeDetails(ptCase, ptCaseEntity);
+            ptCaseService.updateNoticeOfRentIncreaseDetails(ptCase, ptCaseEntity);
 
-            verify(noticeOfRentChangeService).updateNoticeOfRentChangeDetails(noticeDetails, ptCaseEntity);
-            verify(documentService).updateDocumentsForNoticeOfRentChange(noticeDetails, ptCaseEntity);
+            verify(noticeOfRentIncreaseService).updateNoticeOfRentIncreaseDetails(noticeDetails, ptCaseEntity);
+            verify(documentService).updateDocumentsForNoticeOfRentIncrease(noticeDetails, ptCaseEntity);
         }
 
         @Test
@@ -769,17 +769,17 @@ class PTCaseServiceTest {
         }
 
         @Test
-        @DisplayName("Should skip updating notice of rent change details when noticeOfRentIncreaseDetails is null")
-        void updateNoticeOfRentChangeDetailsSkippedWhenNull() {
+        @DisplayName("Should skip updating notice of rent increase details when noticeOfRentIncreaseDetails is null")
+        void updateNoticeOfRentIncreaseDetailsSkippedWhenNull() {
             PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
             PTCase ptCase = PTCase.builder()
                 .noticeOfRentIncreaseDetails(null)
                 .build();
 
-            ptCaseService.updateNoticeOfRentChangeDetails(ptCase, ptCaseEntity);
+            ptCaseService.updateNoticeOfRentIncreaseDetails(ptCase, ptCaseEntity);
 
-            verify(noticeOfRentChangeService, never()).updateNoticeOfRentChangeDetails(any(), any());
-            verify(documentService, never()).updateDocumentsForNoticeOfRentChange(any(), any());
+            verify(noticeOfRentIncreaseService, never()).updateNoticeOfRentIncreaseDetails(any(), any());
+            verify(documentService, never()).updateDocumentsForNoticeOfRentIncrease(any(), any());
         }
 
         @Test
@@ -894,7 +894,7 @@ class PTCaseServiceTest {
 
             ptCaseService.updateDocuments(caseReference, ptCase);
 
-            verify(documentService).updateDocumentsForNoticeOfRentChange(noticeOfRentIncreaseDetails, ptCaseEntity);
+            verify(documentService).updateDocumentsForNoticeOfRentIncrease(noticeOfRentIncreaseDetails, ptCaseEntity);
             verify(casePartyRepository, never()).save(any());
         }
 
@@ -1045,7 +1045,7 @@ class PTCaseServiceTest {
 
             verify(documentService, never()).deleteDocument(anyLong(), anyLong(), any());
         }
-        
+
         @Test
         @DisplayName("Should delete only floor plan documents when floor plan answer is No")
         void shouldDeleteFloorPlanDocumentsWhenFloorPlanAnswerIsNo() {

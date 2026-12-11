@@ -52,7 +52,7 @@ public class PTCaseService {
     private final PTCaseRepository ptCaseRepository;
     private final CasePartyRepository casePartyRepository;
     private final CasePartyAccessRepository casePartyAccessRepository;
-    private final NoticeOfRentChangeService noticeOfRentChangeService;
+    private final NoticeOfRentIncreaseService noticeOfRentIncreaseService;
     private final RespondentPropertyDetailsService respondentPropertyDetailsService;
     private final DocumentService documentService;
     private final CasePropertyDetailsService casePropertyDetailsService;
@@ -113,7 +113,7 @@ public class PTCaseService {
         this.updateContactPreferences(ptCase, applicantCaseParty);
         this.updateTenantDetails(ptCase, applicantCaseParty);
         this.updateHearingOrPropertyInspectionDetails(ptCase, ptCaseEntity);
-        this.updateNoticeOfRentChangeDetails(ptCase, ptCaseEntity);
+        this.updateNoticeOfRentIncreaseDetails(ptCase, ptCaseEntity);
         this.updatePropertyDetails(ptCase, ptCaseEntity, applicantCaseParty);
         this.updateRentDetails(ptCase, ptCaseEntity);
         this.updateTenancyAgreementDetails(ptCase, ptCaseEntity);
@@ -136,7 +136,7 @@ public class PTCaseService {
 
         NoticeOfRentIncreaseDetails noticeOfRentIncreaseDetails = ptCase.getNoticeOfRentIncreaseDetails();
         if (noticeOfRentIncreaseDetails != null) {
-            documentService.updateDocumentsForNoticeOfRentChange(noticeOfRentIncreaseDetails, ptCaseEntity);
+            documentService.updateDocumentsForNoticeOfRentIncrease(noticeOfRentIncreaseDetails, ptCaseEntity);
         }
 
         TenancyAgreementDetails tenancyAgreementDetails = ptCase.getTenancyAgreementDetails();
@@ -230,14 +230,14 @@ public class PTCaseService {
     }
 
     @Transactional
-    public void updateNoticeOfRentChangeDetails(PTCase ptCase, PTCaseEntity ptCaseEntity) {
+    public void updateNoticeOfRentIncreaseDetails(PTCase ptCase, PTCaseEntity ptCaseEntity) {
         NoticeOfRentIncreaseDetails noticeOfRentIncreaseDetails = ptCase.getNoticeOfRentIncreaseDetails();
         if (noticeOfRentIncreaseDetails == null) {
             return;
         }
 
-        noticeOfRentChangeService.updateNoticeOfRentChangeDetails(noticeOfRentIncreaseDetails, ptCaseEntity);
-        documentService.updateDocumentsForNoticeOfRentChange(noticeOfRentIncreaseDetails, ptCaseEntity);
+        noticeOfRentIncreaseService.updateNoticeOfRentIncreaseDetails(noticeOfRentIncreaseDetails, ptCaseEntity);
+        documentService.updateDocumentsForNoticeOfRentIncrease(noticeOfRentIncreaseDetails, ptCaseEntity);
     }
 
     @Transactional
