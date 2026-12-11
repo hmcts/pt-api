@@ -84,6 +84,18 @@ public class LandlordResponse {
     private String landlordPhoneNumber;
 
     @CCD(
+        label = "Does the landlord need extra support during the case?",
+        access = {CitizenAccess.class}
+    )
+    private YesOrNo extraSupportRequired;
+
+    @CCD(
+        label = "Extra support the landlord needs",
+        access = {CitizenAccess.class}
+    )
+    private String extraSupportRequiredDetails;
+
+    @CCD(
         label = "Evidence supporting response to tenancy details",
         access = {CitizenAccess.class}
     )

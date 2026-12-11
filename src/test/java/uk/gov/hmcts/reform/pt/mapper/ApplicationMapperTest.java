@@ -677,6 +677,8 @@ class ApplicationMapperTest {
         CasePartyEntity landlord = CasePartyEntity.builder()
             .casePartyRole(PartyRole.LANDLORD)
             .phoneNumber("01234567890")
+            .extraSupportRequired(YesOrNo.YES)
+            .extraSupportRequiredDetails("Documents in large print")
             .build();
 
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
@@ -705,6 +707,8 @@ class ApplicationMapperTest {
             .isEqualTo("The tenant's account is disputed");
         assertThat(result.getLandlordAddressCorrect()).isEqualTo(YesOrNo.NO);
         assertThat(result.getLandlordPhoneNumber()).isEqualTo("01234567890");
+        assertThat(result.getExtraSupportRequired()).isEqualTo(YesOrNo.YES);
+        assertThat(result.getExtraSupportRequiredDetails()).isEqualTo("Documents in large print");
         assertThat(result.getTenancyDetailsResponseEvidence()).isEmpty();
         assertThat(result.getPropertyDetailsResponseEvidence()).isEmpty();
     }

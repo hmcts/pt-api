@@ -693,6 +693,49 @@ class PTCaseServiceTest {
         }
 
         @Test
+        @DisplayName("Should save landlord extra support details when extra support is required")
+        void updateLandlordResponseSavesExtraSupportWhenYes() {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
+            CasePartyEntity landlord = CasePartyEntity.builder().casePartyRole(PartyRole.LANDLORD).build();
+            when(casePartyService.getPartyForCaseByRole(ptCaseEntity, PartyRole.LANDLORD))
+                .thenReturn(Optional.of(landlord));
+
+            PTCase ptCase = PTCase.builder()
+                .landlordResponse(LandlordResponse.builder()
+                                      .extraSupportRequired(YesOrNo.YES)
+                                      .extraSupportRequiredDetails("Documents in large print")
+                                      .build())
+                .build();
+
+            ptCaseService.updateLandlordResponse(ptCase, ptCaseEntity);
+
+            assertThat(landlord.getExtraSupportRequired()).isEqualTo(YesOrNo.YES);
+            assertThat(landlord.getExtraSupportRequiredDetails()).isEqualTo("Documents in large print");
+        }
+
+        @Test
+        @DisplayName("Should clear saved landlord extra support details when extra support changes to No")
+        void updateLandlordResponseClearsExtraSupportDetailsWhenNo() {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
+            CasePartyEntity landlord = CasePartyEntity.builder()
+                .casePartyRole(PartyRole.LANDLORD)
+                .extraSupportRequired(YesOrNo.YES)
+                .extraSupportRequiredDetails("Documents in large print")
+                .build();
+            when(casePartyService.getPartyForCaseByRole(ptCaseEntity, PartyRole.LANDLORD))
+                .thenReturn(Optional.of(landlord));
+
+            PTCase ptCase = PTCase.builder()
+                .landlordResponse(LandlordResponse.builder().extraSupportRequired(YesOrNo.NO).build())
+                .build();
+
+            ptCaseService.updateLandlordResponse(ptCase, ptCaseEntity);
+
+            assertThat(landlord.getExtraSupportRequired()).isEqualTo(YesOrNo.NO);
+            assertThat(landlord.getExtraSupportRequiredDetails()).isNull();
+        }
+
+        @Test
         @DisplayName("Should skip updating landlord response when landlordResponse is null")
         void updateLandlordResponseSkippedWhenNull() {
             PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
