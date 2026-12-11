@@ -78,6 +78,18 @@ public class LandlordResponse {
     private AddressDetails landlordAddress;
 
     @CCD(
+        label = "Agrees to a decision without an inspection",
+        access = {CitizenAccess.class}
+    )
+    private YesOrNo agreeToDecisionWithoutInspection;
+
+    @CCD(
+        label = "Reason a decision cannot be made without an inspection",
+        access = {CitizenAccess.class}
+    )
+    private String noDecisionWithoutInspectionReason;
+
+    @CCD(
         label = "Landlord phone number",
         access = {CitizenAccess.class}
     )

@@ -672,6 +672,10 @@ class ApplicationMapperTest {
             .agreeWithRentProposedByTenant(YesOrNo.NO)
             .landlordProposedRentAmountAndReasons("950 a month, in line with similar flats nearby")
             .landlordAddressCorrect(YesOrNo.NO)
+            .agreeToDecisionWithoutHearing(YesOrNo.NO)
+            .noDecisionWithoutHearingReason("The tenant's account is disputed")
+            .agreeToDecisionWithoutInspection(YesOrNo.NO)
+            .noDecisionWithoutInspectionReason("Condition in pictures not accurate")
             .build();
 
         CasePartyEntity landlord = CasePartyEntity.builder()
@@ -683,8 +687,6 @@ class ApplicationMapperTest {
             .parties(List.of(landlord))
             .casePropertyDetails(CasePropertyDetailsEntity.builder()
                                 .respondentPropertyDetails(respondentPropertyDetails)
-                                .decisionWithoutHearing(YesOrNo.NO)
-                                .decisionWithoutHearingReason("The tenant's account is disputed")
                                 .build())
             .build();
 
@@ -704,6 +706,9 @@ class ApplicationMapperTest {
         assertThat(result.getDecisionWithoutHearingReason())
             .isEqualTo("The tenant's account is disputed");
         assertThat(result.getLandlordAddressCorrect()).isEqualTo(YesOrNo.NO);
+        assertThat(result.getAgreeToDecisionWithoutInspection()).isEqualTo(YesOrNo.NO);
+        assertThat(result.getNoDecisionWithoutInspectionReason())
+            .isEqualTo("Condition in pictures not accurate");
         assertThat(result.getLandlordPhoneNumber()).isEqualTo("01234567890");
         assertThat(result.getTenancyDetailsResponseEvidence()).isEmpty();
         assertThat(result.getPropertyDetailsResponseEvidence()).isEmpty();
@@ -729,6 +734,8 @@ class ApplicationMapperTest {
         assertThat(result.getRespondToTenantAnswersAboutPropertyDetailsDescription()).isNull();
         assertThat(result.getLandlordAddressCorrect()).isNull();
         assertThat(result.getLandlordPhoneNumber()).isNull();
+        assertThat(result.getAgreeToDecisionWithoutInspection()).isNull();
+        assertThat(result.getNoDecisionWithoutInspectionReason()).isNull();
         assertThat(result.getTenancyDetailsResponseEvidence()).hasSize(1);
         DocumentDto evidenceDto = result.getTenancyDetailsResponseEvidence().getFirst();
         assertThat(evidenceDto.getUrl()).isEqualTo(TestFixture.docStoreUrlFor("tenancy-evidence"));
@@ -756,6 +763,8 @@ class ApplicationMapperTest {
         assertThat(result.getLandlordPhoneNumber()).isNull();
         assertThat(result.getTenancyDetailsResponseEvidence()).isEmpty();
         assertThat(result.getPropertyDetailsResponseEvidence()).hasSize(1);
+        assertThat(result.getAgreeToDecisionWithoutInspection()).isNull();
+        assertThat(result.getNoDecisionWithoutInspectionReason()).isNull();
         DocumentDto evidenceDto = result.getPropertyDetailsResponseEvidence().getFirst();
         assertThat(evidenceDto.getUrl()).isEqualTo(TestFixture.docStoreUrlFor("property-evidence"));
         assertThat(evidenceDto.getBinaryUrl()).isEqualTo(TestFixture.binaryStoreUrlFor("property-evidence"));

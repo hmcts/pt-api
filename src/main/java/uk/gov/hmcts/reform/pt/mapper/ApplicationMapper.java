@@ -273,7 +273,6 @@ public class ApplicationMapper {
 
     public static LandlordResponseDto mapLandlordResponse(PTCaseEntity ptCaseEntity) {
         RespondentPropertyDetailsEntity respondentPropertyDetails = respondentPropertyDetailsOf(ptCaseEntity);
-        CasePropertyDetailsEntity casePropertyDetails = ptCaseEntity.getCasePropertyDetails();
         CasePartyEntity respondent = getPartyWithRole(ptCaseEntity, PartyRole.LANDLORD);
         List<DocumentDto> tenancyDetailsResponseEvidence =
             findDocumentsOfTypeAndMap(DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS, ptCaseEntity);
@@ -313,11 +312,17 @@ public class ApplicationMapper {
                     RespondentPropertyDetailsEntity::getLandlordProposedRentAmountAndReasons
                 ))
             .decisionWithoutHearing(
-                get(casePropertyDetails, CasePropertyDetailsEntity::getDecisionWithoutHearing))
+                get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getAgreeToDecisionWithoutHearing))
             .decisionWithoutHearingReason(
-                get(casePropertyDetails, CasePropertyDetailsEntity::getDecisionWithoutHearingReason))
+                get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getNoDecisionWithoutHearingReason))
             .landlordAddressCorrect(
                 get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getLandlordAddressCorrect))
+            .agreeToDecisionWithoutInspection(
+                get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getAgreeToDecisionWithoutInspection)
+            )
+            .noDecisionWithoutInspectionReason(
+                get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getNoDecisionWithoutInspectionReason)
+            )
             .landlordPhoneNumber(get(respondent, CasePartyEntity::getPhoneNumber))
             .tenancyDetailsResponseEvidence(tenancyDetailsResponseEvidence)
             .propertyDetailsResponseEvidence(propertyDetailsResponseEvidence)
