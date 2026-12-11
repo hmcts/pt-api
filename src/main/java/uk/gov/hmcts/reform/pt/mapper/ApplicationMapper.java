@@ -314,10 +314,9 @@ public class ApplicationMapper {
             .decisionWithoutHearing(
                 get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getAgreeToDecisionWithoutHearing))
             .decisionWithoutHearingReason(
-                get(casePropertyDetails, CasePropertyDetailsEntity::getDecisionWithoutHearingReason))
+                get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getNoDecisionWithoutHearingReason))
             .landlordAddressCorrect(
                 get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getLandlordAddressCorrect))
-                get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getNoDecisionWithoutHearingReason))
             .agreeToDecisionWithoutInspection(
                 get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getAgreeToDecisionWithoutInspection)
             )

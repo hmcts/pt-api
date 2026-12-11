@@ -68,10 +68,10 @@ class RespondentPropertyDetailsServiceTest {
         assertThat(saved.getLandlordProposedRentAmountAndReasons())
             .isEqualTo("950 a month, in line with similar flats nearby");
         assertThat(saved.getAgreeToDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
-        assertThat(saved.getNoDecisionWithoutHearingReason())
+        assertThat(saved.getNoDecisionWithoutHearingReason());
         assertThat(saved.getLandlordAddressCorrect()).isEqualTo(YesOrNo.YES);
-        assertThat(casePropertyDetails.getDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
-        assertThat(casePropertyDetails.getDecisionWithoutHearingReason())
+        assertThat(saved.getAgreeToDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
+        assertThat(saved.getNoDecisionWithoutHearingReason())
             .isEqualTo("The tenant's account of the repairs is disputed");
     }
 
@@ -122,8 +122,10 @@ class RespondentPropertyDetailsServiceTest {
         assertThat(existing.getAgreeToDecisionWithoutInspection()).isEqualTo(YesOrNo.NO);
         assertThat(existing.getNoDecisionWithoutInspectionReason()).isEqualTo("Updated inspection reason");
         assertThat(existing.getLandlordAddressCorrect()).isEqualTo(YesOrNo.NO);
-        assertThat(casePropertyDetails.getDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
-        assertThat(casePropertyDetails.getDecisionWithoutHearingReason()).isEqualTo("Updated hearing reason");
+        assertThat(existing.getAgreeToDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
+        assertThat(existing.getNoDecisionWithoutHearingReason()).isEqualTo("Updated hearing reason");
+        assertThat(existing.getAgreeToDecisionWithoutInspection()).isEqualTo(YesOrNo.NO);
+        assertThat(existing.getNoDecisionWithoutInspectionReason()).isEqualTo("Updated inspection reason");
     }
 
     @Test
