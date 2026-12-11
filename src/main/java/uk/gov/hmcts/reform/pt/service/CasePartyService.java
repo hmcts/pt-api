@@ -100,7 +100,6 @@ public class CasePartyService {
         if (landlordAddressDetails != null) {
             addressService.updatePartyAddress(landlordAddressDetails, landlord);
         }
-
         setIfNotNull(landlordResponse.getLandlordPhoneNumber(), landlord::setPhoneNumber);
         casePartyRepository.save(landlord);
     }
