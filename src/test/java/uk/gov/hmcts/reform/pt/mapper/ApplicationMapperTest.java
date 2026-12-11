@@ -671,6 +671,7 @@ class ApplicationMapperTest {
             .respondToTenantAnswersAboutPropertyDetailsDescription("The property has two bedrooms, not three")
             .agreeWithRentProposedByTenant(YesOrNo.NO)
             .landlordProposedRentAmountAndReasons("950 a month, in line with similar flats nearby")
+            .landlordAddressCorrect(YesOrNo.NO)
             .build();
 
         CasePartyEntity landlord = CasePartyEntity.builder()
@@ -702,6 +703,7 @@ class ApplicationMapperTest {
         assertThat(result.getDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
         assertThat(result.getDecisionWithoutHearingReason())
             .isEqualTo("The tenant's account is disputed");
+        assertThat(result.getLandlordAddressCorrect()).isEqualTo(YesOrNo.NO);
         assertThat(result.getLandlordPhoneNumber()).isEqualTo("01234567890");
         assertThat(result.getTenancyDetailsResponseEvidence()).isEmpty();
         assertThat(result.getPropertyDetailsResponseEvidence()).isEmpty();
@@ -725,6 +727,7 @@ class ApplicationMapperTest {
         assertThat(result.getRespondToTenantAnswersAboutTenancyDetailsDescription()).isNull();
         assertThat(result.getRespondToTenantAnswersAboutPropertyDetails()).isNull();
         assertThat(result.getRespondToTenantAnswersAboutPropertyDetailsDescription()).isNull();
+        assertThat(result.getLandlordAddressCorrect()).isNull();
         assertThat(result.getLandlordPhoneNumber()).isNull();
         assertThat(result.getTenancyDetailsResponseEvidence()).hasSize(1);
         DocumentDto evidenceDto = result.getTenancyDetailsResponseEvidence().getFirst();

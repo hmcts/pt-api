@@ -283,8 +283,7 @@ class PTCaseServiceTest {
                 );
 
             verify(casePartyRepository, times(4)).save(caseParty);
-            assertThat(landlord.getPhoneNumber()).isEqualTo("01234567890");
-            verify(casePartyRepository).save(landlord);
+            verify(casePartyService).updateLandlordWithLandlordResponse(landlordResponse, landlord);
             verify(addressService).updatePropertyAddress(any(PartyDetails.class), eq(caseParty), eq(ptCaseEntity));
             assertThat(caseParty.getContactByText()).isEqualTo(YesOrNo.YES);
             verify(ptCaseRepository).save(ptCaseEntity);
@@ -574,8 +573,7 @@ class PTCaseServiceTest {
             ptCaseService.updateLandlordResponse(ptCase, ptCaseEntity);
 
             verify(respondentPropertyDetailsService).updateLandlordResponse(landlordResponse, ptCaseEntity);
-            assertThat(landlord.getPhoneNumber()).isEqualTo("01234567890");
-            verify(casePartyRepository).save(landlord);
+            verify(casePartyService).updateLandlordWithLandlordResponse(landlordResponse, landlord);
         }
 
         @Test
@@ -675,8 +673,8 @@ class PTCaseServiceTest {
         }
 
         @Test
-        @DisplayName("Should preserve landlord phone number when response phone number is null")
-        void updateLandlordResponsePreservesPhoneNumberWhenNull() {
+        @DisplayName("Should delegate landlord response when phone number is null")
+        void updateLandlordResponseDelegatesWhenPhoneNumberNull() {
             PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
             CasePartyEntity landlord = CasePartyEntity.builder()
                 .casePartyRole(PartyRole.LANDLORD)
@@ -690,9 +688,8 @@ class PTCaseServiceTest {
 
             ptCaseService.updateLandlordResponse(ptCase, ptCaseEntity);
 
-            assertThat(landlord.getPhoneNumber()).isEqualTo("09876543210");
             verify(respondentPropertyDetailsService).updateLandlordResponse(landlordResponse, ptCaseEntity);
-            verify(casePartyRepository).save(landlord);
+            verify(casePartyService).updateLandlordWithLandlordResponse(landlordResponse, landlord);
         }
 
         @Test
@@ -706,7 +703,7 @@ class PTCaseServiceTest {
             ptCaseService.updateLandlordResponse(ptCase, ptCaseEntity);
 
             verify(respondentPropertyDetailsService, never()).updateLandlordResponse(any(), any());
-            verify(casePartyRepository, never()).save(any());
+            verify(casePartyService, never()).updateLandlordWithLandlordResponse(any(), any());
         }
 
         @Test
@@ -728,7 +725,7 @@ class PTCaseServiceTest {
             ptCaseService.updateLandlordResponse(ptCase, ptCaseEntity);
 
             verify(respondentPropertyDetailsService, never()).updateLandlordResponse(any(), any());
-            verify(casePartyRepository, never()).save(any());
+            verify(casePartyService, never()).updateLandlordWithLandlordResponse(any(), any());
         }
 
         @Test
