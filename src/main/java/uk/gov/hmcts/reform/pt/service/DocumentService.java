@@ -177,6 +177,18 @@ public class DocumentService {
         return true;
     }
 
+    @Transactional
+    public boolean deleteDocumentsOfTypeForCase(PTCaseEntity ptCaseEntity, DocumentType documentType) {
+        long caseReference = ptCaseEntity
+            .getCaseReference();
+        ptCaseEntity.getDocuments().removeIf(document -> document.getDocumentType() == documentType);
+
+        return findAllForCase(caseReference).stream()
+            .filter(document -> document.getDocumentType() == documentType)
+            .map(document -> deleteDocument(document.getId(), caseReference))
+            .reduce(false, Boolean::logicalOr);
+    }
+
     private void saveDocument(
         DocumentEntity entity,
         UploadedDocument uploadedDocument,
