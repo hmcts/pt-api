@@ -122,10 +122,6 @@ class RespondentPropertyDetailsServiceTest {
         assertThat(existing.getAgreeToDecisionWithoutInspection()).isEqualTo(YesOrNo.NO);
         assertThat(existing.getNoDecisionWithoutInspectionReason()).isEqualTo("Updated inspection reason");
         assertThat(existing.getLandlordAddressCorrect()).isEqualTo(YesOrNo.NO);
-        assertThat(existing.getAgreeToDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
-        assertThat(existing.getNoDecisionWithoutHearingReason()).isEqualTo("Updated hearing reason");
-        assertThat(existing.getAgreeToDecisionWithoutInspection()).isEqualTo(YesOrNo.NO);
-        assertThat(existing.getNoDecisionWithoutInspectionReason()).isEqualTo("Updated inspection reason");
     }
 
     @Test
