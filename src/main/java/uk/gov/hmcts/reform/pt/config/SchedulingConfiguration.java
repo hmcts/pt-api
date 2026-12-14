@@ -50,6 +50,7 @@ public class SchedulingConfiguration {
             .threads(threadCount)
             .pollingInterval(Duration.ofSeconds(interval))
             .serializer(new JacksonSerializer(objectMapper))
+            .alwaysPersistTimestampInUTC()
             .registerShutdownHook();
 
         schedulerListeners.forEach(builder::addSchedulerListener);

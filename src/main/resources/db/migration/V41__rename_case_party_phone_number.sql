@@ -12,3 +12,9 @@ ALTER TABLE application_fee
 
 ALTER TABLE missing_information_request
   ALTER COLUMN other_documents_information_description TYPE VARCHAR(500);
+
+ALTER TABLE scheduled_tasks
+  ALTER COLUMN execution_time TYPE TIMESTAMP,
+  ALTER COLUMN last_success TYPE TIMESTAMP,
+  ALTER COLUMN last_failure TYPE TIMESTAMP,
+  ALTER COLUMN last_heartbeat TYPE TIMESTAMP;
