@@ -21,3 +21,9 @@ ALTER TABLE scheduled_tasks
 
 ALTER TABLE case_property_details
   ALTER COLUMN applicant_suggested_market_rent_reasons TYPE VARCHAR(500);
+
+ALTER TABLE tenancy_details
+  ADD COLUMN case_property_address_id BIGINT REFERENCES case_property_address (id);
+
+CREATE INDEX tenancy_details_case_property_address_id_idx
+  ON tenancy_details (case_property_address_id);
