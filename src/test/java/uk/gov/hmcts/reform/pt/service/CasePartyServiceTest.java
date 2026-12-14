@@ -10,7 +10,9 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import uk.gov.hmcts.reform.pt.ccd.domain.AddressDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.LandlordDetails;
+import uk.gov.hmcts.reform.pt.ccd.domain.LandlordResponse;
 import uk.gov.hmcts.reform.pt.ccd.domain.PTCase;
 import uk.gov.hmcts.reform.pt.ccd.domain.PartyDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.PartyRole;
@@ -200,6 +202,59 @@ class CasePartyServiceTest {
         verify(casePartyRepository).save(existing);
         verify(addressService).updatePartyAddress(partyDetails, existing);
         verify(addressService, never()).updatePropertyAddress(any(), any(), any());
+    }
+
+    @Test
+    void updateLandlordWithResponseAddressAndPhone() {
+        AddressDetails address = PartyDetails.builder().addressLine1("New address").build();
+        LandlordResponse response = LandlordResponse.builder()
+            .landlordAddress(address)
+            .landlordPhoneNumber("0123456789")
+            .build();
+        CasePartyEntity landlord = CasePartyEntity.builder().phoneNumber("0987654321").build();
+
+        casePartyService.updateLandlordWithLandlordResponse(response, landlord);
+
+        assertThat(landlord.getPhoneNumber()).isEqualTo("0123456789");
+        verify(addressService).updatePartyAddress(address, landlord);
+        verify(casePartyRepository).save(landlord);
+    }
+
+    @Test
+    void updateLandlordWithResponseAddressAndNullPhone() {
+        AddressDetails address = PartyDetails.builder().addressLine1("New address").build();
+        LandlordResponse response = LandlordResponse.builder().landlordAddress(address).build();
+        CasePartyEntity landlord = CasePartyEntity.builder().phoneNumber("0987654321").build();
+
+        casePartyService.updateLandlordWithLandlordResponse(response, landlord);
+
+        assertThat(landlord.getPhoneNumber()).isEqualTo("0987654321");
+        verify(addressService).updatePartyAddress(address, landlord);
+        verify(casePartyRepository).save(landlord);
+    }
+
+    @Test
+    void updateLandlordWithResponseNullAddressAndPhone() {
+        LandlordResponse response = LandlordResponse.builder().landlordPhoneNumber("0123456789").build();
+        CasePartyEntity landlord = CasePartyEntity.builder().phoneNumber("0987654321").build();
+
+        casePartyService.updateLandlordWithLandlordResponse(response, landlord);
+
+        assertThat(landlord.getPhoneNumber()).isEqualTo("0123456789");
+        verifyNoInteractions(addressService);
+        verify(casePartyRepository).save(landlord);
+    }
+
+    @Test
+    void updateLandlordWithResponseNullAddressAndNullPhone() {
+        LandlordResponse response = LandlordResponse.builder().build();
+        CasePartyEntity landlord = CasePartyEntity.builder().phoneNumber("0987654321").build();
+
+        casePartyService.updateLandlordWithLandlordResponse(response, landlord);
+
+        assertThat(landlord.getPhoneNumber()).isEqualTo("0987654321");
+        verifyNoInteractions(addressService);
+        verify(casePartyRepository).save(landlord);
     }
 
     @Test

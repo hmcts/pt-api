@@ -5,21 +5,21 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import uk.gov.hmcts.ccd.sdk.type.YesOrNo;
 import uk.gov.hmcts.reform.pt.entity.CasePropertyDetailsEntity;
-import uk.gov.hmcts.reform.pt.entity.NoticeOfRentChangeEntity;
+import uk.gov.hmcts.reform.pt.entity.NoticeOfRentIncreaseEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class NoticeOfRentChangeRepositoryTest extends AbstractRepositoryTest<NoticeOfRentChangeRepository> {
+class NoticeOfRentIncreaseRepositoryTest extends AbstractRepositoryTest<NoticeOfRentIncreaseRepository> {
 
     private final PTCaseRepository ptCaseRepository;
     private final CasePropertyDetailsRepository casePropertyDetailsRepository;
 
     @Autowired
-    protected NoticeOfRentChangeRepositoryTest(
-        NoticeOfRentChangeRepository repository,
+    protected NoticeOfRentIncreaseRepositoryTest(
+        NoticeOfRentIncreaseRepository repository,
         PTCaseRepository ptCaseRepository,
         CasePropertyDetailsRepository casePropertyDetailsRepository
     ) {
@@ -29,8 +29,8 @@ class NoticeOfRentChangeRepositoryTest extends AbstractRepositoryTest<NoticeOfRe
     }
 
     @Test
-    @DisplayName("Should save and retrieve notice of rent change entity")
-    void saveAndFindNoticeOfRentChange() {
+    @DisplayName("Should save and retrieve notice of rent increase entity")
+    void saveAndFindNoticeOfRentIncrease() {
         long caseReference = 1234567890123456L;
         PTCaseEntity ptCase = PTCaseEntity.builder()
             .caseReference(caseReference)
@@ -40,7 +40,7 @@ class NoticeOfRentChangeRepositoryTest extends AbstractRepositoryTest<NoticeOfRe
             CasePropertyDetailsEntity.builder().ptCase(ptCase).build()
         );
 
-        NoticeOfRentChangeEntity noticeOfRentChange = NoticeOfRentChangeEntity.builder()
+        NoticeOfRentIncreaseEntity noticeOfRentIncrease = NoticeOfRentIncreaseEntity.builder()
             .receivedLandlordNoticeProposingNewRent(YesOrNo.YES)
             .noUploadOfNoticeProposingNewRentReason("Hard copy only")
             .noticeLegallyValid(YesOrNo.NO)
@@ -49,9 +49,9 @@ class NoticeOfRentChangeRepositoryTest extends AbstractRepositoryTest<NoticeOfRe
             .rentIncreaseToCauseHardshipDetails("Financial hardship")
             .casePropertyDetails(casePropertyDetails)
             .build();
-        NoticeOfRentChangeEntity saved = repository.save(noticeOfRentChange);
+        NoticeOfRentIncreaseEntity saved = repository.save(noticeOfRentIncrease);
 
-        Optional<NoticeOfRentChangeEntity> result = repository.findById(saved.getId());
+        Optional<NoticeOfRentIncreaseEntity> result = repository.findById(saved.getId());
 
         assertThat(result).isPresent();
         assertThat(result.get().getReceivedLandlordNoticeProposingNewRent()).isEqualTo(YesOrNo.YES);

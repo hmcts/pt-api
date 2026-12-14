@@ -46,6 +46,7 @@ class RespondentPropertyDetailsServiceTest {
             .landlordProposedRentAmountAndReasons("950 a month, in line with similar flats nearby")
             .decisionWithoutHearing(YesOrNo.NO)
             .decisionWithoutHearingReason("The tenant's account of the repairs is disputed")
+            .landlordAddressCorrect(YesOrNo.YES)
             .build();
 
         respondentPropertyDetailsService.updateLandlordResponse(landlordResponse, ptCaseEntity);
@@ -67,6 +68,9 @@ class RespondentPropertyDetailsServiceTest {
         assertThat(saved.getLandlordProposedRentAmountAndReasons())
             .isEqualTo("950 a month, in line with similar flats nearby");
         assertThat(saved.getAgreeToDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
+        assertThat(saved.getNoDecisionWithoutHearingReason());
+        assertThat(saved.getLandlordAddressCorrect()).isEqualTo(YesOrNo.YES);
+        assertThat(saved.getAgreeToDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
         assertThat(saved.getNoDecisionWithoutHearingReason())
             .isEqualTo("The tenant's account of the repairs is disputed");
     }
@@ -83,6 +87,7 @@ class RespondentPropertyDetailsServiceTest {
             .noDecisionWithoutHearingReason("Old hearing reason")
             .agreeToDecisionWithoutInspection(YesOrNo.YES)
             .noDecisionWithoutInspectionReason("Old inspection reason")
+            .landlordAddressCorrect(YesOrNo.YES)
             .build();
 
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
@@ -100,6 +105,7 @@ class RespondentPropertyDetailsServiceTest {
             .decisionWithoutHearingReason("Updated hearing reason")
             .agreeToDecisionWithoutInspection(YesOrNo.NO)
             .noDecisionWithoutInspectionReason("Updated inspection reason")
+            .landlordAddressCorrect(YesOrNo.NO)
             .build();
 
         respondentPropertyDetailsService.updateLandlordResponse(landlordResponse, ptCaseEntity);
@@ -111,6 +117,11 @@ class RespondentPropertyDetailsServiceTest {
             .isEqualTo("Updated description");
         assertThat(existing.getRespondToTenantAnswersAboutPropertyDetails()).isEqualTo(YesOrNo.NO);
         assertThat(existing.getRespondToTenantAnswersAboutPropertyDetailsDescription()).isEmpty();
+        assertThat(existing.getAgreeToDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
+        assertThat(existing.getNoDecisionWithoutHearingReason()).isEqualTo("Updated hearing reason");
+        assertThat(existing.getAgreeToDecisionWithoutInspection()).isEqualTo(YesOrNo.NO);
+        assertThat(existing.getNoDecisionWithoutInspectionReason()).isEqualTo("Updated inspection reason");
+        assertThat(existing.getLandlordAddressCorrect()).isEqualTo(YesOrNo.NO);
         assertThat(existing.getAgreeToDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
         assertThat(existing.getNoDecisionWithoutHearingReason()).isEqualTo("Updated hearing reason");
         assertThat(existing.getAgreeToDecisionWithoutInspection()).isEqualTo(YesOrNo.NO);
@@ -179,6 +190,7 @@ class RespondentPropertyDetailsServiceTest {
             .respondToTenantAnswersAboutPropertyDetailsDescription("Existing property description")
             .agreeWithRentProposedByTenant(YesOrNo.NO)
             .landlordProposedRentAmountAndReasons("Existing proposed rent and reasons")
+            .landlordAddressCorrect(YesOrNo.NO)
             .build();
 
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
@@ -200,6 +212,7 @@ class RespondentPropertyDetailsServiceTest {
             .isEqualTo("Existing property description");
         assertThat(existing.getAgreeWithRentProposedByTenant()).isEqualTo(YesOrNo.NO);
         assertThat(existing.getLandlordProposedRentAmountAndReasons()).isEqualTo("Existing proposed rent and reasons");
+        assertThat(existing.getLandlordAddressCorrect()).isEqualTo(YesOrNo.NO);
         assertThat(casePropertyDetails.getDecisionWithoutHearing()).isEqualTo(YesOrNo.YES);
         assertThat(casePropertyDetails.getDecisionWithoutHearingReason()).isEqualTo("Existing hearing reason");
     }

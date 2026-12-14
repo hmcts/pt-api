@@ -33,7 +33,8 @@ public class DocumentService {
     private final CasePartyService casePartyService;
 
     @Transactional
-    public void updateDocumentsForNoticeOfRentChange(NoticeOfRentIncreaseDetails details, PTCaseEntity ptCaseEntity) {
+    public void updateDocumentsForNoticeOfRentIncrease(NoticeOfRentIncreaseDetails details,
+                                                       PTCaseEntity ptCaseEntity) {
         this.updateSingleDocument(
             DocumentType.NEW_RENT_INCREASE_NOTICE,
             details.getLandlordNoticeProposingNewRentDocument(),

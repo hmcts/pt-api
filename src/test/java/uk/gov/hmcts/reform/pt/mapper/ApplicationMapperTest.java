@@ -30,7 +30,7 @@ import uk.gov.hmcts.reform.pt.entity.CasePartyRepresentativeEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePropertyAddressEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePropertyDetailsEntity;
 import uk.gov.hmcts.reform.pt.entity.DocumentEntity;
-import uk.gov.hmcts.reform.pt.entity.NoticeOfRentChangeEntity;
+import uk.gov.hmcts.reform.pt.entity.NoticeOfRentIncreaseEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 import uk.gov.hmcts.reform.pt.entity.RepresentativeTypeEntity;
 import uk.gov.hmcts.reform.pt.entity.RespondentPropertyDetailsEntity;
@@ -285,7 +285,7 @@ class ApplicationMapperTest {
     }
 
     @Test
-    void shouldMapNoticeOfRentChangeDetails() {
+    void shouldMapNoticeOfRentIncreaseDetails() {
         DocumentEntity rentNoticeDoc = TestFixture.newDocumentEntity("rent_notice",
                                                                      DocumentType.NEW_RENT_INCREASE_NOTICE);
         DocumentEntity invalidNoticeDoc = TestFixture.newDocumentEntity("invalid_notice",
@@ -293,7 +293,7 @@ class ApplicationMapperTest {
         DocumentEntity hardshipDoc = TestFixture.newDocumentEntity("hardship",
                                                                    DocumentType.HARDSHIP_EVIDENCE);
 
-        NoticeOfRentChangeEntity noticeOfRentChange = NoticeOfRentChangeEntity.builder()
+        NoticeOfRentIncreaseEntity noticeOfRentIncrease = NoticeOfRentIncreaseEntity.builder()
             .receivedLandlordNoticeProposingNewRent(YesOrNo.YES)
             .noUploadOfNoticeProposingNewRentReason("Paper copy only")
             .noticeLegallyValid(YesOrNo.NO)
@@ -304,12 +304,12 @@ class ApplicationMapperTest {
 
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
             .casePropertyDetails(CasePropertyDetailsEntity.builder()
-                .noticeOfRentChange(noticeOfRentChange)
+                .noticeOfRentIncrease(noticeOfRentIncrease)
                 .build())
             .documents(List.of(rentNoticeDoc, invalidNoticeDoc, hardshipDoc))
             .build();
 
-        NoticeOfRentIncreaseDto result = ApplicationMapper.mapNoticeOfRentChangeDetails(ptCaseEntity);
+        NoticeOfRentIncreaseDto result = ApplicationMapper.mapNoticeOfRentIncreaseDetails(ptCaseEntity);
 
         assertThat(result.getReceivedLandlordNoticeProposingNewRent()).isEqualTo(YesOrNo.YES);
         assertThat(result.getNoUploadOfNoticeProposingNewRentReason()).isEqualTo("Paper copy only");
@@ -327,11 +327,11 @@ class ApplicationMapperTest {
     }
 
     @Test
-    void shouldMapNoticeOfRentChangeDetailsWhenNoNoticeOfRentChange() {
+    void shouldMapNoticeOfRentIncreaseDetailsWhenNoNoticeOfRentIncrease() {
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
             .build();
 
-        NoticeOfRentIncreaseDto result = ApplicationMapper.mapNoticeOfRentChangeDetails(ptCaseEntity);
+        NoticeOfRentIncreaseDto result = ApplicationMapper.mapNoticeOfRentIncreaseDetails(ptCaseEntity);
 
         assertThat(result).isNotNull();
         assertThat(result.getReceivedLandlordNoticeProposingNewRent()).isNull();
@@ -346,8 +346,8 @@ class ApplicationMapperTest {
     }
 
     @Test
-    void shouldMapNoticeOfRentChangeDetailsWhenNoDocuments() {
-        NoticeOfRentChangeEntity noticeOfRentChange = NoticeOfRentChangeEntity.builder()
+    void shouldMapNoticeOfRentIncreaseDetailsWhenNoDocuments() {
+        NoticeOfRentIncreaseEntity noticeOfRentIncrease = NoticeOfRentIncreaseEntity.builder()
             .receivedLandlordNoticeProposingNewRent(YesOrNo.YES)
             .noticeLegallyValid(YesOrNo.YES)
             .rentIncreaseToCauseHardship(YesOrNo.NO)
@@ -355,12 +355,12 @@ class ApplicationMapperTest {
 
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
             .casePropertyDetails(CasePropertyDetailsEntity.builder()
-                .noticeOfRentChange(noticeOfRentChange)
+                .noticeOfRentIncrease(noticeOfRentIncrease)
                 .build())
             .documents(Collections.emptyList())
             .build();
 
-        NoticeOfRentIncreaseDto result = ApplicationMapper.mapNoticeOfRentChangeDetails(ptCaseEntity);
+        NoticeOfRentIncreaseDto result = ApplicationMapper.mapNoticeOfRentIncreaseDetails(ptCaseEntity);
 
         assertThat(result.getReceivedLandlordNoticeProposingNewRent()).isEqualTo(YesOrNo.YES);
         assertThat(result.getNoticeLegallyValid()).isEqualTo(YesOrNo.YES);
@@ -671,6 +671,7 @@ class ApplicationMapperTest {
             .respondToTenantAnswersAboutPropertyDetailsDescription("The property has two bedrooms, not three")
             .agreeWithRentProposedByTenant(YesOrNo.NO)
             .landlordProposedRentAmountAndReasons("950 a month, in line with similar flats nearby")
+            .landlordAddressCorrect(YesOrNo.NO)
             .agreeToDecisionWithoutHearing(YesOrNo.NO)
             .noDecisionWithoutHearingReason("The tenant's account is disputed")
             .agreeToDecisionWithoutInspection(YesOrNo.NO)
@@ -704,6 +705,7 @@ class ApplicationMapperTest {
         assertThat(result.getDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
         assertThat(result.getDecisionWithoutHearingReason())
             .isEqualTo("The tenant's account is disputed");
+        assertThat(result.getLandlordAddressCorrect()).isEqualTo(YesOrNo.NO);
         assertThat(result.getAgreeToDecisionWithoutInspection()).isEqualTo(YesOrNo.NO);
         assertThat(result.getNoDecisionWithoutInspectionReason())
             .isEqualTo("Condition in pictures not accurate");
@@ -730,6 +732,7 @@ class ApplicationMapperTest {
         assertThat(result.getRespondToTenantAnswersAboutTenancyDetailsDescription()).isNull();
         assertThat(result.getRespondToTenantAnswersAboutPropertyDetails()).isNull();
         assertThat(result.getRespondToTenantAnswersAboutPropertyDetailsDescription()).isNull();
+        assertThat(result.getLandlordAddressCorrect()).isNull();
         assertThat(result.getLandlordPhoneNumber()).isNull();
         assertThat(result.getAgreeToDecisionWithoutInspection()).isNull();
         assertThat(result.getNoDecisionWithoutInspectionReason()).isNull();
@@ -851,13 +854,13 @@ class ApplicationMapperTest {
     }
 
     @Test
-    void shouldMapNoticeDocumentsWhenNoNoticeOfRentChangeExists() {
+    void shouldMapNoticeDocumentsWhenNoNoticeOfRentIncreaseExists() {
         DocumentEntity notice = TestFixture.newDocumentEntity("notice", DocumentType.NEW_RENT_INCREASE_NOTICE);
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
             .documents(List.of(notice))
             .build();
 
-        NoticeOfRentIncreaseDto result = ApplicationMapper.mapNoticeOfRentChangeDetails(ptCaseEntity);
+        NoticeOfRentIncreaseDto result = ApplicationMapper.mapNoticeOfRentIncreaseDetails(ptCaseEntity);
 
         assertThat(result).isNotNull();
         assertThat(result.getLandlordNoticeProposingNewRentDocument()).isNotNull();
