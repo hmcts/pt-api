@@ -6,3 +6,6 @@ ALTER TABLE case_party
 
 ALTER TABLE case_party
   RENAME COLUMN contact_by_text TO text_updates;
+
+ALTER TABLE application_fee
+  ALTER COLUMN amount TYPE NUMERIC(18,2);
