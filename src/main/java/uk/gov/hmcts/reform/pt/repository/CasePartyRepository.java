@@ -53,7 +53,7 @@ public interface CasePartyRepository extends JpaRepository<CasePartyEntity, Long
             cp.idam_id,
             cp.pcq_id,
             cp.access_code,
-            cp.contact_by_text,
+            cp.text_updates,
             cp.contact_by_phone,
             cp.contact_by_email,
             cp.contact_by_post,

@@ -1125,7 +1125,7 @@ class ApplicationMapperTest {
     private static CasePartyEntity caseParty(
         PTCaseEntity ptCase,
         UUID idamId,
-        YesOrNo contactByText,
+        YesOrNo textUpdates,
         CasePartyAddressEntity address
     ) {
         return CasePartyEntity.builder()
@@ -1138,7 +1138,7 @@ class ApplicationMapperTest {
             .textUpdatesPhoneNumber(MOBILE_NUMBER)
             .ptCase(ptCase)
             .idamId(idamId)
-            .contactByText(contactByText)
+            .textUpdates(textUpdates)
             .extraSupportRequired(YesOrNo.YES)
             .extraSupportRequiredDetails("Hearing loop required")
             .address(address)

@@ -3,3 +3,6 @@ ALTER TABLE case_party
 
 ALTER TABLE case_party
   RENAME COLUMN mobile_phone_number TO text_updates_phone_number;
+
+ALTER TABLE case_party
+  RENAME COLUMN contact_by_text TO text_updates;

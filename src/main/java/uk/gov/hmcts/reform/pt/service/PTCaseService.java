@@ -192,7 +192,7 @@ public class PTCaseService {
             return;
         }
 
-        setIfNotNull(contactPreferenceData.getTextUpdates(), caseParty::setContactByText);
+        setIfNotNull(contactPreferenceData.getTextUpdates(), caseParty::setTextUpdates);
         caseParty.setPhoneNumberForCalls(contactPreferenceData.getPhoneNumberForCalls());
         caseParty.setTextUpdatesPhoneNumber(contactPreferenceData.getTextUpdates().toBoolean()
                                                 ? contactPreferenceData.getTextUpdatesPhoneNumber()

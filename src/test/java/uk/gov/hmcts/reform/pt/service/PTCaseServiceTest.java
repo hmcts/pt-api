@@ -285,7 +285,7 @@ class PTCaseServiceTest {
             verify(casePartyRepository, times(4)).save(caseParty);
             verify(casePartyService).updateLandlordWithLandlordResponse(landlordResponse, landlord);
             verify(addressService).updatePropertyAddress(any(PartyDetails.class), eq(caseParty), eq(ptCaseEntity));
-            assertThat(caseParty.getContactByText()).isEqualTo(YesOrNo.YES);
+            assertThat(caseParty.getTextUpdates()).isEqualTo(YesOrNo.YES);
             verify(ptCaseRepository).save(ptCaseEntity);
             verify(casePropertyDetailsService).updateWithPropertyInspectionDetails(
                 ptCaseEntity,
@@ -591,7 +591,7 @@ class PTCaseServiceTest {
 
             ptCaseService.updateContactPreferences(ptCase, caseParty);
 
-            assertThat(caseParty.getContactByText()).isEqualTo(YesOrNo.YES);
+            assertThat(caseParty.getTextUpdates()).isEqualTo(YesOrNo.YES);
             assertThat(caseParty.getPhoneNumberForCalls()).isEqualTo("01234567890");
             assertThat(caseParty.getTextUpdatesPhoneNumber()).isEqualTo("07123456789");
             verify(casePartyRepository).save(caseParty);
@@ -647,7 +647,7 @@ class PTCaseServiceTest {
 
             ptCaseService.updateContactPreferences(ptCase, caseParty);
 
-            assertThat(caseParty.getContactByText()).isEqualTo(YesOrNo.NO);
+            assertThat(caseParty.getTextUpdates()).isEqualTo(YesOrNo.NO);
             assertThat(caseParty.getPhoneNumberForCalls()).isEqualTo("09876543210");
             assertThat(caseParty.getTextUpdatesPhoneNumber()).isNull();
             verify(casePartyRepository).save(caseParty);
