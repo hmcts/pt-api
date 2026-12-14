@@ -85,7 +85,7 @@ public class CasePartyService {
         setIfNotNull(partyDetails.getFirstName(), caseParty::setFirstName);
         setIfNotNull(partyDetails.getLastName(), caseParty::setLastName);
         setIfNotNull(partyDetails.getEmailAddress(), caseParty::setEmailAddress);
-        setIfNotNull(partyDetails.getPhoneNumber(), caseParty::setPhoneNumber);
+        setIfNotNull(partyDetails.getPhoneNumber(), caseParty::setPhoneNumberForCalls);
         setIfNotNull(partyDetails.getOrganisationName(), caseParty::setOrganisationName);
         caseParty = casePartyRepository.save(caseParty);
 
@@ -101,7 +101,7 @@ public class CasePartyService {
             addressService.updatePartyAddress(landlordAddressDetails, landlord);
         }
 
-        setIfNotNull(landlordResponse.getLandlordPhoneNumber(), landlord::setPhoneNumber);
+        setIfNotNull(landlordResponse.getLandlordPhoneNumber(), landlord::setPhoneNumberForCalls);
         casePartyRepository.save(landlord);
     }
 

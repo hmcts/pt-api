@@ -263,7 +263,7 @@ class PTCaseServiceTest {
                     CasePartyEntity::getFirstName,
                     CasePartyEntity::getLastName,
                     CasePartyEntity::getEmailAddress,
-                    CasePartyEntity::getPhoneNumber,
+                    CasePartyEntity::getPhoneNumberForCalls,
                     CasePartyEntity::getMobilePhoneNumber,
                     CasePartyEntity::getOrganisationName,
                     CasePartyEntity::getReferenceNumberForCommunications,
@@ -556,7 +556,7 @@ class PTCaseServiceTest {
             PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
             CasePartyEntity landlord = CasePartyEntity.builder()
                 .casePartyRole(PartyRole.LANDLORD)
-                .phoneNumber("09876543210")
+                .phoneNumberForCalls("09876543210")
                 .build();
             when(casePartyService.getPartyForCaseByRole(ptCaseEntity, PartyRole.LANDLORD))
                 .thenReturn(Optional.of(landlord));
@@ -592,7 +592,7 @@ class PTCaseServiceTest {
             ptCaseService.updateContactPreferences(ptCase, caseParty);
 
             assertThat(caseParty.getContactByText()).isEqualTo(YesOrNo.YES);
-            assertThat(caseParty.getPhoneNumber()).isEqualTo("01234567890");
+            assertThat(caseParty.getPhoneNumberForCalls()).isEqualTo("01234567890");
             assertThat(caseParty.getMobilePhoneNumber()).isEqualTo("07123456789");
             verify(casePartyRepository).save(caseParty);
         }
@@ -633,7 +633,7 @@ class PTCaseServiceTest {
         @DisplayName("Should remove mobile phone number when text updates is NO")
         void updateContactPreferencesRemovesMobilePhoneNumberWhenTextUpdatesNo() {
             CasePartyEntity caseParty = CasePartyEntity.builder()
-                .phoneNumber("01234567890")
+                .phoneNumberForCalls("01234567890")
                 .mobilePhoneNumber("07123456789")
                 .build();
             ApplicantContactPreferences preferences = ApplicantContactPreferences.builder()
@@ -648,7 +648,7 @@ class PTCaseServiceTest {
             ptCaseService.updateContactPreferences(ptCase, caseParty);
 
             assertThat(caseParty.getContactByText()).isEqualTo(YesOrNo.NO);
-            assertThat(caseParty.getPhoneNumber()).isEqualTo("09876543210");
+            assertThat(caseParty.getPhoneNumberForCalls()).isEqualTo("09876543210");
             assertThat(caseParty.getMobilePhoneNumber()).isNull();
             verify(casePartyRepository).save(caseParty);
         }
@@ -678,7 +678,7 @@ class PTCaseServiceTest {
             PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
             CasePartyEntity landlord = CasePartyEntity.builder()
                 .casePartyRole(PartyRole.LANDLORD)
-                .phoneNumber("09876543210")
+                .phoneNumberForCalls("09876543210")
                 .build();
             when(casePartyService.getPartyForCaseByRole(ptCaseEntity, PartyRole.LANDLORD))
                 .thenReturn(Optional.of(landlord));

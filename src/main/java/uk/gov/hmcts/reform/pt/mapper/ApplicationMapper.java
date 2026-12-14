@@ -79,7 +79,7 @@ public class ApplicationMapper {
 
     public static ContactPreferencesDto mapContactPreferences(CasePartyEntity caseParty) {
         return ContactPreferencesDto.builder()
-            .phoneNumber(caseParty.getPhoneNumber())
+            .phoneNumber(caseParty.getPhoneNumberForCalls())
             .mobilePhoneNumber(caseParty.getMobilePhoneNumber())
             .contactByText(caseParty.getContactByText())
             .build();
@@ -318,7 +318,7 @@ public class ApplicationMapper {
                 get(casePropertyDetails, CasePropertyDetailsEntity::getDecisionWithoutHearingReason))
             .landlordAddressCorrect(
                 get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getLandlordAddressCorrect))
-            .landlordPhoneNumber(get(respondent, CasePartyEntity::getPhoneNumber))
+            .landlordPhoneNumber(get(respondent, CasePartyEntity::getPhoneNumberForCalls))
             .tenancyDetailsResponseEvidence(tenancyDetailsResponseEvidence)
             .propertyDetailsResponseEvidence(propertyDetailsResponseEvidence)
             .build();
@@ -369,7 +369,7 @@ public class ApplicationMapper {
             .lastName(entity.getLastName())
             .organisationName(entity.getOrganisationName())
             .emailAddress(entity.getEmailAddress())
-            .phoneNumber(entity.getPhoneNumber())
+            .phoneNumber(entity.getPhoneNumberForCalls())
             .pcqId(entity.getPcqId())
             .addressLine1(get(address, CasePartyAddressEntity::getAddressLine1))
             .addressLine2(get(address, CasePartyAddressEntity::getAddressLine2))

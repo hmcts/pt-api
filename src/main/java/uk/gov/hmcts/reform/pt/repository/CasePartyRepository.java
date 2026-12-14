@@ -43,7 +43,7 @@ public interface CasePartyRepository extends JpaRepository<CasePartyEntity, Long
             cp.first_name,
             cp.last_name,
             cp.organisation_name,
-            cp.phone_number,
+            cp.phone_number_for_calls,
             cp.mobile_phone_number,
             cp.email_address,
             cp.date_of_birth,

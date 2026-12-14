@@ -676,7 +676,7 @@ class ApplicationMapperTest {
 
         CasePartyEntity landlord = CasePartyEntity.builder()
             .casePartyRole(PartyRole.LANDLORD)
-            .phoneNumber("01234567890")
+            .phoneNumberForCalls("01234567890")
             .build();
 
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
@@ -768,7 +768,7 @@ class ApplicationMapperTest {
     void shouldMapLandlordPhoneNumberWhenRespondentPropertyDetailsAbsent() {
         CasePartyEntity landlord = CasePartyEntity.builder()
             .casePartyRole(PartyRole.LANDLORD)
-            .phoneNumber("01234567890")
+            .phoneNumberForCalls("01234567890")
             .build();
 
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
@@ -958,7 +958,7 @@ class ApplicationMapperTest {
             .lastName("Landlord")
             .organisationName("Landlord Estates")
             .emailAddress("landlord@example.com")
-            .phoneNumber("0123456789")
+            .phoneNumberForCalls("0123456789")
             .casePartyRole(PartyRole.LANDLORD)
             .address(landlordAddress)
             .hasRepresentative(YesNoNotSure.YES)
@@ -1134,7 +1134,7 @@ class ApplicationMapperTest {
             .organisationName(COMPANY_NAME)
             .referenceNumberForCommunications(REFERENCE_NUMBER)
             .emailAddress(EMAIL)
-            .phoneNumber(PHONE_NUMBER)
+            .phoneNumberForCalls(PHONE_NUMBER)
             .mobilePhoneNumber(MOBILE_NUMBER)
             .ptCase(ptCase)
             .idamId(idamId)
