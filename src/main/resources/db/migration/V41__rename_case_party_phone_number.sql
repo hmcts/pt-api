@@ -18,3 +18,6 @@ ALTER TABLE scheduled_tasks
   ALTER COLUMN last_success TYPE TIMESTAMP,
   ALTER COLUMN last_failure TYPE TIMESTAMP,
   ALTER COLUMN last_heartbeat TYPE TIMESTAMP;
+
+ALTER TABLE case_property_details
+  ALTER COLUMN applicant_suggested_market_rent_reasons TYPE VARCHAR(500);
