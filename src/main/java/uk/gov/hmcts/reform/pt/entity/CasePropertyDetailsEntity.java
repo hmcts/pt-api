@@ -160,7 +160,7 @@ public class CasePropertyDetailsEntity extends AuditableEntity {
 
     @OneToOne(mappedBy = "casePropertyDetails", cascade = CascadeType.ALL)
     @JsonManagedReference
-    private NoticeOfRentChangeEntity noticeOfRentChange;
+    private NoticeOfRentIncreaseEntity noticeOfRentIncrease;
 
     @OneToOne(mappedBy = "casePropertyDetails", cascade = CascadeType.ALL)
     @JsonManagedReference

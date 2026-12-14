@@ -3,7 +3,9 @@ package uk.gov.hmcts.reform.pt.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import uk.gov.hmcts.reform.pt.ccd.domain.AddressDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.LandlordDetails;
+import uk.gov.hmcts.reform.pt.ccd.domain.LandlordResponse;
 import uk.gov.hmcts.reform.pt.ccd.domain.PTCase;
 import uk.gov.hmcts.reform.pt.ccd.domain.PartyDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.PartyRole;
@@ -90,6 +92,17 @@ public class CasePartyService {
         addressService.updatePartyAddress(partyDetails, caseParty);
 
         return caseParty;
+    }
+
+    @Transactional
+    public void updateLandlordWithLandlordResponse(LandlordResponse landlordResponse, CasePartyEntity landlord) {
+        AddressDetails landlordAddressDetails = landlordResponse.getLandlordAddress();
+        if (landlordAddressDetails != null) {
+            addressService.updatePartyAddress(landlordAddressDetails, landlord);
+        }
+
+        setIfNotNull(landlordResponse.getLandlordPhoneNumber(), landlord::setPhoneNumber);
+        casePartyRepository.save(landlord);
     }
 
     @Transactional

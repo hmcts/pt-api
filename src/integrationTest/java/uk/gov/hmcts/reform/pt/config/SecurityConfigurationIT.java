@@ -22,10 +22,12 @@ import uk.gov.hmcts.reform.authorisation.filters.ServiceAuthFilter;
 import uk.gov.hmcts.reform.authorisation.validators.ServiceAuthTokenValidator;
 import uk.gov.hmcts.reform.pt.controllers.ApplicationController;
 import uk.gov.hmcts.reform.pt.controllers.CasePartyLinkController;
+import uk.gov.hmcts.reform.pt.feesandpay.controller.FeeController;
 import uk.gov.hmcts.reform.pt.controllers.RespondentApplicationController;
 import uk.gov.hmcts.reform.pt.controllers.RootController;
 import uk.gov.hmcts.reform.pt.exception.InvalidAuthTokenException;
 import uk.gov.hmcts.reform.pt.feesandpay.controller.PaymentCallBackController;
+import uk.gov.hmcts.reform.pt.feesandpay.service.FeeService;
 import uk.gov.hmcts.reform.pt.feesandpay.service.PaymentService;
 import uk.gov.hmcts.reform.pt.idam.IdamAuthenticator;
 import uk.gov.hmcts.reform.pt.idam.UpstreamThrottling;
@@ -53,7 +55,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     RootController.class,
     RespondentApplicationController.class,
     CasePartyLinkController.class,
-    PaymentCallBackController.class})
+    PaymentCallBackController.class,
+    FeeController.class})
 @Import({SecurityConfiguration.class, SecurityConfigurationIT.ServiceAuthFilterConfig.class})
 @ActiveProfiles("integration")
 class SecurityConfigurationIT {
@@ -99,6 +102,9 @@ class SecurityConfigurationIT {
     @MockitoBean
     private PaymentService paymentService;
 
+    @MockitoBean
+    private FeeService feeService;
+
     /**
      * ServiceAuthFilter normally comes from ServiceAuthAutoConfiguration (from the
      * service-auth-provider-java-client HMCTS library), which @WebMvcTest doesn't load in this test, so we build it
@@ -141,7 +147,8 @@ class SecurityConfigurationIT {
     @ValueSource(strings = {
         "/applications",
         "/applications/1234",
-        "/respondent/applications"})
+        "/respondent/applications",
+        "/fees/APPLICATION_FEE"})
     void shouldInvokeIdamFilter_whenWeGetFromAKnownPath(String path) throws Exception {
         mockMvc.perform(get(path)
                             .header(ServiceAuthFilter.AUTHORISATION, S2S_TOKEN)

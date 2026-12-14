@@ -46,6 +46,7 @@ class RespondentPropertyDetailsServiceTest {
             .landlordProposedRentAmountAndReasons("950 a month, in line with similar flats nearby")
             .decisionWithoutHearing(YesOrNo.NO)
             .decisionWithoutHearingReason("The tenant's account of the repairs is disputed")
+            .landlordAddressCorrect(YesOrNo.YES)
             .build();
 
         respondentPropertyDetailsService.updateLandlordResponse(landlordResponse, ptCaseEntity);
@@ -66,6 +67,7 @@ class RespondentPropertyDetailsServiceTest {
         assertThat(saved.getAgreeWithRentProposedByTenant()).isEqualTo(YesOrNo.NO);
         assertThat(saved.getLandlordProposedRentAmountAndReasons())
             .isEqualTo("950 a month, in line with similar flats nearby");
+        assertThat(saved.getLandlordAddressCorrect()).isEqualTo(YesOrNo.YES);
         assertThat(casePropertyDetails.getDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
         assertThat(casePropertyDetails.getDecisionWithoutHearingReason())
             .isEqualTo("The tenant's account of the repairs is disputed");
@@ -79,6 +81,7 @@ class RespondentPropertyDetailsServiceTest {
             .respondToTenantAnswersAboutTenancyDetailsDescription("Old description")
             .respondToTenantAnswersAboutPropertyDetails(YesOrNo.YES)
             .respondToTenantAnswersAboutPropertyDetailsDescription("Old property description")
+            .landlordAddressCorrect(YesOrNo.YES)
             .build();
 
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
@@ -96,6 +99,7 @@ class RespondentPropertyDetailsServiceTest {
             .respondToTenantAnswersAboutPropertyDetailsDescription("")
             .decisionWithoutHearing(YesOrNo.NO)
             .decisionWithoutHearingReason("Updated hearing reason")
+            .landlordAddressCorrect(YesOrNo.NO)
             .build();
 
         respondentPropertyDetailsService.updateLandlordResponse(landlordResponse, ptCaseEntity);
@@ -107,6 +111,7 @@ class RespondentPropertyDetailsServiceTest {
             .isEqualTo("Updated description");
         assertThat(existing.getRespondToTenantAnswersAboutPropertyDetails()).isEqualTo(YesOrNo.NO);
         assertThat(existing.getRespondToTenantAnswersAboutPropertyDetailsDescription()).isEmpty();
+        assertThat(existing.getLandlordAddressCorrect()).isEqualTo(YesOrNo.NO);
         assertThat(casePropertyDetails.getDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
         assertThat(casePropertyDetails.getDecisionWithoutHearingReason()).isEqualTo("Updated hearing reason");
     }
@@ -163,6 +168,7 @@ class RespondentPropertyDetailsServiceTest {
             .respondToTenantAnswersAboutPropertyDetailsDescription("Existing property description")
             .agreeWithRentProposedByTenant(YesOrNo.NO)
             .landlordProposedRentAmountAndReasons("Existing proposed rent and reasons")
+            .landlordAddressCorrect(YesOrNo.NO)
             .build();
 
         PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
@@ -184,6 +190,7 @@ class RespondentPropertyDetailsServiceTest {
             .isEqualTo("Existing property description");
         assertThat(existing.getAgreeWithRentProposedByTenant()).isEqualTo(YesOrNo.NO);
         assertThat(existing.getLandlordProposedRentAmountAndReasons()).isEqualTo("Existing proposed rent and reasons");
+        assertThat(existing.getLandlordAddressCorrect()).isEqualTo(YesOrNo.NO);
         assertThat(casePropertyDetails.getDecisionWithoutHearing()).isEqualTo(YesOrNo.YES);
         assertThat(casePropertyDetails.getDecisionWithoutHearingReason()).isEqualTo("Existing hearing reason");
     }
