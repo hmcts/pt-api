@@ -264,7 +264,7 @@ class PTCaseServiceTest {
                     CasePartyEntity::getLastName,
                     CasePartyEntity::getEmailAddress,
                     CasePartyEntity::getPhoneNumberForCalls,
-                    CasePartyEntity::getMobilePhoneNumber,
+                    CasePartyEntity::getTextUpdatesPhoneNumber,
                     CasePartyEntity::getOrganisationName,
                     CasePartyEntity::getReferenceNumberForCommunications,
                     CasePartyEntity::getExtraSupportRequired,
@@ -593,7 +593,7 @@ class PTCaseServiceTest {
 
             assertThat(caseParty.getContactByText()).isEqualTo(YesOrNo.YES);
             assertThat(caseParty.getPhoneNumberForCalls()).isEqualTo("01234567890");
-            assertThat(caseParty.getMobilePhoneNumber()).isEqualTo("07123456789");
+            assertThat(caseParty.getTextUpdatesPhoneNumber()).isEqualTo("07123456789");
             verify(casePartyRepository).save(caseParty);
         }
 
@@ -631,10 +631,10 @@ class PTCaseServiceTest {
 
         @Test
         @DisplayName("Should remove mobile phone number when text updates is NO")
-        void updateContactPreferencesRemovesMobilePhoneNumberWhenTextUpdatesNo() {
+        void updateContactPreferencesRemovesTextUpdatesPhoneNumberWhenTextUpdatesNo() {
             CasePartyEntity caseParty = CasePartyEntity.builder()
                 .phoneNumberForCalls("01234567890")
-                .mobilePhoneNumber("07123456789")
+                .textUpdatesPhoneNumber("07123456789")
                 .build();
             ApplicantContactPreferences preferences = ApplicantContactPreferences.builder()
                 .phoneNumberForCalls("09876543210")
@@ -649,7 +649,7 @@ class PTCaseServiceTest {
 
             assertThat(caseParty.getContactByText()).isEqualTo(YesOrNo.NO);
             assertThat(caseParty.getPhoneNumberForCalls()).isEqualTo("09876543210");
-            assertThat(caseParty.getMobilePhoneNumber()).isNull();
+            assertThat(caseParty.getTextUpdatesPhoneNumber()).isNull();
             verify(casePartyRepository).save(caseParty);
         }
     }

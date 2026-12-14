@@ -1135,7 +1135,7 @@ class ApplicationMapperTest {
             .referenceNumberForCommunications(REFERENCE_NUMBER)
             .emailAddress(EMAIL)
             .phoneNumberForCalls(PHONE_NUMBER)
-            .mobilePhoneNumber(MOBILE_NUMBER)
+            .textUpdatesPhoneNumber(MOBILE_NUMBER)
             .ptCase(ptCase)
             .idamId(idamId)
             .contactByText(contactByText)

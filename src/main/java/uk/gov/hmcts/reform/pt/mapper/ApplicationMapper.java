@@ -80,7 +80,7 @@ public class ApplicationMapper {
     public static ContactPreferencesDto mapContactPreferences(CasePartyEntity caseParty) {
         return ContactPreferencesDto.builder()
             .phoneNumber(caseParty.getPhoneNumberForCalls())
-            .mobilePhoneNumber(caseParty.getMobilePhoneNumber())
+            .mobilePhoneNumber(caseParty.getTextUpdatesPhoneNumber())
             .contactByText(caseParty.getContactByText())
             .build();
     }

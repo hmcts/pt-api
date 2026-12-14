@@ -52,7 +52,7 @@ public class CasePartyEntity extends AuditableEntity {
     private String phoneNumberForCalls;
 
     @Column(length = 16)
-    private String mobilePhoneNumber;
+    private String textUpdatesPhoneNumber;
 
     @Column(length = 100)
     private String emailAddress;
