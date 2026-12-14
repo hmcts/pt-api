@@ -9,3 +9,6 @@ ALTER TABLE case_party
 
 ALTER TABLE application_fee
   ALTER COLUMN amount TYPE NUMERIC(18,2);
+
+ALTER TABLE missing_information_request
+  ALTER COLUMN other_documents_information_description TYPE VARCHAR(500);
