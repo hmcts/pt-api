@@ -86,6 +86,7 @@ To start PT API, CCD and all dependencies, run the following command:
   ./gradlew bootWithCCD
 ```
 
+
 This will start several containers, including CCD and PostgreSQL. Here is a list of containers and the ports they are accessible from:
 
 | Container | Port |
