@@ -21,7 +21,7 @@ public class HelpWithFeesDetails {
     private YesOrNo needHelpWithFees;
 
     @CCD(
-        label = "Has the application applied for help with fees?",
+        label = "Has the applicant applied for help with fees?",
         access = {CitizenAccess.class}
     )
     private YesOrNo appliedForHelpWithFees;
