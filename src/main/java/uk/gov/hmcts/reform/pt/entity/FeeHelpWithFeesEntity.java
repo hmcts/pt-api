@@ -31,7 +31,10 @@ public class FeeHelpWithFeesEntity extends AuditableEntity {
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(nullable = false)
+    private YesOrNo needHelpWithFees;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     private YesOrNo appliedForHelpWithFees;
 
     @ManyToOne(fetch = FetchType.LAZY)
