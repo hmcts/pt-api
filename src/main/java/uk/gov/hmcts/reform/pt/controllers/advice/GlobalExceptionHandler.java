@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import uk.gov.hmcts.reform.pt.exception.DocumentDeletionException;
 import uk.gov.hmcts.reform.pt.exception.IdamException;
 import uk.gov.hmcts.reform.pt.idam.UpstreamThrottling;
 
@@ -42,6 +43,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity
             .status(HttpStatus.INTERNAL_SERVER_ERROR)
             .body(new ErrorResponse("Authentication service error"));
+    }
+
+    @ExceptionHandler(DocumentDeletionException.class)
+    public ResponseEntity<ErrorResponse> handleDocumentDeletion(DocumentDeletionException ex) {
+        log.warn("Document deletion failed", ex);
+        return ResponseEntity
+            .status(HttpStatus.INTERNAL_SERVER_ERROR)
+            .body(new ErrorResponse("Unable to delete document"));
     }
 
     @Override

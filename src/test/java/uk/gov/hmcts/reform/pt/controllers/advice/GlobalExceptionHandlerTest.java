@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.core.OAuth2AuthorizationException;
 import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.web.client.HttpClientErrorException;
+import uk.gov.hmcts.reform.pt.exception.DocumentDeletionException;
 import uk.gov.hmcts.reform.pt.exception.IdamException;
 import uk.gov.hmcts.reform.pt.idam.UpstreamThrottling;
 
@@ -188,6 +189,18 @@ class GlobalExceptionHandlerTest {
         ResponseEntity<ErrorResponse> response = handler.handleIdamException(ex);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @Test
+    void shouldMapDocumentDeletionExceptionToInternalServerError() {
+        DocumentDeletionException ex = new DocumentDeletionException("CDAM refused", new RuntimeException());
+
+        ResponseEntity<ErrorResponse> response = underTest.handleDocumentDeletion(ex);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
+        assertThat(response.getHeaders().getFirst(HttpHeaders.RETRY_AFTER)).isNull();
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().message()).isEqualTo("Unable to delete document");
     }
 
     @Test
