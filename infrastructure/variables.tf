@@ -23,5 +23,11 @@ variable "aks_subscription_id" {}
 variable "pgsql_version" {
   description = "The version of PostgreSQL Flexible Server to use."
   type        = string
-  default     = "16"
+  default     = "18"
+}
+
+variable "pgsql_sku" {
+  description = "The SKU of the PostgreSQL flexible server"
+  type        = string
+  default     = "GP_Standard_D2ds_v5"       
 }
