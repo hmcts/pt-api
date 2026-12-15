@@ -3,6 +3,7 @@ package uk.gov.hmcts.reform.pt.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import uk.gov.hmcts.reform.pt.ccd.domain.AddressDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.PartyDetails;
 import uk.gov.hmcts.reform.pt.entity.AbstractAddressEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePartyAddressEntity;
@@ -42,20 +43,20 @@ public class AddressService {
     }
 
     @Transactional
-    public void updatePartyAddress(PartyDetails partyDetails, CasePartyEntity caseParty) {
-        CasePartyAddressEntity address = caseParty.getAddress();
-        if (address == null) {
-            address = new CasePartyAddressEntity();
-            caseParty.setAddress(address);
+    public void updatePartyAddress(AddressDetails addressDetails, CasePartyEntity caseParty) {
+        CasePartyAddressEntity addressEntity = caseParty.getAddress();
+        if (addressEntity == null) {
+            addressEntity = new CasePartyAddressEntity();
+            caseParty.setAddress(addressEntity);
         }
 
-        applyAddressDetails(partyDetails, address);
-        address.setParty(caseParty);
+        applyAddressDetails(addressDetails, addressEntity);
+        addressEntity.setParty(caseParty);
 
-        casePartyAddressRepository.save(address);
+        casePartyAddressRepository.save(addressEntity);
     }
 
-    private static void applyAddressDetails(PartyDetails addressDetails, AbstractAddressEntity address) {
+    private static void applyAddressDetails(AddressDetails addressDetails, AbstractAddressEntity address) {
         setIfNotNull(addressDetails.getAddressLine1(), address::setAddressLine1);
         setIfNotNull(addressDetails.getAddressLine2(), address::setAddressLine2);
         setIfNotNull(addressDetails.getPostTown(), address::setTownCity);

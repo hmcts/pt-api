@@ -1,17 +1,21 @@
 package uk.gov.hmcts.reform.pt.ccd.domain;
 
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.SuperBuilder;
+import lombok.ToString;
 import uk.gov.hmcts.ccd.sdk.api.CCD;
 import uk.gov.hmcts.reform.pt.ccd.accesscontrol.CitizenAccess;
 
 @Data
-@Builder
+@SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-public class PartyDetails {
+@EqualsAndHashCode(callSuper = true)
+@ToString(callSuper = true)
+public class PartyDetails extends AddressDetails {
     @CCD(
         label = "First name",
         access = {CitizenAccess.class}
@@ -29,42 +33,6 @@ public class PartyDetails {
         access = {CitizenAccess.class}
     )
     private String organisationName;
-
-    @CCD(
-        label = "Address line 1",
-        access = {CitizenAccess.class}
-    )
-    private String addressLine1;
-
-    @CCD(
-        label = "Address line 2",
-        access = {CitizenAccess.class}
-    )
-    private String addressLine2;
-
-    @CCD(
-        label = "Post town",
-        access = {CitizenAccess.class}
-    )
-    private String postTown;
-
-    @CCD(
-        label = "County",
-        access = {CitizenAccess.class}
-    )
-    private String county;
-
-    @CCD(
-        label = "Postcode",
-        access = {CitizenAccess.class}
-    )
-    private String postcode;
-
-    @CCD(
-        label = "Country",
-        access = {CitizenAccess.class}
-    )
-    private String country;
 
     @CCD(
         label = "Email address",
