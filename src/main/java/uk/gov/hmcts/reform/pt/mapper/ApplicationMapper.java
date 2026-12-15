@@ -11,6 +11,7 @@ import uk.gov.hmcts.reform.pt.dto.RentDetailsDto;
 import uk.gov.hmcts.reform.pt.dto.DocumentDto;
 import uk.gov.hmcts.reform.pt.dto.ExtraSupportDto;
 import uk.gov.hmcts.reform.pt.dto.HearingInspectionDetailsDto;
+import uk.gov.hmcts.reform.pt.dto.HelpWithFeesDto;
 import uk.gov.hmcts.reform.pt.dto.LandlordDetailsDto;
 import uk.gov.hmcts.reform.pt.dto.LandlordResponseDto;
 import uk.gov.hmcts.reform.pt.dto.NoticeOfRentIncreaseDto;
@@ -18,12 +19,14 @@ import uk.gov.hmcts.reform.pt.dto.PartyDto;
 import uk.gov.hmcts.reform.pt.dto.PropertyDetailsDto;
 import uk.gov.hmcts.reform.pt.dto.TenancyAgreementDto;
 import uk.gov.hmcts.reform.pt.dto.TenantDetailsDto;
+import uk.gov.hmcts.reform.pt.entity.ApplicationFeeEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePartyAddressEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePartyRepresentativeEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePropertyAddressEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePropertyDetailsEntity;
 import uk.gov.hmcts.reform.pt.entity.DocumentEntity;
+import uk.gov.hmcts.reform.pt.entity.FeeHelpWithFeesEntity;
 import uk.gov.hmcts.reform.pt.entity.NoticeOfRentIncreaseEntity;
 import uk.gov.hmcts.reform.pt.entity.RespondentPropertyDetailsEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
@@ -71,6 +74,7 @@ public class ApplicationMapper {
             .rentDetails(mapRentDetails(ptCase))
             .tenancyAgreementDetails(mapTenancyAgreement(ptCase))
             .extraSupportDetails(mapExtraSupportDetails(caseParty))
+            .helpWithFeesDetails(mapHelpWithFeesDetails(ptCase))
             .landlordDetails(mapLandlordDetails(ptCase))
             .landlordResponse(mapLandlordResponse(ptCase))
             .createdDate(ptCase.getCreatedDate())
@@ -354,6 +358,17 @@ public class ApplicationMapper {
         return ExtraSupportDto.builder()
             .extraSupportRequired(caseParty.getExtraSupportRequired())
             .extraSupportRequiredDetails(caseParty.getExtraSupportRequiredDetails())
+            .build();
+    }
+
+    public static HelpWithFeesDto mapHelpWithFeesDetails(PTCaseEntity ptCaseEntity) {
+        FeeHelpWithFeesEntity helpWithFees =
+            get(ptCaseEntity.getApplicationFee(), ApplicationFeeEntity::getHelpWithFees);
+
+        return HelpWithFeesDto.builder()
+            .needHelpWithFees(get(helpWithFees, FeeHelpWithFeesEntity::getNeedHelpWithFees))
+            .appliedForHelpWithFees(get(helpWithFees, FeeHelpWithFeesEntity::getAppliedForHelpWithFees))
+            .referenceNumber(get(helpWithFees, FeeHelpWithFeesEntity::getReferenceNumber))
             .build();
     }
 
