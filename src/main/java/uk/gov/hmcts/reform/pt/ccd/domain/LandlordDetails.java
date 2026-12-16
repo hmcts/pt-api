@@ -25,8 +25,20 @@ public class LandlordDetails {
     private YesNoNotSure hasRepresentative;
 
     @CCD(
+        label = "Representative Type",
+        access = {CitizenAccess.class}
+    )
+    private RepresentativeType representativeType;
+
+    @CCD(
+        label = "Letting Agent Party Details",
+        access = {CitizenAccess.class}
+    )
+    private PartyDetails lettingAgentPartyDetails;
+
+    @CCD(
         label = "Representative Party Details",
         access = {CitizenAccess.class}
     )
-    private PartyDetails representative;
+    private PartyDetails representativePartyDetails;
 }

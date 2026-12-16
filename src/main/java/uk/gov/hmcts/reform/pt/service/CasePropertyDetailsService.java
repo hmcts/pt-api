@@ -135,11 +135,11 @@ public class CasePropertyDetailsService {
             casePropertyDetails::setApplicantSuggestedMarketRentReasons
         );
         setIfNotNull(
-            details.getAdditionalInfoToConsiderWhenDeterminingRent(),
+            details.getAdditionalPropertyInfoToConsiderWhenDetermining(),
             casePropertyDetails::setAdditionalPropertyInfoToConsiderWhenDeterminingRent
         );
         setIfNotNull(
-            details.getAdditionalInfoToConsiderWhenDeterminingRentDetails(),
+            details.getAdditionalPropertyInfoToConsiderWhenDeterminingDetails(),
             casePropertyDetails::setAdditionalPropertyInfoToConsiderWhenDeterminingRentDetails
         );
 
