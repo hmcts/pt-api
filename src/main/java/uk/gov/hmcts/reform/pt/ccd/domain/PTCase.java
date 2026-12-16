@@ -125,6 +125,12 @@ public class PTCase {
     private ExtraSupportDetails extraSupportDetails;
 
     @CCD(
+        label = "Help with fees details",
+        access = {CitizenAccess.class}
+    )
+    private HelpWithFeesDetails helpWithFeesDetails;
+
+    @CCD(
         label = "Landlord response",
         access = {CitizenAccess.class}
     )
