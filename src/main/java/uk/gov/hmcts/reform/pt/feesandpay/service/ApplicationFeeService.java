@@ -35,7 +35,7 @@ public class ApplicationFeeService {
             .orElseThrow(() -> new CaseNotFoundException(caseReference));
 
         ApplicationFeeEntity existing = ptCase.getApplicationFee();
-        if (existing != null) {
+        if (existing != null && existing.getRequestReference() != null) {
             return existing;
         }
 
@@ -46,12 +46,13 @@ public class ApplicationFeeService {
         FeeDetails fee = feeService.getFee(APPLICATION_FEE);
         String requestReference = paymentService.createServiceRequest(caseReference, fee, responsibleParty);
 
-        ApplicationFeeEntity applicationFee = ApplicationFeeEntity.builder()
-            .requestReference(requestReference)
-            .requestDate(LocalDateTime.now(clock))
-            .amount(fee.getFeeAmount())
-            .status(NOT_PAID.getValue())
-            .build();
+        ApplicationFeeEntity applicationFee = existing != null
+            ? existing
+            : ApplicationFeeEntity.builder().build();
+        applicationFee.setRequestReference(requestReference);
+        applicationFee.setRequestDate(LocalDateTime.now(clock));
+        applicationFee.setAmount(fee.getFeeAmount());
+        applicationFee.setStatus(NOT_PAID.getValue());
 
         ApplicationFeeEntity savedEntity = applicationFeeRepository.save(applicationFee);
         ptCase.setApplicationFee(savedEntity);

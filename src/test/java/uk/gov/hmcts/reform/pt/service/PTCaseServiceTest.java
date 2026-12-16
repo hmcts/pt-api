@@ -21,6 +21,7 @@ import uk.gov.hmcts.reform.pt.ccd.domain.ExtraSupportDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.HearingPropertyInspectionDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.LandlordDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.DocumentType;
+import uk.gov.hmcts.reform.pt.ccd.domain.HelpWithFeesDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.LandlordResponse;
 import uk.gov.hmcts.reform.pt.ccd.domain.NoticeOfRentIncreaseDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.PTCase;
@@ -30,9 +31,11 @@ import uk.gov.hmcts.reform.pt.ccd.domain.PropertyDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.TenancyAgreementDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.TenantDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.YesNoNotSure;
+import uk.gov.hmcts.reform.pt.entity.ApplicationFeeEntity;
+import uk.gov.hmcts.reform.pt.entity.CasePartyAccessEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
 import uk.gov.hmcts.reform.pt.entity.DocumentEntity;
-import uk.gov.hmcts.reform.pt.entity.CasePartyAccessEntity;
+import uk.gov.hmcts.reform.pt.entity.FeeHelpWithFeesEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 import uk.gov.hmcts.reform.pt.entity.TenancyDetailsEntity;
 import uk.gov.hmcts.reform.pt.exception.CaseNotFoundException;
@@ -1197,6 +1200,101 @@ class PTCaseServiceTest {
             Optional<PTCaseEntity> result = ptCaseService.fetchCaseByCaseReference(caseReference);
 
             assertThat(result).isEmpty();
+        }
+    }
+
+    @Nested
+    @Order(6)
+    class PTCaseServiceTestUpdateHelpWithFeesDetails {
+        private static final String REFERENCE = "HWF-A1B-23C";
+
+        @Test
+        @DisplayName("Should skip updating help with fees when helpWithFeesDetails is null")
+        void skippedWhenNull() {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
+
+            ptCaseService.updateHelpWithFeesDetails(PTCase.builder().build(), ptCaseEntity);
+
+            assertThat(ptCaseEntity.getApplicationFee()).isNull();
+            verify(ptCaseRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("Should create the application fee and help with fees when neither exists")
+        void createsApplicationFeeAndHelpWithFees() {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
+
+            update(ptCaseEntity, YesOrNo.YES, YesOrNo.YES, REFERENCE);
+
+            ApplicationFeeEntity applicationFee = ptCaseEntity.getApplicationFee();
+            assertThat(applicationFee.getRequestReference()).isNull();
+            assertThat(applicationFee.getHelpWithFees().getApplicationFee()).isSameAs(applicationFee);
+            assertHelpWithFees(ptCaseEntity, YesOrNo.YES, YesOrNo.YES, REFERENCE);
+            verify(ptCaseRepository).save(ptCaseEntity);
+        }
+
+        @Test
+        @DisplayName("Should reuse the existing rows and keep answers that were not sent")
+        void reusesExistingRowsAndKeepsUnsentAnswers() {
+            PTCaseEntity ptCaseEntity = caseWithHelpWithFees(YesOrNo.YES, YesOrNo.NO, null);
+            ApplicationFeeEntity applicationFee = ptCaseEntity.getApplicationFee();
+            FeeHelpWithFeesEntity helpWithFees = applicationFee.getHelpWithFees();
+
+            update(ptCaseEntity, null, null, REFERENCE);
+
+            assertThat(ptCaseEntity.getApplicationFee()).isSameAs(applicationFee);
+            assertThat(applicationFee.getHelpWithFees()).isSameAs(helpWithFees);
+            assertHelpWithFees(ptCaseEntity, YesOrNo.YES, YesOrNo.NO, REFERENCE);
+        }
+
+        @Test
+        @DisplayName("Should save the reference number when the applicant had not already applied")
+        void savesReferenceWhenNotAlreadyApplied() {
+            PTCaseEntity ptCaseEntity = caseWithHelpWithFees(YesOrNo.YES, YesOrNo.YES, "HWF-OLD-REF");
+
+            update(ptCaseEntity, YesOrNo.YES, YesOrNo.NO, REFERENCE);
+
+            assertHelpWithFees(ptCaseEntity, YesOrNo.YES, YesOrNo.NO, REFERENCE);
+        }
+
+        @Test
+        @DisplayName("Should clear later answers when help with fees is no longer needed")
+        void clearsLaterAnswersWhenNotNeeded() {
+            PTCaseEntity ptCaseEntity = caseWithHelpWithFees(YesOrNo.YES, YesOrNo.YES, REFERENCE);
+
+            update(ptCaseEntity, YesOrNo.NO, YesOrNo.YES, REFERENCE);
+
+            assertHelpWithFees(ptCaseEntity, YesOrNo.NO, null, null);
+        }
+
+        private void update(PTCaseEntity ptCaseEntity, YesOrNo needed, YesOrNo applied, String reference) {
+            PTCase ptCase = PTCase.builder()
+                .helpWithFeesDetails(HelpWithFeesDetails.builder()
+                                         .needHelpWithFees(needed)
+                                         .appliedForHelpWithFees(applied)
+                                         .referenceNumber(reference)
+                                         .build())
+                .build();
+
+            ptCaseService.updateHelpWithFeesDetails(ptCase, ptCaseEntity);
+        }
+
+        private PTCaseEntity caseWithHelpWithFees(YesOrNo needed, YesOrNo applied, String reference) {
+            ApplicationFeeEntity applicationFee = ApplicationFeeEntity.builder().build();
+            applicationFee.setHelpWithFees(FeeHelpWithFeesEntity.builder()
+                                               .needHelpWithFees(needed)
+                                               .appliedForHelpWithFees(applied)
+                                               .referenceNumber(reference)
+                                               .applicationFee(applicationFee)
+                                               .build());
+            return PTCaseEntity.builder().applicationFee(applicationFee).build();
+        }
+
+        private void assertHelpWithFees(PTCaseEntity ptCaseEntity, YesOrNo needed, YesOrNo applied, String reference) {
+            FeeHelpWithFeesEntity helpWithFees = ptCaseEntity.getApplicationFee().getHelpWithFees();
+            assertThat(helpWithFees.getNeedHelpWithFees()).isEqualTo(needed);
+            assertThat(helpWithFees.getAppliedForHelpWithFees()).isEqualTo(applied);
+            assertThat(helpWithFees.getReferenceNumber()).isEqualTo(reference);
         }
     }
 }

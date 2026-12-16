@@ -9,19 +9,22 @@ import uk.gov.hmcts.reform.pt.ccd.domain.DocumentType;
 import uk.gov.hmcts.reform.pt.ccd.domain.RentDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.ExtraSupportDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.HearingPropertyInspectionDetails;
+import uk.gov.hmcts.reform.pt.ccd.domain.HelpWithFeesDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.LandlordDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.LandlordResponse;
 import uk.gov.hmcts.reform.pt.ccd.domain.NoticeOfRentIncreaseDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.PartyDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.PartyRole;
 import uk.gov.hmcts.reform.pt.ccd.domain.PropertyDetails;
+import uk.gov.hmcts.reform.pt.ccd.domain.PTCase;
 import uk.gov.hmcts.reform.pt.ccd.domain.TenancyAgreementDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.TenantDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.YesNoNotSure;
+import uk.gov.hmcts.reform.pt.entity.ApplicationFeeEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
+import uk.gov.hmcts.reform.pt.entity.FeeHelpWithFeesEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 import uk.gov.hmcts.reform.pt.exception.CaseNotFoundException;
-import uk.gov.hmcts.reform.pt.ccd.domain.PTCase;
 import uk.gov.hmcts.reform.pt.repository.CasePartyRepository;
 import uk.gov.hmcts.reform.pt.repository.PTCaseRepository;
 import uk.gov.hmcts.reform.pt.repository.CasePartyAccessRepository;
@@ -120,6 +123,7 @@ public class PTCaseService {
         this.updateTenancyAgreementDetails(ptCase, ptCaseEntity);
         this.updateLandlordDetails(ptCase, ptCaseEntity);
         this.updateExtraSupportDetails(ptCase, applicantCaseParty);
+        this.updateHelpWithFeesDetails(ptCase, ptCaseEntity);
         this.updateLandlordResponse(ptCase, ptCaseEntity);
     }
 
@@ -353,6 +357,37 @@ public class PTCaseService {
                       extraSupportDetails::getExtraSupportRequiredDetails,
                       applicantParty::setExtraSupportRequiredDetails);
         casePartyRepository.save(applicantParty);
+    }
+
+    @Transactional
+    public void updateHelpWithFeesDetails(PTCase ptCase, PTCaseEntity ptCaseEntity) {
+        HelpWithFeesDetails details = ptCase.getHelpWithFeesDetails();
+        if (details == null) {
+            return;
+        }
+
+        ApplicationFeeEntity applicationFee = ptCaseEntity.getApplicationFee();
+        if (applicationFee == null) {
+            applicationFee = ApplicationFeeEntity.builder().build();
+            ptCaseEntity.setApplicationFee(applicationFee);
+        }
+
+        FeeHelpWithFeesEntity helpWithFees = applicationFee.getHelpWithFees();
+        if (helpWithFees == null) {
+            helpWithFees = FeeHelpWithFeesEntity.builder().applicationFee(applicationFee).build();
+            applicationFee.setHelpWithFees(helpWithFees);
+        }
+
+        boolean helpNotNeeded = details.getNeedHelpWithFees() == YesOrNo.NO;
+
+        setIfNotNull(details.getNeedHelpWithFees(), helpWithFees::setNeedHelpWithFees);
+        setIfElseNull(() -> !helpNotNeeded,
+                      details::getAppliedForHelpWithFees,
+                      helpWithFees::setAppliedForHelpWithFees
+        );
+        setIfElseNull(() -> !helpNotNeeded, details::getReferenceNumber, helpWithFees::setReferenceNumber);
+
+        ptCaseRepository.save(ptCaseEntity);
     }
 
     @Transactional(readOnly = true)
