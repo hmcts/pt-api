@@ -17,17 +17,17 @@ public class ApplicantContactPreferences {
         label = "Applicant wants to receive text updates",
         access = {CitizenAccess.class}
     )
-    private YesOrNo textUpdates;
+    private YesOrNo contactByText;
 
     @CCD(
         label = "Mobile phone number applicant want to receive text updates for",
         access = {CitizenAccess.class}
     )
-    private String textUpdatesPhoneNumber;
+    private String mobilePhoneNumber;
 
     @CCD(
-        label = "Applicant wants to receive text updates",
+        label = "Phone Number applicant wants to receive text updates",
         access = {CitizenAccess.class}
     )
-    private String phoneNumberForCalls;
+    private String phoneNumber;
 }

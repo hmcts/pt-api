@@ -17,6 +17,19 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class LandlordResponse {
+
+    @CCD(
+        label = "Property address",
+        access = {CitizenAccess.class}
+    )
+    private LandlordResponsePropertyAddress landlordResponsePropertyAddress;
+
+    @CCD(
+        label = "Landlord served notice proposing new rent",
+        access = {CitizenAccess.class}
+    )
+    private YesOrNo servedNoticeProposingNewRent;
+
     @CCD(
         label = "Responding to the tenant's answers about tenancy details",
         access = {CitizenAccess.class}
