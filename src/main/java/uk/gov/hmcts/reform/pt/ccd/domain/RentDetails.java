@@ -231,11 +231,11 @@ public class RentDetails {
         label = "Have any additional property information to consider when determining rent",
         access = {CitizenAccess.class}
     )
-    private YesOrNo additionalPropertyInfoToConsiderWhenDetermining;
+    private YesOrNo additionalInfoToConsiderWhenDeterminingRent;
 
     @CCD(
         label = "Additional property information to consider when determining rent details",
         access = {CitizenAccess.class}
     )
-    private String additionalPropertyInfoToConsiderWhenDeterminingDetails;
+    private String additionalInfoToConsiderWhenDeterminingRentDetails;
 }

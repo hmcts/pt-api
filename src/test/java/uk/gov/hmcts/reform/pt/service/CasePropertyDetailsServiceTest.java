@@ -184,8 +184,8 @@ class CasePropertyDetailsServiceTest {
             .varyingAdditionalRentalServiceChargesDetails("Charge variations")
             .applicantSuggestedMarketRent(1200d)
             .applicantSuggestedMarketRentReasons("Market rate for area")
-            .additionalPropertyInfoToConsiderWhenDetermining(YesOrNo.YES)
-            .additionalPropertyInfoToConsiderWhenDeterminingDetails("Renovated")
+            .additionalInfoToConsiderWhenDeterminingRent(YesOrNo.YES)
+            .additionalInfoToConsiderWhenDeterminingRentDetails("Renovated")
             .build();
 
         casePropertyDetailsService.updateWithRentDetails(ptCase, details);
@@ -228,7 +228,7 @@ class CasePropertyDetailsServiceTest {
             .applicantSuggestedMarketRent(950d)
             .applicantSuggestedMarketRentFrequency(Frequency.MONTHLY)
             .applicantSuggestedMarketRentReasons("Reason for rate")
-            .additionalPropertyInfoToConsiderWhenDetermining(YesOrNo.NO)
+            .additionalInfoToConsiderWhenDeterminingRent(YesOrNo.NO)
             .build();
 
         casePropertyDetailsService.updateWithRentDetails(ptCase, details);

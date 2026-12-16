@@ -95,7 +95,7 @@ public class PropertyDetails extends AddressDetails {
         access = {CitizenAccess.class}
     )
     @Builder.Default
-    private List<ListValue<UploadedDocument>> propertyRoomsDocuments = new ArrayList<>();
+    private List<ListValue<UploadedDocument>> roomsDocuments = new ArrayList<>();
 
     @CCD(
         label = "Has furniture provided in tenancy",

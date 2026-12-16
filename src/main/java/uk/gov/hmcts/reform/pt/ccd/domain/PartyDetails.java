@@ -47,12 +47,6 @@ public class PartyDetails extends AddressDetails {
     private String phoneNumber;
 
     @CCD(
-        label = "Party's dx number",
-        access = {CitizenAccess.class}
-    )
-    private String dxNumber;
-
-    @CCD(
         label = "Party's PCQ ID"
     )
     private String pcqId;

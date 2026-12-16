@@ -12,19 +12,6 @@ import uk.gov.hmcts.reform.pt.ccd.accesscontrol.CitizenAccess;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TenantDetails {
-
-    @CCD(
-        label = "Tenant's first name",
-        access = {CitizenAccess.class}
-    )
-    private String firstName;
-
-    @CCD(
-        label = "Tenant's last name",
-        access = {CitizenAccess.class}
-    )
-    private String lastName;
-
     @CCD(
         label = "Tenant's company name",
         access = {CitizenAccess.class}
