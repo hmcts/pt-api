@@ -431,6 +431,64 @@ class DocumentServiceTest {
             verify(documentRepository, never()).deleteByIdAndPtCaseCaseReference(anyLong(), anyLong());
             verify(caseDocumentService, never()).deleteDocument(anyString());
         }
+
+        private DocumentEntity givenListedDocument(long id) {
+            DocumentEntity stored = DocumentEntity.builder()
+                .id(id)
+                .documentType(DocumentType.PROPERTY_FLOOR_PLAN)
+                .url(CDAM_URL)
+                .build();
+            when(documentRepository.findByIdAndPtCaseCaseReference(id, CASE_REFERENCE))
+                .thenReturn(Optional.of(stored));
+            return stored;
+        }
+
+        private PTCaseEntity caseHolding(DocumentEntity... documents) {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(CASE_REFERENCE).build();
+            ptCaseEntity.getDocuments().addAll(List.of(documents));
+            when(documentRepository.findAllByPtCaseCaseReference(CASE_REFERENCE)).thenReturn(List.of(documents));
+            return ptCaseEntity;
+        }
+
+        @Test
+        @DisplayName("Should delete every document of the type on the case and return true")
+        void deleteDocumentsOfTypeOnCaseDeletesEveryMatchingDocument() {
+            DocumentEntity firstFloorPlan = givenListedDocument(1L);
+            DocumentEntity secondFloorPlan = givenListedDocument(2L);
+            DocumentEntity outsidePhoto = DocumentEntity.builder()
+                .id(3L)
+                .documentType(DocumentType.OUTSIDE_PROPERTY)
+                .build();
+            PTCaseEntity ptCaseEntity = caseHolding(firstFloorPlan, secondFloorPlan, outsidePhoto);
+
+            boolean deleted = documentService.deleteDocumentsOfTypeForCase(ptCaseEntity,
+                                                                          DocumentType.PROPERTY_FLOOR_PLAN);
+
+            assertThat(deleted).isTrue();
+            assertThat(ptCaseEntity.getDocuments()).containsExactly(outsidePhoto);
+            verify(documentRepository).deleteByIdAndPtCaseCaseReference(1L, CASE_REFERENCE);
+            verify(documentRepository).deleteByIdAndPtCaseCaseReference(2L, CASE_REFERENCE);
+            verify(documentRepository, never()).deleteByIdAndPtCaseCaseReference(3L, CASE_REFERENCE);
+            verify(caseDocumentService, times(2)).deleteDocument(CDAM_URL);
+        }
+
+        @Test
+        @DisplayName("Should return false and delete nothing when the case has no documents of the type")
+        void deleteDocumentsOfTypeOnCaseReturnsFalseWhenNoneOfType() {
+            DocumentEntity outsidePhoto = DocumentEntity.builder()
+                .id(3L)
+                .documentType(DocumentType.OUTSIDE_PROPERTY)
+                .build();
+            PTCaseEntity ptCaseEntity = caseHolding(outsidePhoto);
+
+            boolean deleted = documentService.deleteDocumentsOfTypeForCase(ptCaseEntity,
+                                                                          DocumentType.PROPERTY_FLOOR_PLAN);
+
+            assertThat(deleted).isFalse();
+            assertThat(ptCaseEntity.getDocuments()).containsExactly(outsidePhoto);
+            verify(documentRepository, never()).deleteByIdAndPtCaseCaseReference(anyLong(), anyLong());
+            verify(caseDocumentService, never()).deleteDocument(anyString());
+        }
     }
 
     private static void assertRequiredDocumentEntityProperties(PTCaseEntity existingPtCase,

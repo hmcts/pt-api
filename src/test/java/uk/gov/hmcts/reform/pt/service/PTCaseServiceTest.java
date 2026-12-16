@@ -62,6 +62,8 @@ import static uk.gov.hmcts.reform.pt.ccd.domain.TenancyType.ASSURED_PERIODIC_TEN
 @ExtendWith(MockitoExtension.class)
 class PTCaseServiceTest {
 
+    private static final long CASE_REFERENCE = 1234567890123456L;
+
     @Mock
     private PTCaseRepository ptCaseRepository;
 
@@ -1047,21 +1049,9 @@ class PTCaseServiceTest {
         }
 
         @Test
-        @DisplayName("Should delete only floor plan documents when floor plan answer is No")
+        @DisplayName("Should delete floor plan documents when floor plan answer is No")
         void shouldDeleteFloorPlanDocumentsWhenFloorPlanAnswerIsNo() {
-            long caseReference = 1234567890123456L;
-            DocumentEntity floorPlan = DocumentEntity.builder()
-                .id(1L)
-                .documentType(DocumentType.PROPERTY_FLOOR_PLAN)
-                .build();
-            DocumentEntity outsidePhoto = DocumentEntity.builder()
-                .id(2L)
-                .documentType(DocumentType.OUTSIDE_PROPERTY)
-                .build();
-            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(caseReference).build();
-            ptCaseEntity.getDocuments().addAll(List.of(floorPlan, outsidePhoto));
-            when(documentService.findAllForCase(caseReference)).thenReturn(List.of(floorPlan, outsidePhoto));
-
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(CASE_REFERENCE).build();
             PTCase ptCase = PTCase.builder()
                 .propertyDetails(PropertyDetails.builder()
                                      .propertyFloorPlanAvailable(YesOrNo.NO)
@@ -1071,27 +1061,13 @@ class PTCaseServiceTest {
 
             ptCaseService.updatePropertyDetails(ptCase, ptCaseEntity, CasePartyEntity.builder().build());
 
-            assertThat(ptCaseEntity.getDocuments()).containsExactly(outsidePhoto);
-            verify(documentService).deleteDocument(1L, caseReference);
-            verify(documentService, never()).deleteDocument(eq(2L), anyLong());
+            verify(documentService).deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.PROPERTY_FLOOR_PLAN);
         }
 
         @Test
-        @DisplayName("Should delete only repairs evidence when repairs answer is No")
+        @DisplayName("Should delete repairs evidence when repairs answer is No")
         void shouldDeleteRepairsEvidenceWhenRepairsAnswerIsNo() {
-            long caseReference = 1234567890123456L;
-            DocumentEntity repairsEvidence = DocumentEntity.builder()
-                .id(3L)
-                .documentType(DocumentType.TENANT_REPAIRS_EVIDENCE)
-                .build();
-            DocumentEntity roomPhoto = DocumentEntity.builder()
-                .id(4L)
-                .documentType(DocumentType.PROPERTY_ROOMS)
-                .build();
-            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(caseReference).build();
-            ptCaseEntity.getDocuments().addAll(List.of(repairsEvidence, roomPhoto));
-            when(documentService.findAllForCase(caseReference)).thenReturn(List.of(repairsEvidence, roomPhoto));
-
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(CASE_REFERENCE).build();
             PTCase ptCase = PTCase.builder()
                 .propertyDetails(PropertyDetails.builder()
                                      .propertyFloorPlanAvailable(YesOrNo.YES)
@@ -1101,9 +1077,96 @@ class PTCaseServiceTest {
 
             ptCaseService.updatePropertyDetails(ptCase, ptCaseEntity, CasePartyEntity.builder().build());
 
-            assertThat(ptCaseEntity.getDocuments()).containsExactly(roomPhoto);
-            verify(documentService).deleteDocument(3L, caseReference);
-            verify(documentService, never()).deleteDocument(eq(4L), anyLong());
+            verify(documentService).deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.TENANT_REPAIRS_EVIDENCE);
+        }
+
+        @Test
+        @DisplayName("Should delete the tenancy agreement when tenancy agreement answer is No")
+        void shouldDeleteTenancyAgreementWhenTenancyAgreementAnswerIsNo() {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(CASE_REFERENCE).build();
+            PTCase ptCase = PTCase.builder()
+                .tenancyAgreementDetails(TenancyAgreementDetails.builder()
+                                             .copyOfTenancyAgreement(YesOrNo.NO)
+                                             .build())
+                .build();
+
+            ptCaseService.updateTenancyAgreementDetails(ptCase, ptCaseEntity);
+
+            verify(documentService).deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.TENANCY_AGREEMENT);
+        }
+
+        @Test
+        @DisplayName("Should delete the landlord's notice when received notice answer is No")
+        void shouldDeleteLandlordsNoticeWhenReceivedNoticeAnswerIsNo() {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(CASE_REFERENCE).build();
+            PTCase ptCase = PTCase.builder()
+                .noticeOfRentIncreaseDetails(NoticeOfRentIncreaseDetails.builder()
+                                                 .receivedLandlordNoticeProposingNewRent(YesOrNo.NO)
+                                                 .build())
+                .build();
+
+            ptCaseService.updateNoticeOfRentIncreaseDetails(ptCase, ptCaseEntity);
+
+            verify(documentService).deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.NEW_RENT_INCREASE_NOTICE);
+        }
+
+        @Test
+        @DisplayName("Should delete notice not legally valid evidence when notice is legally valid")
+        void shouldDeleteNoticeNotLegallyValidEvidenceWhenNoticeIsLegallyValid() {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(CASE_REFERENCE).build();
+            PTCase ptCase = PTCase.builder()
+                .noticeOfRentIncreaseDetails(NoticeOfRentIncreaseDetails.builder()
+                                                 .receivedLandlordNoticeProposingNewRent(YesOrNo.YES)
+                                                 .noticeLegallyValid(YesOrNo.YES)
+                                                 .build())
+                .build();
+
+            ptCaseService.updateNoticeOfRentIncreaseDetails(ptCase, ptCaseEntity);
+
+            verify(documentService).deleteDocumentsOfTypeForCase(
+                ptCaseEntity,
+                DocumentType.NOTICE_NOT_LEGALLY_VALID_EVIDENCE
+            );
+        }
+
+        @Test
+        @DisplayName("Should delete hardship evidence when hardship answer is No")
+        void shouldDeleteHardshipEvidenceWhenHardshipAnswerIsNo() {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(CASE_REFERENCE).build();
+            PTCase ptCase = PTCase.builder()
+                .noticeOfRentIncreaseDetails(NoticeOfRentIncreaseDetails.builder()
+                                                 .noticeLegallyValid(YesOrNo.NO)
+                                                 .rentIncreaseToCauseHardship(YesOrNo.NO)
+                                                 .build())
+                .build();
+
+            ptCaseService.updateNoticeOfRentIncreaseDetails(ptCase, ptCaseEntity);
+
+            verify(documentService).deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.HARDSHIP_EVIDENCE);
+        }
+
+        @Test
+        @DisplayName("Should delete tenancy details evidence when landlord does not respond to tenancy details")
+        void shouldDeleteTenancyDetailsEvidenceWhenLandlordDoesNotRespond() {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(CASE_REFERENCE).build();
+            givenLandlordOnCase(ptCaseEntity);
+            PTCase ptCase = PTCase.builder()
+                .landlordResponse(LandlordResponse.builder()
+                                      .respondToTenantAnswersAboutTenancyDetails(YesOrNo.NO)
+                                      .build())
+                .build();
+
+            ptCaseService.updateLandlordResponse(ptCase, ptCaseEntity);
+
+            verify(documentService).deleteDocumentsOfTypeForCase(
+                ptCaseEntity,
+                DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS
+            );
+        }
+
+        private void givenLandlordOnCase(PTCaseEntity ptCaseEntity) {
+            when(casePartyService.getPartyForCaseByRole(ptCaseEntity, PartyRole.LANDLORD))
+                .thenReturn(Optional.of(CasePartyEntity.builder().casePartyRole(PartyRole.LANDLORD).build()));
         }
     }
 
