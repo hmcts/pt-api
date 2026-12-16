@@ -740,6 +740,46 @@ class PTCaseServiceTest {
             assertThat(landlord.getExtraSupportRequiredDetails()).isNull();
         }
 
+    }
+
+    @Nested
+    @Order(3)
+    class PTCaseServiceTestNullPropertiesDoNotApplyChanges {
+        @Test
+        @DisplayName("Should skip updating rent details when rentDetails is null")
+        void updateRentDetailsSkippedWhenNull() {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
+            PTCase ptCase = PTCase.builder()
+                .rentDetails(null)
+                .build();
+
+            ptCaseService.updateRentDetails(ptCase, ptCaseEntity);
+
+            verify(tenancyDetailsService, never()).updateWithRentDetails(any(), any());
+            verify(casePropertyDetailsService, never()).updateWithRentDetails(any(), any());
+            verify(documentService, never()).updateDocumentsForRentDetails(any(), any());
+        }
+
+        @Test
+        @DisplayName("Should delegate landlord response when phone number is null")
+        void updateLandlordResponseDelegatesWhenPhoneNumberNull() {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
+            CasePartyEntity landlord = CasePartyEntity.builder()
+                .casePartyRole(PartyRole.LANDLORD)
+                .phoneNumber("09876543210")
+                .build();
+            when(casePartyService.getPartyForCaseByRole(ptCaseEntity, PartyRole.LANDLORD))
+                .thenReturn(Optional.of(landlord));
+
+            LandlordResponse landlordResponse = LandlordResponse.builder().build();
+            PTCase ptCase = PTCase.builder().landlordResponse(landlordResponse).build();
+
+            ptCaseService.updateLandlordResponse(ptCase, ptCaseEntity);
+
+            verify(respondentPropertyDetailsService).updateLandlordResponse(landlordResponse, ptCaseEntity);
+            verify(casePartyService).updateLandlordWithLandlordResponse(landlordResponse, landlord);
+        }
+
         @Test
         @DisplayName("Should skip updating landlord response when landlordResponse is null")
         void updateLandlordResponseSkippedWhenNull() {
