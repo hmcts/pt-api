@@ -20,6 +20,7 @@ import uk.gov.hmcts.reform.pt.ccd.domain.UploadedDocument;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
 import uk.gov.hmcts.reform.pt.entity.DocumentEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
+import uk.gov.hmcts.reform.pt.exception.DocumentDeletionException;
 import uk.gov.hmcts.reform.pt.repository.DocumentRepository;
 import uk.gov.hmcts.reform.pt.service.document.CaseDocumentService;
 import uk.gov.hmcts.reform.pt.testsupport.TestFixture;
@@ -29,9 +30,11 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -426,6 +429,17 @@ class DocumentServiceTest {
 
             verify(documentRepository, never()).deleteByIdAndPtCaseCaseReference(anyLong(), anyLong());
             verify(caseDocumentService, never()).deleteDocument(anyString());
+        }
+
+        @Test
+        @DisplayName("Should propagate the failure when CDAM delete fails so the transaction rolls back")
+        void deleteDocumentPropagatesCdamFailure() {
+            DocumentEntity stored = givenStoredDocument(1L, DocumentType.PROPERTY_FLOOR_PLAN);
+            DocumentDeletionException failure = new DocumentDeletionException("CDAM down", new RuntimeException());
+            doThrow(failure).when(caseDocumentService).deleteDocument(stored.getUrl());
+
+            assertThatThrownBy(() -> documentService.deleteDocument(1L, CASE_REFERENCE))
+                .isSameAs(failure);
         }
 
         @Test
