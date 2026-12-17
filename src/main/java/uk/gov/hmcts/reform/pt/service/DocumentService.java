@@ -97,6 +97,11 @@ public class DocumentService {
             details.getPropertyDetailsResponseEvidence(),
             ptCaseEntity
         );
+        this.updateMultipleDocuments(
+            DocumentType.EVIDENCE_SUPPORTING_RESPONDENT_PROPOSED_RENT_AND_REASONS,
+            details.getProposedRentResponseEvidence(),
+            ptCaseEntity
+        );
     }
 
     @Transactional
@@ -175,6 +180,18 @@ public class DocumentService {
         caseDocumentService.deleteDocument(document.get().getUrl());
 
         return true;
+    }
+
+    @Transactional
+    public boolean deleteDocumentsOfTypeForCase(PTCaseEntity ptCaseEntity, DocumentType documentType) {
+        long caseReference = ptCaseEntity
+            .getCaseReference();
+        ptCaseEntity.getDocuments().removeIf(document -> document.getDocumentType() == documentType);
+
+        return findAllForCase(caseReference).stream()
+            .filter(document -> document.getDocumentType() == documentType)
+            .map(document -> deleteDocument(document.getId(), caseReference))
+            .reduce(false, Boolean::logicalOr);
     }
 
     private void saveDocument(

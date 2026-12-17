@@ -8,6 +8,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import uk.gov.hmcts.reform.pt.entity.ApplicationFeeEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
+import uk.gov.hmcts.reform.pt.entity.FeeHelpWithFeesEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 import uk.gov.hmcts.reform.pt.exception.CaseNotFoundException;
 import uk.gov.hmcts.reform.pt.feesandpay.exception.FeeNotFoundException;
@@ -95,6 +96,27 @@ class ApplicationFeeServiceTest {
         assertThat(saved.getRequestDate()).isEqualTo(LocalDateTime.ofInstant(NOW, ZoneOffset.UTC));
         assertThat(saved.getAmount()).isEqualByComparingTo("47.00");
         assertThat(saved.getStatus()).isEqualTo("Not paid");
+    }
+
+    @Test
+    void shouldReuseApplicationFeeCreatedByHelpWithFees() {
+        givenCaseWithApplicant();
+        FeeHelpWithFeesEntity helpWithFees = FeeHelpWithFeesEntity.builder().build();
+        ApplicationFeeEntity existing = ApplicationFeeEntity.builder().helpWithFees(helpWithFees).build();
+        ptCase.setApplicationFee(existing);
+        when(feeService.getFee(APPLICATION_FEE)).thenReturn(fee);
+        when(paymentService.createServiceRequest(CASE_REFERENCE, fee, "Jane Smith"))
+            .thenReturn(SERVICE_REQUEST_REFERENCE);
+        when(applicationFeeRepository.save(existing)).thenReturn(existing);
+
+        ApplicationFeeEntity result = applicationFeeService.requestApplicationFee(CASE_REFERENCE);
+
+        assertThat(result).isSameAs(existing);
+        assertThat(result.getHelpWithFees()).isSameAs(helpWithFees);
+        assertThat(result.getRequestReference()).isEqualTo(SERVICE_REQUEST_REFERENCE);
+        assertThat(result.getRequestDate()).isEqualTo(LocalDateTime.ofInstant(NOW, ZoneOffset.UTC));
+        assertThat(result.getAmount()).isEqualByComparingTo("47.00");
+        assertThat(result.getStatus()).isEqualTo("Not paid");
     }
 
     @Test
