@@ -197,11 +197,11 @@ public class PTCaseService {
             return;
         }
 
-        setIfNotNull(contactPreferenceData.getTextUpdates(), caseParty::setContactByText);
-        caseParty.setPhoneNumber(contactPreferenceData.getPhoneNumberForCalls());
-        caseParty.setMobilePhoneNumber(contactPreferenceData.getTextUpdates().toBoolean()
-                                           ? contactPreferenceData.getTextUpdatesPhoneNumber()
-                                           : null);
+        setIfNotNull(contactPreferenceData.getTextUpdates(), caseParty::setTextUpdates);
+        caseParty.setPhoneNumberForCalls(contactPreferenceData.getPhoneNumberForCalls());
+        caseParty.setTextUpdatesPhoneNumber(contactPreferenceData.getTextUpdates().toBoolean()
+                                                ? contactPreferenceData.getTextUpdatesPhoneNumber()
+                                                : null);
 
         casePartyRepository.save(caseParty);
     }

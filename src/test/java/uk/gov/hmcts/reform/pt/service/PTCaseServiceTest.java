@@ -268,8 +268,8 @@ class PTCaseServiceTest {
                     CasePartyEntity::getFirstName,
                     CasePartyEntity::getLastName,
                     CasePartyEntity::getEmailAddress,
-                    CasePartyEntity::getPhoneNumber,
-                    CasePartyEntity::getMobilePhoneNumber,
+                    CasePartyEntity::getPhoneNumberForCalls,
+                    CasePartyEntity::getTextUpdatesPhoneNumber,
                     CasePartyEntity::getOrganisationName,
                     CasePartyEntity::getReferenceNumberForCommunications,
                     CasePartyEntity::getExtraSupportRequired,
@@ -290,7 +290,7 @@ class PTCaseServiceTest {
             verify(casePartyRepository, times(4)).save(caseParty);
             verify(casePartyService).updateLandlordWithLandlordResponse(landlordResponse, landlord);
             verify(addressService).updatePropertyAddress(any(PartyDetails.class), eq(caseParty), eq(ptCaseEntity));
-            assertThat(caseParty.getContactByText()).isEqualTo(YesOrNo.YES);
+            assertThat(caseParty.getTextUpdates()).isEqualTo(YesOrNo.YES);
             verify(ptCaseRepository).save(ptCaseEntity);
             verify(casePropertyDetailsService).updateWithPropertyInspectionDetails(
                 ptCaseEntity,
@@ -561,7 +561,7 @@ class PTCaseServiceTest {
             PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
             CasePartyEntity landlord = CasePartyEntity.builder()
                 .casePartyRole(PartyRole.LANDLORD)
-                .phoneNumber("09876543210")
+                .phoneNumberForCalls("09876543210")
                 .build();
             when(casePartyService.getPartyForCaseByRole(ptCaseEntity, PartyRole.LANDLORD))
                 .thenReturn(Optional.of(landlord));
@@ -596,9 +596,9 @@ class PTCaseServiceTest {
 
             ptCaseService.updateContactPreferences(ptCase, caseParty);
 
-            assertThat(caseParty.getContactByText()).isEqualTo(YesOrNo.YES);
-            assertThat(caseParty.getPhoneNumber()).isEqualTo("01234567890");
-            assertThat(caseParty.getMobilePhoneNumber()).isEqualTo("07123456789");
+            assertThat(caseParty.getTextUpdates()).isEqualTo(YesOrNo.YES);
+            assertThat(caseParty.getPhoneNumberForCalls()).isEqualTo("01234567890");
+            assertThat(caseParty.getTextUpdatesPhoneNumber()).isEqualTo("07123456789");
             verify(casePartyRepository).save(caseParty);
         }
 
@@ -636,10 +636,10 @@ class PTCaseServiceTest {
 
         @Test
         @DisplayName("Should remove mobile phone number when text updates is NO")
-        void updateContactPreferencesRemovesMobilePhoneNumberWhenTextUpdatesNo() {
+        void updateContactPreferencesRemovesTextUpdatesPhoneNumberWhenTextUpdatesNo() {
             CasePartyEntity caseParty = CasePartyEntity.builder()
-                .phoneNumber("01234567890")
-                .mobilePhoneNumber("07123456789")
+                .phoneNumberForCalls("01234567890")
+                .textUpdatesPhoneNumber("07123456789")
                 .build();
             ApplicantContactPreferences preferences = ApplicantContactPreferences.builder()
                 .phoneNumberForCalls("09876543210")
@@ -652,9 +652,9 @@ class PTCaseServiceTest {
 
             ptCaseService.updateContactPreferences(ptCase, caseParty);
 
-            assertThat(caseParty.getContactByText()).isEqualTo(YesOrNo.NO);
-            assertThat(caseParty.getPhoneNumber()).isEqualTo("09876543210");
-            assertThat(caseParty.getMobilePhoneNumber()).isNull();
+            assertThat(caseParty.getTextUpdates()).isEqualTo(YesOrNo.NO);
+            assertThat(caseParty.getPhoneNumberForCalls()).isEqualTo("09876543210");
+            assertThat(caseParty.getTextUpdatesPhoneNumber()).isNull();
             verify(casePartyRepository).save(caseParty);
         }
     }
@@ -683,7 +683,7 @@ class PTCaseServiceTest {
             PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
             CasePartyEntity landlord = CasePartyEntity.builder()
                 .casePartyRole(PartyRole.LANDLORD)
-                .phoneNumber("09876543210")
+                .phoneNumberForCalls("09876543210")
                 .build();
             when(casePartyService.getPartyForCaseByRole(ptCaseEntity, PartyRole.LANDLORD))
                 .thenReturn(Optional.of(landlord));

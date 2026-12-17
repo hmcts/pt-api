@@ -197,7 +197,7 @@ class CasePartyServiceTest {
         assertThat(existing.getFirstName()).isEqualTo("Jane");
         assertThat(existing.getLastName()).isEqualTo("Smith");
         assertThat(existing.getEmailAddress()).isEqualTo("jane@example.com");
-        assertThat(existing.getPhoneNumber()).isEqualTo("123456");
+        assertThat(existing.getPhoneNumberForCalls()).isEqualTo("123456");
         assertThat(existing.getOrganisationName()).isEqualTo("Org");
         verify(casePartyRepository).save(existing);
         verify(addressService).updatePartyAddress(partyDetails, existing);
@@ -211,11 +211,11 @@ class CasePartyServiceTest {
             .landlordAddress(address)
             .landlordPhoneNumber("0123456789")
             .build();
-        CasePartyEntity landlord = CasePartyEntity.builder().phoneNumber("0987654321").build();
+        CasePartyEntity landlord = CasePartyEntity.builder().phoneNumberForCalls("0987654321").build();
 
         casePartyService.updateLandlordWithLandlordResponse(response, landlord);
 
-        assertThat(landlord.getPhoneNumber()).isEqualTo("0123456789");
+        assertThat(landlord.getPhoneNumberForCalls()).isEqualTo("0123456789");
         verify(addressService).updatePartyAddress(address, landlord);
         verify(casePartyRepository).save(landlord);
     }
@@ -224,11 +224,11 @@ class CasePartyServiceTest {
     void updateLandlordWithResponseAddressAndNullPhone() {
         AddressDetails address = PartyDetails.builder().addressLine1("New address").build();
         LandlordResponse response = LandlordResponse.builder().landlordAddress(address).build();
-        CasePartyEntity landlord = CasePartyEntity.builder().phoneNumber("0987654321").build();
+        CasePartyEntity landlord = CasePartyEntity.builder().phoneNumberForCalls("0987654321").build();
 
         casePartyService.updateLandlordWithLandlordResponse(response, landlord);
 
-        assertThat(landlord.getPhoneNumber()).isEqualTo("0987654321");
+        assertThat(landlord.getPhoneNumberForCalls()).isEqualTo("0987654321");
         verify(addressService).updatePartyAddress(address, landlord);
         verify(casePartyRepository).save(landlord);
     }
@@ -236,11 +236,11 @@ class CasePartyServiceTest {
     @Test
     void updateLandlordWithResponseNullAddressAndPhone() {
         LandlordResponse response = LandlordResponse.builder().landlordPhoneNumber("0123456789").build();
-        CasePartyEntity landlord = CasePartyEntity.builder().phoneNumber("0987654321").build();
+        CasePartyEntity landlord = CasePartyEntity.builder().phoneNumberForCalls("0987654321").build();
 
         casePartyService.updateLandlordWithLandlordResponse(response, landlord);
 
-        assertThat(landlord.getPhoneNumber()).isEqualTo("0123456789");
+        assertThat(landlord.getPhoneNumberForCalls()).isEqualTo("0123456789");
         verifyNoInteractions(addressService);
         verify(casePartyRepository).save(landlord);
     }
@@ -248,11 +248,11 @@ class CasePartyServiceTest {
     @Test
     void updateLandlordWithResponseNullAddressAndNullPhone() {
         LandlordResponse response = LandlordResponse.builder().build();
-        CasePartyEntity landlord = CasePartyEntity.builder().phoneNumber("0987654321").build();
+        CasePartyEntity landlord = CasePartyEntity.builder().phoneNumberForCalls("0987654321").build();
 
         casePartyService.updateLandlordWithLandlordResponse(response, landlord);
 
-        assertThat(landlord.getPhoneNumber()).isEqualTo("0987654321");
+        assertThat(landlord.getPhoneNumberForCalls()).isEqualTo("0987654321");
         verifyNoInteractions(addressService);
         verify(casePartyRepository).save(landlord);
     }

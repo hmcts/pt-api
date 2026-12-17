@@ -15,6 +15,7 @@ import uk.gov.hmcts.reform.pt.ccd.domain.PropertyDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.TenancyAgreementDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.TenancyType;
 import uk.gov.hmcts.reform.pt.ccd.domain.YesNoNotSure;
+import uk.gov.hmcts.reform.pt.entity.CasePropertyAddressEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePropertyDetailsEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 import uk.gov.hmcts.reform.pt.entity.TenancyDetailsEntity;
@@ -109,7 +110,8 @@ class TenancyDetailsServiceTest {
     @DisplayName("Should update existing TenancyDetailsEntity with property details")
     void updateWithPropertyDetailsWhenExists() {
         TenancyDetailsEntity existing = TenancyDetailsEntity.builder().build();
-        PTCaseEntity ptCase = PTCaseEntity.builder().build();
+        CasePropertyAddressEntity propertyAddress = CasePropertyAddressEntity.builder().build();
+        PTCaseEntity ptCase = PTCaseEntity.builder().propertyAddress(propertyAddress).build();
         CasePropertyDetailsEntity casePropertyDetails = CasePropertyDetailsEntity.builder()
             .tenancyDetails(existing)
             .build();
@@ -131,6 +133,7 @@ class TenancyDetailsServiceTest {
         tenancyDetailsService.updateWithPropertyDetails(ptCase, details);
 
         verify(tenancyDetailsRepository).save(existing);
+        assertThat(existing.getCasePropertyAddress()).isEqualTo(propertyAddress);
         assertThat(existing.getTenancyIncludeFacilities()).isEqualTo(YesOrNo.YES);
         assertThat(existing.getOtherFacilitiesDetails()).isEqualTo("Parking");
         assertThat(existing.getFurnitureProvidedInTenancy()).isEqualTo(YesOrNo.YES);
