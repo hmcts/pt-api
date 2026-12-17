@@ -9,19 +9,22 @@ import uk.gov.hmcts.reform.pt.ccd.domain.DocumentType;
 import uk.gov.hmcts.reform.pt.ccd.domain.RentDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.ExtraSupportDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.HearingPropertyInspectionDetails;
+import uk.gov.hmcts.reform.pt.ccd.domain.HelpWithFeesDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.LandlordDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.LandlordResponse;
 import uk.gov.hmcts.reform.pt.ccd.domain.NoticeOfRentIncreaseDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.PartyDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.PartyRole;
 import uk.gov.hmcts.reform.pt.ccd.domain.PropertyDetails;
+import uk.gov.hmcts.reform.pt.ccd.domain.PTCase;
 import uk.gov.hmcts.reform.pt.ccd.domain.TenancyAgreementDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.TenantDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.YesNoNotSure;
+import uk.gov.hmcts.reform.pt.entity.ApplicationFeeEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
+import uk.gov.hmcts.reform.pt.entity.FeeHelpWithFeesEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 import uk.gov.hmcts.reform.pt.exception.CaseNotFoundException;
-import uk.gov.hmcts.reform.pt.ccd.domain.PTCase;
 import uk.gov.hmcts.reform.pt.repository.CasePartyRepository;
 import uk.gov.hmcts.reform.pt.repository.PTCaseRepository;
 import uk.gov.hmcts.reform.pt.repository.CasePartyAccessRepository;
@@ -44,7 +47,8 @@ public class PTCaseService {
     private static final Set<DocumentType> RESPONDENT_DOCUMENT_TYPES =
         EnumSet.of(
             DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS,
-            DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS
+            DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS,
+            DocumentType.EVIDENCE_SUPPORTING_RESPONDENT_PROPOSED_RENT_AND_REASONS
         );
 
     private final CasePartyService casePartyService;
@@ -119,6 +123,7 @@ public class PTCaseService {
         this.updateTenancyAgreementDetails(ptCase, ptCaseEntity);
         this.updateLandlordDetails(ptCase, ptCaseEntity);
         this.updateExtraSupportDetails(ptCase, applicantCaseParty);
+        this.updateHelpWithFeesDetails(ptCase, ptCaseEntity);
         this.updateLandlordResponse(ptCase, ptCaseEntity);
     }
 
@@ -238,6 +243,18 @@ public class PTCaseService {
 
         noticeOfRentIncreaseService.updateNoticeOfRentIncreaseDetails(noticeOfRentIncreaseDetails, ptCaseEntity);
         documentService.updateDocumentsForNoticeOfRentIncrease(noticeOfRentIncreaseDetails, ptCaseEntity);
+
+        if (noticeOfRentIncreaseDetails.getReceivedLandlordNoticeProposingNewRent() == YesOrNo.NO) {
+            documentService.deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.NEW_RENT_INCREASE_NOTICE);
+        }
+
+        if (noticeOfRentIncreaseDetails.getNoticeLegallyValid() == YesOrNo.YES) {
+            documentService.deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.NOTICE_NOT_LEGALLY_VALID_EVIDENCE);
+        }
+
+        if (noticeOfRentIncreaseDetails.getRentIncreaseToCauseHardship() == YesOrNo.NO) {
+            documentService.deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.HARDSHIP_EVIDENCE);
+        }
     }
 
     @Transactional
@@ -252,6 +269,13 @@ public class PTCaseService {
 
         respondentPropertyDetailsService.updateLandlordResponse(landlordResponse, ptCaseEntity);
         casePartyService.updateLandlordWithLandlordResponse(landlordResponse, landlord);
+
+        if (landlordResponse.getRespondToTenantAnswersAboutTenancyDetails() == YesOrNo.NO) {
+            documentService.deleteDocumentsOfTypeForCase(
+                ptCaseEntity,
+                DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS
+            );
+        }
     }
 
     @Transactional
@@ -275,22 +299,12 @@ public class PTCaseService {
         documentService.updateDocumentsForPropertyDetails(propertyDetails, ptCaseEntity);
 
         if (propertyDetails.getPropertyFloorPlanAvailable() == YesOrNo.NO) {
-            long caseReference = ptCaseEntity.getCaseReference();
-            ptCaseEntity.getDocuments()
-                .removeIf(document -> document.getDocumentType() == DocumentType.PROPERTY_FLOOR_PLAN);
-            documentService.findAllForCase(caseReference).stream()
-                .filter(document -> document.getDocumentType() == DocumentType.PROPERTY_FLOOR_PLAN)
-                .forEach(document -> documentService.deleteDocument(document.getId(), caseReference));
+            documentService.deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.PROPERTY_FLOOR_PLAN);
         }
 
         YesNoNotSure repairs = propertyDetails.getAnyTenantsMadePropertyRepairs();
         if (repairs != null && repairs != YesNoNotSure.YES) {
-            long caseReference = ptCaseEntity.getCaseReference();
-            ptCaseEntity.getDocuments()
-                .removeIf(document -> document.getDocumentType() == DocumentType.TENANT_REPAIRS_EVIDENCE);
-            documentService.findAllForCase(caseReference).stream()
-                .filter(document -> document.getDocumentType() == DocumentType.TENANT_REPAIRS_EVIDENCE)
-                .forEach(document -> documentService.deleteDocument(document.getId(), caseReference));
+            documentService.deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.TENANT_REPAIRS_EVIDENCE);
         }
     }
 
@@ -315,6 +329,10 @@ public class PTCaseService {
 
         tenancyDetailsService.updateWithTenancyAgreementDetails(ptCaseEntity, tenancyAgreementDetails);
         documentService.updateDocumentsForTenancyAgreementDetails(tenancyAgreementDetails, ptCaseEntity);
+
+        if (tenancyAgreementDetails.getCopyOfTenancyAgreement() == YesOrNo.NO) {
+            documentService.deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.TENANCY_AGREEMENT);
+        }
     }
 
     @Transactional
@@ -339,6 +357,37 @@ public class PTCaseService {
                       extraSupportDetails::getExtraSupportRequiredDetails,
                       applicantParty::setExtraSupportRequiredDetails);
         casePartyRepository.save(applicantParty);
+    }
+
+    @Transactional
+    public void updateHelpWithFeesDetails(PTCase ptCase, PTCaseEntity ptCaseEntity) {
+        HelpWithFeesDetails details = ptCase.getHelpWithFeesDetails();
+        if (details == null) {
+            return;
+        }
+
+        ApplicationFeeEntity applicationFee = ptCaseEntity.getApplicationFee();
+        if (applicationFee == null) {
+            applicationFee = ApplicationFeeEntity.builder().build();
+            ptCaseEntity.setApplicationFee(applicationFee);
+        }
+
+        FeeHelpWithFeesEntity helpWithFees = applicationFee.getHelpWithFees();
+        if (helpWithFees == null) {
+            helpWithFees = FeeHelpWithFeesEntity.builder().applicationFee(applicationFee).build();
+            applicationFee.setHelpWithFees(helpWithFees);
+        }
+
+        boolean helpNotNeeded = details.getNeedHelpWithFees() == YesOrNo.NO;
+
+        setIfNotNull(details.getNeedHelpWithFees(), helpWithFees::setNeedHelpWithFees);
+        setIfElseNull(() -> !helpNotNeeded,
+                      details::getAppliedForHelpWithFees,
+                      helpWithFees::setAppliedForHelpWithFees
+        );
+        setIfElseNull(() -> !helpNotNeeded, details::getReferenceNumber, helpWithFees::setReferenceNumber);
+
+        ptCaseRepository.save(ptCaseEntity);
     }
 
     @Transactional(readOnly = true)

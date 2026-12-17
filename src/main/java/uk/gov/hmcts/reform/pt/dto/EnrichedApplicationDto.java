@@ -29,5 +29,6 @@ public class EnrichedApplicationDto {
     private TenancyAgreementDto tenancyAgreementDetails;
     private LandlordDetailsDto landlordDetails;
     private ExtraSupportDto extraSupportDetails;
+    private HelpWithFeesDto helpWithFeesDetails;
     private LandlordResponseDto landlordResponse;
 }

@@ -16,6 +16,7 @@ import uk.gov.hmcts.reform.pt.dto.DocumentDto;
 import uk.gov.hmcts.reform.pt.dto.EnrichedApplicationDto;
 import uk.gov.hmcts.reform.pt.dto.ExtraSupportDto;
 import uk.gov.hmcts.reform.pt.dto.HearingInspectionDetailsDto;
+import uk.gov.hmcts.reform.pt.dto.HelpWithFeesDto;
 import uk.gov.hmcts.reform.pt.dto.LandlordDetailsDto;
 import uk.gov.hmcts.reform.pt.dto.LandlordResponseDto;
 import uk.gov.hmcts.reform.pt.dto.NoticeOfRentIncreaseDto;
@@ -24,12 +25,14 @@ import uk.gov.hmcts.reform.pt.dto.PartyDto;
 import uk.gov.hmcts.reform.pt.dto.RentDetailsDto;
 import uk.gov.hmcts.reform.pt.dto.TenancyAgreementDto;
 import uk.gov.hmcts.reform.pt.dto.TenantDetailsDto;
+import uk.gov.hmcts.reform.pt.entity.ApplicationFeeEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePartyAddressEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePartyRepresentativeEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePropertyAddressEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePropertyDetailsEntity;
 import uk.gov.hmcts.reform.pt.entity.DocumentEntity;
+import uk.gov.hmcts.reform.pt.entity.FeeHelpWithFeesEntity;
 import uk.gov.hmcts.reform.pt.entity.NoticeOfRentIncreaseEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 import uk.gov.hmcts.reform.pt.entity.RepresentativeTypeEntity;
@@ -61,6 +64,7 @@ class ApplicationMapperTest {
     private static final String COMPANY_NAME = "Test Company Ltd";
     private static final String REFERENCE_NUMBER = "REF12";
     private static final LocalDateTime CREATED_DATE = LocalDateTime.of(2026, 2, 24, 9, 0);
+    private static final String HWF_REFERENCE = "HWF-A1B-23C";
 
     @Test
     void shouldMapToDtoFromEntity() {
@@ -737,6 +741,7 @@ class ApplicationMapperTest {
         assertThat(evidenceDto.getContentType()).isEqualTo(MediaType.APPLICATION_PDF_VALUE);
         assertThat(evidenceDto.getSize()).isEqualTo(2048L);
         assertThat(result.getPropertyDetailsResponseEvidence()).isEmpty();
+        assertThat(result.getProposedRentResponseEvidence()).isEmpty();
     }
 
     @Test
@@ -756,12 +761,62 @@ class ApplicationMapperTest {
         assertThat(result.getLandlordPhoneNumber()).isNull();
         assertThat(result.getTenancyDetailsResponseEvidence()).isEmpty();
         assertThat(result.getPropertyDetailsResponseEvidence()).hasSize(1);
+        assertThat(result.getProposedRentResponseEvidence()).isEmpty();
         DocumentDto evidenceDto = result.getPropertyDetailsResponseEvidence().getFirst();
         assertThat(evidenceDto.getUrl()).isEqualTo(TestFixture.docStoreUrlFor("property-evidence"));
         assertThat(evidenceDto.getBinaryUrl()).isEqualTo(TestFixture.binaryStoreUrlFor("property-evidence"));
         assertThat(evidenceDto.getFilename()).isEqualTo("property-evidence.pdf");
         assertThat(evidenceDto.getContentType()).isEqualTo(MediaType.APPLICATION_PDF_VALUE);
         assertThat(evidenceDto.getSize()).isEqualTo(2048L);
+    }
+
+    @Test
+    void shouldMapLandlordProposedRentEvidenceWhenRespondentPropertyDetailsAbsent() {
+        DocumentEntity evidence = DocumentEntity.builder()
+            .documentType(DocumentType.EVIDENCE_SUPPORTING_RESPONDENT_PROPOSED_RENT_AND_REASONS)
+            .url("http://dm-store/doc/proposed-rent-evidence")
+            .binaryUrl("http://dm-store/doc/proposed-rent-evidence/binary")
+            .fileName("proposed-rent-evidence.pdf")
+            .contentType(MediaType.APPLICATION_PDF_VALUE)
+            .size(1024L)
+            .build();
+
+        PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
+            .casePropertyDetails(CasePropertyDetailsEntity.builder().build())
+            .documents(List.of(evidence))
+            .build();
+
+        LandlordResponseDto result = ApplicationMapper.mapLandlordResponse(ptCaseEntity);
+
+        assertThat(result).isNotNull();
+        assertThat(result.getLandlordPhoneNumber()).isNull();
+        assertThat(result.getTenancyDetailsResponseEvidence()).isEmpty();
+        assertThat(result.getPropertyDetailsResponseEvidence()).isEmpty();
+        assertThat(result.getProposedRentResponseEvidence()).hasSize(1);
+        DocumentDto evidenceDto = result.getProposedRentResponseEvidence().getFirst();
+        assertThat(evidenceDto.getUrl()).isEqualTo("http://dm-store/doc/proposed-rent-evidence");
+        assertThat(evidenceDto.getBinaryUrl()).isEqualTo("http://dm-store/doc/proposed-rent-evidence/binary");
+        assertThat(evidenceDto.getFilename()).isEqualTo("proposed-rent-evidence.pdf");
+        assertThat(evidenceDto.getContentType()).isEqualTo(MediaType.APPLICATION_PDF_VALUE);
+        assertThat(evidenceDto.getSize()).isEqualTo(1024L);
+    }
+
+    @Test
+    void shouldNotMapTenantProposedRentEvidenceAsLandlordEvidence() {
+        // The tenant's own proposed-rent evidence must never show up on the landlord's page
+        DocumentEntity tenantEvidence = DocumentEntity.builder()
+            .documentType(DocumentType.TENANT_PROPOSED_MARKET_RENT_EVIDENCE)
+            .url("http://dm-store/doc/tenant-rent-evidence")
+            .binaryUrl("http://dm-store/doc/tenant-rent-evidence/binary")
+            .fileName("tenant-rent-evidence.pdf")
+            .build();
+
+        PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
+            .casePropertyDetails(CasePropertyDetailsEntity.builder().build())
+            .documents(List.of(tenantEvidence))
+            .build();
+
+        assertThat(ApplicationMapper.mapLandlordResponse(ptCaseEntity)).isNull();
     }
 
     @Test
@@ -782,6 +837,7 @@ class ApplicationMapperTest {
         assertThat(result.getLandlordPhoneNumber()).isEqualTo("01234567890");
         assertThat(result.getRespondToTenantAnswersAboutTenancyDetails()).isNull();
         assertThat(result.getTenancyDetailsResponseEvidence()).isEmpty();
+        assertThat(result.getProposedRentResponseEvidence()).isEmpty();
     }
 
     @Test
@@ -1064,6 +1120,39 @@ class ApplicationMapperTest {
         assertThat(ApplicationMapper.mapParty(null)).isNull();
     }
 
+    @Test
+    void shouldMapHelpWithFeesDetails() {
+        PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
+            .applicationFee(applicationFeeWithHelpWithFees())
+            .build();
+
+        HelpWithFeesDto result = ApplicationMapper.mapHelpWithFeesDetails(ptCaseEntity);
+
+        assertThat(result.getNeedHelpWithFees()).isEqualTo(YesOrNo.YES);
+        assertThat(result.getAppliedForHelpWithFees()).isEqualTo(YesOrNo.YES);
+        assertThat(result.getReferenceNumber()).isEqualTo(HWF_REFERENCE);
+    }
+
+    @Test
+    void shouldMapHelpWithFeesDetailsWhenNoApplicationFee() {
+        PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
+
+        HelpWithFeesDto result = ApplicationMapper.mapHelpWithFeesDetails(ptCaseEntity);
+
+        assertThat(result).isEqualTo(HelpWithFeesDto.builder().build());
+    }
+
+    @Test
+    void shouldMapHelpWithFeesDetailsWhenApplicationFeeHasNoHelpWithFees() {
+        PTCaseEntity ptCaseEntity = PTCaseEntity.builder()
+            .applicationFee(ApplicationFeeEntity.builder().build())
+            .build();
+
+        HelpWithFeesDto result = ApplicationMapper.mapHelpWithFeesDetails(ptCaseEntity);
+
+        assertThat(result).isEqualTo(HelpWithFeesDto.builder().build());
+    }
+
     private static CasePropertyAddressEntity propertyAddress(String postcode) {
         return CasePropertyAddressEntity.builder()
             .addressLine1("123 Test St")
@@ -1148,6 +1237,7 @@ class ApplicationMapperTest {
     private static CasePartyEntity fullCaseParty(UUID userId) {
         PTCaseEntity ptCase = ptCase(propertyAddress(POSTCODE), tenancyDetails(TENANCY_TYPE));
         ptCase.setCaseSubType(ApplicationType.CHALLENGE_RENT_INCREASE);
+        ptCase.setApplicationFee(applicationFeeWithHelpWithFees());
 
         return caseParty(
             ptCase,
@@ -1224,6 +1314,12 @@ class ApplicationMapperTest {
                 ExtraSupportDto.builder()
                     .extraSupportRequired(YesOrNo.YES)
                     .extraSupportRequiredDetails("Hearing loop required")
+                    .build())
+            .helpWithFeesDetails(
+                HelpWithFeesDto.builder()
+                    .needHelpWithFees(YesOrNo.YES)
+                    .appliedForHelpWithFees(YesOrNo.YES)
+                    .referenceNumber(HWF_REFERENCE)
                     .build())
             .build();
     }
@@ -1314,6 +1410,16 @@ class ApplicationMapperTest {
             )
             .additionalPropertyInfoToConsiderWhenDetermining(YesOrNo.YES)
             .additionalPropertyInfoToConsiderWhenDeterminingDetails("Renovations")
+            .build();
+    }
+
+    private static ApplicationFeeEntity applicationFeeWithHelpWithFees() {
+        return ApplicationFeeEntity.builder()
+            .helpWithFees(FeeHelpWithFeesEntity.builder()
+                              .needHelpWithFees(YesOrNo.YES)
+                              .appliedForHelpWithFees(YesOrNo.YES)
+                              .referenceNumber(HWF_REFERENCE)
+                              .build())
             .build();
     }
 }
