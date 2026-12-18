@@ -159,10 +159,14 @@ public class ApplicationMapper {
             .propertyType(get(casePropertyDetails, CasePropertyDetailsEntity::getTypeOfPropertyRenting))
             .rentingFlatDetails(get(casePropertyDetails, CasePropertyDetailsEntity::getRentingFlatDetails))
             .rentingRoomDetails(get(casePropertyDetails, CasePropertyDetailsEntity::getRentingRoomDetails))
-            .otherMethodRentingDetails(get(casePropertyDetails,
-                                           CasePropertyDetailsEntity::getOtherMethodOfRentDetails))
-            .propertyFloorPlanAvailable(get(casePropertyDetails,
-                                            CasePropertyDetailsEntity::getPropertyFloorPlanAvailable))
+            .otherMethodRentingDetails(get(
+                casePropertyDetails,
+                CasePropertyDetailsEntity::getOtherMethodOfRentDetails
+            ))
+            .propertyFloorPlanAvailable(get(
+                casePropertyDetails,
+                CasePropertyDetailsEntity::getPropertyFloorPlanAvailable
+            ))
             .floorPlanManualDetails(get(casePropertyDetails, CasePropertyDetailsEntity::getFloorplanManualDetails))
             .floorPlanDocuments(
                 findDocumentsOfTypeAndMap(DocumentType.PROPERTY_FLOOR_PLAN, ptCaseEntity))
@@ -181,8 +185,10 @@ public class ApplicationMapper {
                 get(tenancyDetails, TenancyDetailsEntity::getAdditionalServicesProvidedInTenancy))
             .additionalServicesProvidedInTenancyDetails(
                 get(tenancyDetails, TenancyDetailsEntity::getAdditionalServicesProvidedInTenancyDetails))
-            .sharePropertyWithLandlord(get(casePropertyDetails,
-                                           CasePropertyDetailsEntity::getSharePropertyWithLandlord))
+            .sharePropertyWithLandlord(get(
+                casePropertyDetails,
+                CasePropertyDetailsEntity::getSharePropertyWithLandlord
+            ))
             .sharePropertyWithLandlordDetails(
                 get(casePropertyDetails, CasePropertyDetailsEntity::getSharePropertyWithLandlordDetails))
             .landlordRepairsDetails(get(tenancyDetails, TenancyDetailsEntity::getLandlordRepairsDetails))
@@ -216,8 +222,10 @@ public class ApplicationMapper {
             .rentIncludesCouncilTax(get(casePropertyDetails, CasePropertyDetailsEntity::getRentIncludesCouncilTax))
             .councilTaxFrequency(get(casePropertyDetails, CasePropertyDetailsEntity::getCouncilTaxFrequency))
             .councilTaxCostWeekly(get(casePropertyDetails, CasePropertyDetailsEntity::getCouncilTaxCostWeekly))
-            .councilTaxCostFortnightly(get(casePropertyDetails,
-                                           CasePropertyDetailsEntity::getCouncilTaxCostFortnightly))
+            .councilTaxCostFortnightly(get(
+                casePropertyDetails,
+                CasePropertyDetailsEntity::getCouncilTaxCostFortnightly
+            ))
             .councilTaxCostMonthly(get(casePropertyDetails, CasePropertyDetailsEntity::getCouncilTaxCostMonthly))
             .councilTaxCostYearly(get(casePropertyDetails, CasePropertyDetailsEntity::getCouncilTaxCostYearly))
             .councilTaxFrequencyAndCostDetails(
@@ -229,8 +237,10 @@ public class ApplicationMapper {
             .utilitiesCostYearly(get(casePropertyDetails, CasePropertyDetailsEntity::getUtilitiesCostYearly))
             .utilitiesPaidFrequencyAndCostDetails(
                 get(casePropertyDetails, CasePropertyDetailsEntity::getUtilitiesFrequencyAndCostDetails))
-            .rentInclusiveOfUtilityCharges(get(casePropertyDetails,
-                                               CasePropertyDetailsEntity::getRentInclusiveOfUtilityCharges))
+            .rentInclusiveOfUtilityCharges(get(
+                casePropertyDetails,
+                CasePropertyDetailsEntity::getRentInclusiveOfUtilityCharges
+            ))
             .currentTenancyStartDate(get(tenancyDetails, TenancyDetailsEntity::getCurrentTenancyStartDate))
             .currentTenancyEndDate(get(tenancyDetails, TenancyDetailsEntity::getTenancyEndDate))
             .currentTenancyReplaceOriginalTenancy(
@@ -255,11 +265,15 @@ public class ApplicationMapper {
             .suggestedMarketRentEvidence(
                 findDocumentsOfTypeAndMap(DocumentType.TENANT_PROPOSED_MARKET_RENT_EVIDENCE, ptCaseEntity))
             .additionalPropertyInfoToConsiderWhenDetermining(
-                get(casePropertyDetails,
-                    CasePropertyDetailsEntity::getAdditionalPropertyInfoToConsiderWhenDeterminingRent))
+                get(
+                    casePropertyDetails,
+                    CasePropertyDetailsEntity::getAdditionalPropertyInfoToConsiderWhenDeterminingRent
+                ))
             .additionalPropertyInfoToConsiderWhenDeterminingDetails(
-                get(casePropertyDetails,
-                    CasePropertyDetailsEntity::getAdditionalPropertyInfoToConsiderWhenDeterminingRentDetails))
+                get(
+                    casePropertyDetails,
+                    CasePropertyDetailsEntity::getAdditionalPropertyInfoToConsiderWhenDeterminingRentDetails
+                ))
             .build();
     }
 
@@ -279,7 +293,6 @@ public class ApplicationMapper {
 
     public static LandlordResponseDto mapLandlordResponse(PTCaseEntity ptCaseEntity) {
         RespondentPropertyDetailsEntity respondentPropertyDetails = respondentPropertyDetailsOf(ptCaseEntity);
-        CasePropertyDetailsEntity casePropertyDetails = ptCaseEntity.getCasePropertyDetails();
         CasePartyEntity respondent = getPartyWithRole(ptCaseEntity, PartyRole.LANDLORD);
         List<DocumentDto> tenancyDetailsResponseEvidence =
             findDocumentsOfTypeAndMap(DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS, ptCaseEntity);
@@ -324,9 +337,15 @@ public class ApplicationMapper {
                     RespondentPropertyDetailsEntity::getLandlordProposedRentAmountAndReasons
                 ))
             .decisionWithoutHearing(
-                get(casePropertyDetails, CasePropertyDetailsEntity::getDecisionWithoutHearing))
+                get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getAgreeToDecisionWithoutHearing))
             .decisionWithoutHearingReason(
-                get(casePropertyDetails, CasePropertyDetailsEntity::getDecisionWithoutHearingReason))
+                get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getNoDecisionWithoutHearingReason))
+            .agreeToDecisionWithoutInspection(
+                get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getAgreeToDecisionWithoutInspection)
+            )
+            .noDecisionWithoutInspectionReason(
+                get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getNoDecisionWithoutInspectionReason)
+            )
             .landlordAddressCorrect(
                 get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getLandlordAddressCorrect))
             .landlordPhoneNumber(get(respondent, CasePartyEntity::getPhoneNumberForCalls))

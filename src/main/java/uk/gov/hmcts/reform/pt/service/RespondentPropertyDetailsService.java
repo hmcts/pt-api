@@ -55,10 +55,17 @@ public class RespondentPropertyDetailsService {
         }
         YesOrNo decisionWithoutHearing = landlordResponse.getDecisionWithoutHearing();
         if (decisionWithoutHearing != null) {
-            casePropertyDetails.setDecisionWithoutHearing(decisionWithoutHearing);
+            entity.setAgreeToDecisionWithoutHearing(decisionWithoutHearing);
             setIfElseNull(() -> decisionWithoutHearing == YesOrNo.NO,
                           landlordResponse::getDecisionWithoutHearingReason,
-                          casePropertyDetails::setDecisionWithoutHearingReason);
+                          entity::setNoDecisionWithoutHearingReason);
+        }
+        YesOrNo decisionWithoutInspection = landlordResponse.getAgreeToDecisionWithoutInspection();
+        if (decisionWithoutInspection != null) {
+            entity.setAgreeToDecisionWithoutInspection(decisionWithoutInspection);
+            setIfElseNull(() -> decisionWithoutInspection == YesOrNo.NO,
+                          landlordResponse::getNoDecisionWithoutInspectionReason,
+                          entity::setNoDecisionWithoutInspectionReason);
         }
         entity.setCasePropertyDetails(casePropertyDetails);
 

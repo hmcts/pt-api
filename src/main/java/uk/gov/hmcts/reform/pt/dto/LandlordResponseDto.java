@@ -17,6 +17,8 @@ public class LandlordResponseDto {
     private String landlordProposedRentAmountAndReasons;
     private YesOrNo decisionWithoutHearing;
     private String decisionWithoutHearingReason;
+    private YesOrNo agreeToDecisionWithoutInspection;
+    private String noDecisionWithoutInspectionReason;
     private YesOrNo landlordAddressCorrect;
     private String landlordPhoneNumber;
     private YesOrNo extraSupportRequired;
