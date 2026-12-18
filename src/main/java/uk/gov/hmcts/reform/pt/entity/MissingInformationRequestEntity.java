@@ -34,6 +34,7 @@ public class MissingInformationRequestEntity extends AuditableEntity {
     @Convert(converter = VettingInformationTypeSetConverter.class)
     private Set<VettingInformationType> missingDocumentTypes = EnumSet.noneOf(VettingInformationType.class);
 
+    @Column(length = 500)
     private String otherDocumentsInformationDescription;
     private LocalDateTime missingInformationDeadline;
 

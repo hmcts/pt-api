@@ -20,6 +20,7 @@ import uk.gov.hmcts.reform.pt.ccd.domain.UploadedDocument;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
 import uk.gov.hmcts.reform.pt.entity.DocumentEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
+import uk.gov.hmcts.reform.pt.exception.DocumentDeletionException;
 import uk.gov.hmcts.reform.pt.repository.DocumentRepository;
 import uk.gov.hmcts.reform.pt.service.document.CaseDocumentService;
 import uk.gov.hmcts.reform.pt.testsupport.TestFixture;
@@ -29,9 +30,11 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -336,6 +339,29 @@ class DocumentServiceTest {
         }
 
         @Test
+        @DisplayName("Should update document for landlord response when proposed rent evidence is present")
+        void updateDocumentsForLandlordResponseUpdatesProposedRentDocument() {
+            PTCaseEntity ptCase = caseWithDocuments();
+
+            UploadedDocument evidenceDoc =
+                TestFixture.newUploadDoc("proposed-rent",
+                                         DocumentType.EVIDENCE_SUPPORTING_RESPONDENT_PROPOSED_RENT_AND_REASONS);
+
+            LandlordResponse details = LandlordResponse.builder()
+                .proposedRentResponseEvidence(singleItemList(evidenceDoc))
+                .build();
+
+            documentService.updateDocumentsForLandlordResponse(details, ptCase);
+
+            DocumentEntity savedDoc = captureSingleSave();
+            assertRequiredDocumentEntityProperties(
+                ptCase,
+                evidenceDoc,
+                savedDoc
+            );
+        }
+
+        @Test
         @DisplayName("Should update document for tenancy agreement details when evidence document is present")
         void updateDocumentsForTenancyAgreementDetailsUpdatesDocument() {
             PTCaseEntity ptCase = caseWithDocuments();
@@ -406,6 +432,17 @@ class DocumentServiceTest {
         }
 
         @Test
+        @DisplayName("Should propagate the failure when CDAM delete fails so the transaction rolls back")
+        void deleteDocumentPropagatesCdamFailure() {
+            DocumentEntity stored = givenStoredDocument(1L, DocumentType.PROPERTY_FLOOR_PLAN);
+            DocumentDeletionException failure = new DocumentDeletionException("CDAM down", new RuntimeException());
+            doThrow(failure).when(caseDocumentService).deleteDocument(stored.getUrl());
+
+            assertThatThrownBy(() -> documentService.deleteDocument(1L, CASE_REFERENCE))
+                .isSameAs(failure);
+        }
+
+        @Test
         @DisplayName("Should delete a document whose type is one of the allowed types")
         void deleteDocumentOfAllowedTypeRemovesRowAndStoredFile() {
             DocumentEntity stored = givenStoredDocument(3L,
@@ -428,6 +465,64 @@ class DocumentServiceTest {
 
             assertThat(documentService.deleteDocument(4L, CASE_REFERENCE, allowed)).isFalse();
 
+            verify(documentRepository, never()).deleteByIdAndPtCaseCaseReference(anyLong(), anyLong());
+            verify(caseDocumentService, never()).deleteDocument(anyString());
+        }
+
+        private DocumentEntity givenListedDocument(long id) {
+            DocumentEntity stored = DocumentEntity.builder()
+                .id(id)
+                .documentType(DocumentType.PROPERTY_FLOOR_PLAN)
+                .url(CDAM_URL)
+                .build();
+            when(documentRepository.findByIdAndPtCaseCaseReference(id, CASE_REFERENCE))
+                .thenReturn(Optional.of(stored));
+            return stored;
+        }
+
+        private PTCaseEntity caseHolding(DocumentEntity... documents) {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(CASE_REFERENCE).build();
+            ptCaseEntity.getDocuments().addAll(List.of(documents));
+            when(documentRepository.findAllByPtCaseCaseReference(CASE_REFERENCE)).thenReturn(List.of(documents));
+            return ptCaseEntity;
+        }
+
+        @Test
+        @DisplayName("Should delete every document of the type on the case and return true")
+        void deleteDocumentsOfTypeOnCaseDeletesEveryMatchingDocument() {
+            DocumentEntity firstFloorPlan = givenListedDocument(1L);
+            DocumentEntity secondFloorPlan = givenListedDocument(2L);
+            DocumentEntity outsidePhoto = DocumentEntity.builder()
+                .id(3L)
+                .documentType(DocumentType.OUTSIDE_PROPERTY)
+                .build();
+            PTCaseEntity ptCaseEntity = caseHolding(firstFloorPlan, secondFloorPlan, outsidePhoto);
+
+            boolean deleted = documentService.deleteDocumentsOfTypeForCase(ptCaseEntity,
+                                                                          DocumentType.PROPERTY_FLOOR_PLAN);
+
+            assertThat(deleted).isTrue();
+            assertThat(ptCaseEntity.getDocuments()).containsExactly(outsidePhoto);
+            verify(documentRepository).deleteByIdAndPtCaseCaseReference(1L, CASE_REFERENCE);
+            verify(documentRepository).deleteByIdAndPtCaseCaseReference(2L, CASE_REFERENCE);
+            verify(documentRepository, never()).deleteByIdAndPtCaseCaseReference(3L, CASE_REFERENCE);
+            verify(caseDocumentService, times(2)).deleteDocument(CDAM_URL);
+        }
+
+        @Test
+        @DisplayName("Should return false and delete nothing when the case has no documents of the type")
+        void deleteDocumentsOfTypeOnCaseReturnsFalseWhenNoneOfType() {
+            DocumentEntity outsidePhoto = DocumentEntity.builder()
+                .id(3L)
+                .documentType(DocumentType.OUTSIDE_PROPERTY)
+                .build();
+            PTCaseEntity ptCaseEntity = caseHolding(outsidePhoto);
+
+            boolean deleted = documentService.deleteDocumentsOfTypeForCase(ptCaseEntity,
+                                                                          DocumentType.PROPERTY_FLOOR_PLAN);
+
+            assertThat(deleted).isFalse();
+            assertThat(ptCaseEntity.getDocuments()).containsExactly(outsidePhoto);
             verify(documentRepository, never()).deleteByIdAndPtCaseCaseReference(anyLong(), anyLong());
             verify(caseDocumentService, never()).deleteDocument(anyString());
         }

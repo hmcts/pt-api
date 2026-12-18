@@ -28,7 +28,8 @@ public class IdamAuthenticationFilter extends OncePerRequestFilter {
                                                              "/testing-support",
                                                              "/applications",
                                                              "/respondent/applications",
-                                                             "/cases");
+                                                             "/cases",
+                                                             "/fees");
 
     private final IdamAuthenticator idamAuthenticator;
 

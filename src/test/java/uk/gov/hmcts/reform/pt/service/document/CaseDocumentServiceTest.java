@@ -1,5 +1,9 @@
 package uk.gov.hmcts.reform.pt.service.document;
 
+import feign.FeignException;
+import feign.Request;
+import feign.RequestTemplate;
+import feign.Response;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,6 +21,8 @@ import uk.gov.hmcts.reform.pt.ccd.CaseType;
 import uk.gov.hmcts.reform.pt.security.IdamTokenProvider;
 import uk.gov.hmcts.reform.pt.security.SecurityContextService;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -94,14 +100,21 @@ class CaseDocumentServiceTest {
     }
 
     @Test
-    @DisplayName("Should not fail the event when CDAM is unavailable")
-    void swallowsCdamFailure() {
+    @DisplayName("Should treat a document already missing from CDAM as deleted")
+    void ignoresDocumentAlreadyGone() {
         when(securityContextService.getCurrentUserAuthToken()).thenReturn("Bearer user-token");
         when(authTokenGenerator.generate()).thenReturn("s2s-token");
-        doThrow(new RuntimeException("CDAM is down"))
+        doThrow(feignException(404))
             .when(caseDocumentClientApi).deleteDocument(anyString(), anyString(), any(), anyBoolean());
 
         assertThatCode(() -> caseDocumentService.deleteDocument(DOCUMENT_URL)).doesNotThrowAnyException();
+    }
+
+    private static FeignException feignException(int status) {
+        Request request = Request.create(
+            Request.HttpMethod.DELETE, "http://cdam", Map.of(), null, StandardCharsets.UTF_8, new RequestTemplate());
+        return FeignException.errorStatus("deleteDocument", Response.builder()
+            .status(status).request(request).headers(Map.of()).build());
     }
 
     @Test

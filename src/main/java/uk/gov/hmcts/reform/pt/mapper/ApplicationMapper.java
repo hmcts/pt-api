@@ -4,6 +4,7 @@ import lombok.experimental.UtilityClass;
 import uk.gov.hmcts.reform.pt.ccd.domain.DocumentType;
 import uk.gov.hmcts.reform.pt.ccd.domain.PartyRole;
 import uk.gov.hmcts.reform.pt.ccd.domain.RepresentativeType;
+import uk.gov.hmcts.reform.pt.ccd.domain.State;
 import uk.gov.hmcts.reform.pt.dto.ApplicationDto;
 import uk.gov.hmcts.reform.pt.dto.EnrichedApplicationDto;
 import uk.gov.hmcts.reform.pt.dto.ContactPreferencesDto;
@@ -11,6 +12,7 @@ import uk.gov.hmcts.reform.pt.dto.RentDetailsDto;
 import uk.gov.hmcts.reform.pt.dto.DocumentDto;
 import uk.gov.hmcts.reform.pt.dto.ExtraSupportDto;
 import uk.gov.hmcts.reform.pt.dto.HearingInspectionDetailsDto;
+import uk.gov.hmcts.reform.pt.dto.HelpWithFeesDto;
 import uk.gov.hmcts.reform.pt.dto.LandlordDetailsDto;
 import uk.gov.hmcts.reform.pt.dto.LandlordResponseDto;
 import uk.gov.hmcts.reform.pt.dto.NoticeOfRentIncreaseDto;
@@ -18,12 +20,14 @@ import uk.gov.hmcts.reform.pt.dto.PartyDto;
 import uk.gov.hmcts.reform.pt.dto.PropertyDetailsDto;
 import uk.gov.hmcts.reform.pt.dto.TenancyAgreementDto;
 import uk.gov.hmcts.reform.pt.dto.TenantDetailsDto;
+import uk.gov.hmcts.reform.pt.entity.ApplicationFeeEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePartyAddressEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePartyRepresentativeEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePropertyAddressEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePropertyDetailsEntity;
 import uk.gov.hmcts.reform.pt.entity.DocumentEntity;
+import uk.gov.hmcts.reform.pt.entity.FeeHelpWithFeesEntity;
 import uk.gov.hmcts.reform.pt.entity.NoticeOfRentIncreaseEntity;
 import uk.gov.hmcts.reform.pt.entity.RespondentPropertyDetailsEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
@@ -45,7 +49,7 @@ public class ApplicationMapper {
             .build();
     }
 
-    public static EnrichedApplicationDto toEnrichedDto(CasePartyEntity caseParty) {
+    public static EnrichedApplicationDto toEnrichedDto(CasePartyEntity caseParty, State state) {
         PTCaseEntity ptCase = caseParty.getPtCase();
         if (ptCase == null) {
             throw new CaseNotFoundException("Case not found for case party: " + caseParty.getId());
@@ -53,6 +57,7 @@ public class ApplicationMapper {
 
         return EnrichedApplicationDto.builder()
             .caseReference(ptCase.getCaseReference())
+            .state(state)
             .postcode(
                 ptCase.getPropertyAddress() != null
                     ? ptCase.getPropertyAddress().getPostcode()
@@ -71,6 +76,7 @@ public class ApplicationMapper {
             .rentDetails(mapRentDetails(ptCase))
             .tenancyAgreementDetails(mapTenancyAgreement(ptCase))
             .extraSupportDetails(mapExtraSupportDetails(caseParty))
+            .helpWithFeesDetails(mapHelpWithFeesDetails(ptCase))
             .landlordDetails(mapLandlordDetails(ptCase))
             .landlordResponse(mapLandlordResponse(ptCase))
             .createdDate(ptCase.getCreatedDate())
@@ -79,9 +85,9 @@ public class ApplicationMapper {
 
     public static ContactPreferencesDto mapContactPreferences(CasePartyEntity caseParty) {
         return ContactPreferencesDto.builder()
-            .phoneNumber(caseParty.getPhoneNumber())
-            .mobilePhoneNumber(caseParty.getMobilePhoneNumber())
-            .contactByText(caseParty.getContactByText())
+            .phoneNumber(caseParty.getPhoneNumberForCalls())
+            .mobilePhoneNumber(caseParty.getTextUpdatesPhoneNumber())
+            .contactByText(caseParty.getTextUpdates())
             .build();
     }
 
@@ -292,8 +298,13 @@ public class ApplicationMapper {
             findDocumentsOfTypeAndMap(DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS, ptCaseEntity);
         List<DocumentDto> propertyDetailsResponseEvidence =
             findDocumentsOfTypeAndMap(DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS, ptCaseEntity);
+        List<DocumentDto> proposedRentResponseEvidence =
+            findDocumentsOfTypeAndMap(
+                DocumentType.EVIDENCE_SUPPORTING_RESPONDENT_PROPOSED_RENT_AND_REASONS,
+                ptCaseEntity
+            );
         if (respondentPropertyDetails == null && respondent == null && tenancyDetailsResponseEvidence.isEmpty()
-            && propertyDetailsResponseEvidence.isEmpty()) {
+            && propertyDetailsResponseEvidence.isEmpty() && proposedRentResponseEvidence.isEmpty()) {
             return null;
         }
 
@@ -337,9 +348,10 @@ public class ApplicationMapper {
             )
             .landlordAddressCorrect(
                 get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getLandlordAddressCorrect))
-            .landlordPhoneNumber(get(respondent, CasePartyEntity::getPhoneNumber))
+            .landlordPhoneNumber(get(respondent, CasePartyEntity::getPhoneNumberForCalls))
             .tenancyDetailsResponseEvidence(tenancyDetailsResponseEvidence)
             .propertyDetailsResponseEvidence(propertyDetailsResponseEvidence)
+            .proposedRentResponseEvidence(proposedRentResponseEvidence)
             .build();
     }
 
@@ -376,6 +388,17 @@ public class ApplicationMapper {
             .build();
     }
 
+    public static HelpWithFeesDto mapHelpWithFeesDetails(PTCaseEntity ptCaseEntity) {
+        FeeHelpWithFeesEntity helpWithFees =
+            get(ptCaseEntity.getApplicationFee(), ApplicationFeeEntity::getHelpWithFees);
+
+        return HelpWithFeesDto.builder()
+            .needHelpWithFees(get(helpWithFees, FeeHelpWithFeesEntity::getNeedHelpWithFees))
+            .appliedForHelpWithFees(get(helpWithFees, FeeHelpWithFeesEntity::getAppliedForHelpWithFees))
+            .referenceNumber(get(helpWithFees, FeeHelpWithFeesEntity::getReferenceNumber))
+            .build();
+    }
+
     public static PartyDto mapParty(CasePartyEntity entity) {
         if (entity == null) {
             return null;
@@ -388,7 +411,7 @@ public class ApplicationMapper {
             .lastName(entity.getLastName())
             .organisationName(entity.getOrganisationName())
             .emailAddress(entity.getEmailAddress())
-            .phoneNumber(entity.getPhoneNumber())
+            .phoneNumber(entity.getPhoneNumberForCalls())
             .pcqId(entity.getPcqId())
             .addressLine1(get(address, CasePartyAddressEntity::getAddressLine1))
             .addressLine2(get(address, CasePartyAddressEntity::getAddressLine2))

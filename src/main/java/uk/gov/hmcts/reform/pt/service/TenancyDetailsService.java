@@ -47,6 +47,7 @@ public class TenancyDetailsService {
     @Transactional
     public void updateWithPropertyDetails(PTCaseEntity ptCaseEntity, PropertyDetails details) {
         TenancyDetailsEntity tenancyDetails = getOrCreateTenancyDetails(ptCaseEntity);
+        tenancyDetails.setCasePropertyAddress(ptCaseEntity.getPropertyAddress());
         setIfNotNull(details.getOtherFacilitiesAvailable(), tenancyDetails::setTenancyIncludeFacilities);
         setIfAnswerIs(
             details.getOtherFacilitiesAvailable(),

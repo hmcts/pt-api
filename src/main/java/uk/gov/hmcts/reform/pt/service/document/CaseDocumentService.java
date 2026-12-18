@@ -1,5 +1,6 @@
 package uk.gov.hmcts.reform.pt.service.document;
 
+import feign.FeignException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -8,6 +9,7 @@ import uk.gov.hmcts.reform.ccd.document.am.feign.CaseDocumentClientApi;
 import uk.gov.hmcts.reform.ccd.document.am.model.CaseDocumentsMetadata;
 import uk.gov.hmcts.reform.ccd.document.am.model.DocumentHashToken;
 import uk.gov.hmcts.reform.pt.ccd.CaseType;
+import uk.gov.hmcts.reform.pt.exception.DocumentDeletionException;
 import uk.gov.hmcts.reform.pt.security.IdamTokenProvider;
 import uk.gov.hmcts.reform.pt.security.SecurityContextService;
 
@@ -72,8 +74,11 @@ public class CaseDocumentService {
                 documentId,
                 PERMANENT_DELETE
             );
-        } catch (Exception e) {
+        } catch (FeignException.NotFound e) {
+            log.warn("Document {} was already absent from CDAM", documentId);
+        } catch (FeignException e) {
             log.error("Failed to delete document {} from CDAM", documentId, e);
+            throw new DocumentDeletionException("Failed to delete document " + documentId + " from CDAM", e);
         }
     }
 

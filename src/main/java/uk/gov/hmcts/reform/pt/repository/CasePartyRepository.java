@@ -43,8 +43,8 @@ public interface CasePartyRepository extends JpaRepository<CasePartyEntity, Long
             cp.first_name,
             cp.last_name,
             cp.organisation_name,
-            cp.phone_number,
-            cp.mobile_phone_number,
+            cp.phone_number_for_calls,
+            cp.text_updates_phone_number,
             cp.email_address,
             cp.date_of_birth,
             cp.reference_number_for_communications,
@@ -53,7 +53,7 @@ public interface CasePartyRepository extends JpaRepository<CasePartyEntity, Long
             cp.idam_id,
             cp.pcq_id,
             cp.access_code,
-            cp.contact_by_text,
+            cp.text_updates,
             cp.contact_by_phone,
             cp.contact_by_email,
             cp.contact_by_post,
@@ -94,4 +94,7 @@ public interface CasePartyRepository extends JpaRepository<CasePartyEntity, Long
         @Param("idamId") UUID idamId,
         @Param("excludedStates") Collection<String> excludedStates
     );
+
+    @Query(value = "SELECT cd.state FROM ccd.case_data cd WHERE cd.reference = :caseReference", nativeQuery = true)
+    Optional<String> findStateByCaseReference(@Param("caseReference") long caseReference);
 }

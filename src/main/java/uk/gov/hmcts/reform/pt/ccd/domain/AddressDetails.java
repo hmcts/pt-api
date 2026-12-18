@@ -11,7 +11,7 @@ import uk.gov.hmcts.reform.pt.ccd.accesscontrol.CitizenAccess;
 @SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-public abstract class AddressDetails {
+public class AddressDetails {
     @CCD(
         label = "Address line 1",
         access = {CitizenAccess.class}

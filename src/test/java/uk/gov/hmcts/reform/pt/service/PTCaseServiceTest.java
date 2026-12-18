@@ -21,6 +21,7 @@ import uk.gov.hmcts.reform.pt.ccd.domain.ExtraSupportDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.HearingPropertyInspectionDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.LandlordDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.DocumentType;
+import uk.gov.hmcts.reform.pt.ccd.domain.HelpWithFeesDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.LandlordResponse;
 import uk.gov.hmcts.reform.pt.ccd.domain.NoticeOfRentIncreaseDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.PTCase;
@@ -30,9 +31,11 @@ import uk.gov.hmcts.reform.pt.ccd.domain.PropertyDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.TenancyAgreementDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.TenantDetails;
 import uk.gov.hmcts.reform.pt.ccd.domain.YesNoNotSure;
+import uk.gov.hmcts.reform.pt.entity.ApplicationFeeEntity;
+import uk.gov.hmcts.reform.pt.entity.CasePartyAccessEntity;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
 import uk.gov.hmcts.reform.pt.entity.DocumentEntity;
-import uk.gov.hmcts.reform.pt.entity.CasePartyAccessEntity;
+import uk.gov.hmcts.reform.pt.entity.FeeHelpWithFeesEntity;
 import uk.gov.hmcts.reform.pt.entity.PTCaseEntity;
 import uk.gov.hmcts.reform.pt.entity.TenancyDetailsEntity;
 import uk.gov.hmcts.reform.pt.exception.CaseNotFoundException;
@@ -61,6 +64,8 @@ import static uk.gov.hmcts.reform.pt.ccd.domain.TenancyType.ASSURED_PERIODIC_TEN
 @TestClassOrder(ClassOrderer.OrderAnnotation.class)
 @ExtendWith(MockitoExtension.class)
 class PTCaseServiceTest {
+
+    private static final long CASE_REFERENCE = 1234567890123456L;
 
     @Mock
     private PTCaseRepository ptCaseRepository;
@@ -263,8 +268,8 @@ class PTCaseServiceTest {
                     CasePartyEntity::getFirstName,
                     CasePartyEntity::getLastName,
                     CasePartyEntity::getEmailAddress,
-                    CasePartyEntity::getPhoneNumber,
-                    CasePartyEntity::getMobilePhoneNumber,
+                    CasePartyEntity::getPhoneNumberForCalls,
+                    CasePartyEntity::getTextUpdatesPhoneNumber,
                     CasePartyEntity::getOrganisationName,
                     CasePartyEntity::getReferenceNumberForCommunications,
                     CasePartyEntity::getExtraSupportRequired,
@@ -285,7 +290,7 @@ class PTCaseServiceTest {
             verify(casePartyRepository, times(4)).save(caseParty);
             verify(casePartyService).updateLandlordWithLandlordResponse(landlordResponse, landlord);
             verify(addressService).updatePropertyAddress(any(PartyDetails.class), eq(caseParty), eq(ptCaseEntity));
-            assertThat(caseParty.getContactByText()).isEqualTo(YesOrNo.YES);
+            assertThat(caseParty.getTextUpdates()).isEqualTo(YesOrNo.YES);
             verify(ptCaseRepository).save(ptCaseEntity);
             verify(casePropertyDetailsService).updateWithPropertyInspectionDetails(
                 ptCaseEntity,
@@ -556,7 +561,7 @@ class PTCaseServiceTest {
             PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
             CasePartyEntity landlord = CasePartyEntity.builder()
                 .casePartyRole(PartyRole.LANDLORD)
-                .phoneNumber("09876543210")
+                .phoneNumberForCalls("09876543210")
                 .build();
             when(casePartyService.getPartyForCaseByRole(ptCaseEntity, PartyRole.LANDLORD))
                 .thenReturn(Optional.of(landlord));
@@ -591,9 +596,9 @@ class PTCaseServiceTest {
 
             ptCaseService.updateContactPreferences(ptCase, caseParty);
 
-            assertThat(caseParty.getContactByText()).isEqualTo(YesOrNo.YES);
-            assertThat(caseParty.getPhoneNumber()).isEqualTo("01234567890");
-            assertThat(caseParty.getMobilePhoneNumber()).isEqualTo("07123456789");
+            assertThat(caseParty.getTextUpdates()).isEqualTo(YesOrNo.YES);
+            assertThat(caseParty.getPhoneNumberForCalls()).isEqualTo("01234567890");
+            assertThat(caseParty.getTextUpdatesPhoneNumber()).isEqualTo("07123456789");
             verify(casePartyRepository).save(caseParty);
         }
 
@@ -631,10 +636,10 @@ class PTCaseServiceTest {
 
         @Test
         @DisplayName("Should remove mobile phone number when text updates is NO")
-        void updateContactPreferencesRemovesMobilePhoneNumberWhenTextUpdatesNo() {
+        void updateContactPreferencesRemovesTextUpdatesPhoneNumberWhenTextUpdatesNo() {
             CasePartyEntity caseParty = CasePartyEntity.builder()
-                .phoneNumber("01234567890")
-                .mobilePhoneNumber("07123456789")
+                .phoneNumberForCalls("01234567890")
+                .textUpdatesPhoneNumber("07123456789")
                 .build();
             ApplicantContactPreferences preferences = ApplicantContactPreferences.builder()
                 .phoneNumberForCalls("09876543210")
@@ -647,9 +652,9 @@ class PTCaseServiceTest {
 
             ptCaseService.updateContactPreferences(ptCase, caseParty);
 
-            assertThat(caseParty.getContactByText()).isEqualTo(YesOrNo.NO);
-            assertThat(caseParty.getPhoneNumber()).isEqualTo("09876543210");
-            assertThat(caseParty.getMobilePhoneNumber()).isNull();
+            assertThat(caseParty.getTextUpdates()).isEqualTo(YesOrNo.NO);
+            assertThat(caseParty.getPhoneNumberForCalls()).isEqualTo("09876543210");
+            assertThat(caseParty.getTextUpdatesPhoneNumber()).isNull();
             verify(casePartyRepository).save(caseParty);
         }
     }
@@ -678,7 +683,7 @@ class PTCaseServiceTest {
             PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
             CasePartyEntity landlord = CasePartyEntity.builder()
                 .casePartyRole(PartyRole.LANDLORD)
-                .phoneNumber("09876543210")
+                .phoneNumberForCalls("09876543210")
                 .build();
             when(casePartyService.getPartyForCaseByRole(ptCaseEntity, PartyRole.LANDLORD))
                 .thenReturn(Optional.of(landlord));
@@ -1029,7 +1034,8 @@ class PTCaseServiceTest {
                 caseReference,
                 Set.of(
                     DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS,
-                    DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS
+                    DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_PROPERTY_DETAILS,
+                    DocumentType.EVIDENCE_SUPPORTING_RESPONDENT_PROPOSED_RENT_AND_REASONS
                 )
             );
             verify(documentService, never()).deleteDocument(anyLong(), anyLong());
@@ -1047,21 +1053,9 @@ class PTCaseServiceTest {
         }
 
         @Test
-        @DisplayName("Should delete only floor plan documents when floor plan answer is No")
+        @DisplayName("Should delete floor plan documents when floor plan answer is No")
         void shouldDeleteFloorPlanDocumentsWhenFloorPlanAnswerIsNo() {
-            long caseReference = 1234567890123456L;
-            DocumentEntity floorPlan = DocumentEntity.builder()
-                .id(1L)
-                .documentType(DocumentType.PROPERTY_FLOOR_PLAN)
-                .build();
-            DocumentEntity outsidePhoto = DocumentEntity.builder()
-                .id(2L)
-                .documentType(DocumentType.OUTSIDE_PROPERTY)
-                .build();
-            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(caseReference).build();
-            ptCaseEntity.getDocuments().addAll(List.of(floorPlan, outsidePhoto));
-            when(documentService.findAllForCase(caseReference)).thenReturn(List.of(floorPlan, outsidePhoto));
-
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(CASE_REFERENCE).build();
             PTCase ptCase = PTCase.builder()
                 .propertyDetails(PropertyDetails.builder()
                                      .propertyFloorPlanAvailable(YesOrNo.NO)
@@ -1071,27 +1065,13 @@ class PTCaseServiceTest {
 
             ptCaseService.updatePropertyDetails(ptCase, ptCaseEntity, CasePartyEntity.builder().build());
 
-            assertThat(ptCaseEntity.getDocuments()).containsExactly(outsidePhoto);
-            verify(documentService).deleteDocument(1L, caseReference);
-            verify(documentService, never()).deleteDocument(eq(2L), anyLong());
+            verify(documentService).deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.PROPERTY_FLOOR_PLAN);
         }
 
         @Test
-        @DisplayName("Should delete only repairs evidence when repairs answer is No")
+        @DisplayName("Should delete repairs evidence when repairs answer is No")
         void shouldDeleteRepairsEvidenceWhenRepairsAnswerIsNo() {
-            long caseReference = 1234567890123456L;
-            DocumentEntity repairsEvidence = DocumentEntity.builder()
-                .id(3L)
-                .documentType(DocumentType.TENANT_REPAIRS_EVIDENCE)
-                .build();
-            DocumentEntity roomPhoto = DocumentEntity.builder()
-                .id(4L)
-                .documentType(DocumentType.PROPERTY_ROOMS)
-                .build();
-            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(caseReference).build();
-            ptCaseEntity.getDocuments().addAll(List.of(repairsEvidence, roomPhoto));
-            when(documentService.findAllForCase(caseReference)).thenReturn(List.of(repairsEvidence, roomPhoto));
-
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(CASE_REFERENCE).build();
             PTCase ptCase = PTCase.builder()
                 .propertyDetails(PropertyDetails.builder()
                                      .propertyFloorPlanAvailable(YesOrNo.YES)
@@ -1101,9 +1081,96 @@ class PTCaseServiceTest {
 
             ptCaseService.updatePropertyDetails(ptCase, ptCaseEntity, CasePartyEntity.builder().build());
 
-            assertThat(ptCaseEntity.getDocuments()).containsExactly(roomPhoto);
-            verify(documentService).deleteDocument(3L, caseReference);
-            verify(documentService, never()).deleteDocument(eq(4L), anyLong());
+            verify(documentService).deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.TENANT_REPAIRS_EVIDENCE);
+        }
+
+        @Test
+        @DisplayName("Should delete the tenancy agreement when tenancy agreement answer is No")
+        void shouldDeleteTenancyAgreementWhenTenancyAgreementAnswerIsNo() {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(CASE_REFERENCE).build();
+            PTCase ptCase = PTCase.builder()
+                .tenancyAgreementDetails(TenancyAgreementDetails.builder()
+                                             .copyOfTenancyAgreement(YesOrNo.NO)
+                                             .build())
+                .build();
+
+            ptCaseService.updateTenancyAgreementDetails(ptCase, ptCaseEntity);
+
+            verify(documentService).deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.TENANCY_AGREEMENT);
+        }
+
+        @Test
+        @DisplayName("Should delete the landlord's notice when received notice answer is No")
+        void shouldDeleteLandlordsNoticeWhenReceivedNoticeAnswerIsNo() {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(CASE_REFERENCE).build();
+            PTCase ptCase = PTCase.builder()
+                .noticeOfRentIncreaseDetails(NoticeOfRentIncreaseDetails.builder()
+                                                 .receivedLandlordNoticeProposingNewRent(YesOrNo.NO)
+                                                 .build())
+                .build();
+
+            ptCaseService.updateNoticeOfRentIncreaseDetails(ptCase, ptCaseEntity);
+
+            verify(documentService).deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.NEW_RENT_INCREASE_NOTICE);
+        }
+
+        @Test
+        @DisplayName("Should delete notice not legally valid evidence when notice is legally valid")
+        void shouldDeleteNoticeNotLegallyValidEvidenceWhenNoticeIsLegallyValid() {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(CASE_REFERENCE).build();
+            PTCase ptCase = PTCase.builder()
+                .noticeOfRentIncreaseDetails(NoticeOfRentIncreaseDetails.builder()
+                                                 .receivedLandlordNoticeProposingNewRent(YesOrNo.YES)
+                                                 .noticeLegallyValid(YesOrNo.YES)
+                                                 .build())
+                .build();
+
+            ptCaseService.updateNoticeOfRentIncreaseDetails(ptCase, ptCaseEntity);
+
+            verify(documentService).deleteDocumentsOfTypeForCase(
+                ptCaseEntity,
+                DocumentType.NOTICE_NOT_LEGALLY_VALID_EVIDENCE
+            );
+        }
+
+        @Test
+        @DisplayName("Should delete hardship evidence when hardship answer is No")
+        void shouldDeleteHardshipEvidenceWhenHardshipAnswerIsNo() {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(CASE_REFERENCE).build();
+            PTCase ptCase = PTCase.builder()
+                .noticeOfRentIncreaseDetails(NoticeOfRentIncreaseDetails.builder()
+                                                 .noticeLegallyValid(YesOrNo.NO)
+                                                 .rentIncreaseToCauseHardship(YesOrNo.NO)
+                                                 .build())
+                .build();
+
+            ptCaseService.updateNoticeOfRentIncreaseDetails(ptCase, ptCaseEntity);
+
+            verify(documentService).deleteDocumentsOfTypeForCase(ptCaseEntity, DocumentType.HARDSHIP_EVIDENCE);
+        }
+
+        @Test
+        @DisplayName("Should delete tenancy details evidence when landlord does not respond to tenancy details")
+        void shouldDeleteTenancyDetailsEvidenceWhenLandlordDoesNotRespond() {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().caseReference(CASE_REFERENCE).build();
+            givenLandlordOnCase(ptCaseEntity);
+            PTCase ptCase = PTCase.builder()
+                .landlordResponse(LandlordResponse.builder()
+                                      .respondToTenantAnswersAboutTenancyDetails(YesOrNo.NO)
+                                      .build())
+                .build();
+
+            ptCaseService.updateLandlordResponse(ptCase, ptCaseEntity);
+
+            verify(documentService).deleteDocumentsOfTypeForCase(
+                ptCaseEntity,
+                DocumentType.EVIDENCE_SUPPORTING_RESPONSE_TO_TENANCY_DETAILS
+            );
+        }
+
+        private void givenLandlordOnCase(PTCaseEntity ptCaseEntity) {
+            when(casePartyService.getPartyForCaseByRole(ptCaseEntity, PartyRole.LANDLORD))
+                .thenReturn(Optional.of(CasePartyEntity.builder().casePartyRole(PartyRole.LANDLORD).build()));
         }
     }
 
@@ -1133,6 +1200,101 @@ class PTCaseServiceTest {
             Optional<PTCaseEntity> result = ptCaseService.fetchCaseByCaseReference(caseReference);
 
             assertThat(result).isEmpty();
+        }
+    }
+
+    @Nested
+    @Order(6)
+    class PTCaseServiceTestUpdateHelpWithFeesDetails {
+        private static final String REFERENCE = "HWF-A1B-23C";
+
+        @Test
+        @DisplayName("Should skip updating help with fees when helpWithFeesDetails is null")
+        void skippedWhenNull() {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
+
+            ptCaseService.updateHelpWithFeesDetails(PTCase.builder().build(), ptCaseEntity);
+
+            assertThat(ptCaseEntity.getApplicationFee()).isNull();
+            verify(ptCaseRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("Should create the application fee and help with fees when neither exists")
+        void createsApplicationFeeAndHelpWithFees() {
+            PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
+
+            update(ptCaseEntity, YesOrNo.YES, YesOrNo.YES, REFERENCE);
+
+            ApplicationFeeEntity applicationFee = ptCaseEntity.getApplicationFee();
+            assertThat(applicationFee.getRequestReference()).isNull();
+            assertThat(applicationFee.getHelpWithFees().getApplicationFee()).isSameAs(applicationFee);
+            assertHelpWithFees(ptCaseEntity, YesOrNo.YES, YesOrNo.YES, REFERENCE);
+            verify(ptCaseRepository).save(ptCaseEntity);
+        }
+
+        @Test
+        @DisplayName("Should reuse the existing rows and keep answers that were not sent")
+        void reusesExistingRowsAndKeepsUnsentAnswers() {
+            PTCaseEntity ptCaseEntity = caseWithHelpWithFees(YesOrNo.YES, YesOrNo.NO, null);
+            ApplicationFeeEntity applicationFee = ptCaseEntity.getApplicationFee();
+            FeeHelpWithFeesEntity helpWithFees = applicationFee.getHelpWithFees();
+
+            update(ptCaseEntity, null, null, REFERENCE);
+
+            assertThat(ptCaseEntity.getApplicationFee()).isSameAs(applicationFee);
+            assertThat(applicationFee.getHelpWithFees()).isSameAs(helpWithFees);
+            assertHelpWithFees(ptCaseEntity, YesOrNo.YES, YesOrNo.NO, REFERENCE);
+        }
+
+        @Test
+        @DisplayName("Should save the reference number when the applicant had not already applied")
+        void savesReferenceWhenNotAlreadyApplied() {
+            PTCaseEntity ptCaseEntity = caseWithHelpWithFees(YesOrNo.YES, YesOrNo.YES, "HWF-OLD-REF");
+
+            update(ptCaseEntity, YesOrNo.YES, YesOrNo.NO, REFERENCE);
+
+            assertHelpWithFees(ptCaseEntity, YesOrNo.YES, YesOrNo.NO, REFERENCE);
+        }
+
+        @Test
+        @DisplayName("Should clear later answers when help with fees is no longer needed")
+        void clearsLaterAnswersWhenNotNeeded() {
+            PTCaseEntity ptCaseEntity = caseWithHelpWithFees(YesOrNo.YES, YesOrNo.YES, REFERENCE);
+
+            update(ptCaseEntity, YesOrNo.NO, YesOrNo.YES, REFERENCE);
+
+            assertHelpWithFees(ptCaseEntity, YesOrNo.NO, null, null);
+        }
+
+        private void update(PTCaseEntity ptCaseEntity, YesOrNo needed, YesOrNo applied, String reference) {
+            PTCase ptCase = PTCase.builder()
+                .helpWithFeesDetails(HelpWithFeesDetails.builder()
+                                         .needHelpWithFees(needed)
+                                         .appliedForHelpWithFees(applied)
+                                         .referenceNumber(reference)
+                                         .build())
+                .build();
+
+            ptCaseService.updateHelpWithFeesDetails(ptCase, ptCaseEntity);
+        }
+
+        private PTCaseEntity caseWithHelpWithFees(YesOrNo needed, YesOrNo applied, String reference) {
+            ApplicationFeeEntity applicationFee = ApplicationFeeEntity.builder().build();
+            applicationFee.setHelpWithFees(FeeHelpWithFeesEntity.builder()
+                                               .needHelpWithFees(needed)
+                                               .appliedForHelpWithFees(applied)
+                                               .referenceNumber(reference)
+                                               .applicationFee(applicationFee)
+                                               .build());
+            return PTCaseEntity.builder().applicationFee(applicationFee).build();
+        }
+
+        private void assertHelpWithFees(PTCaseEntity ptCaseEntity, YesOrNo needed, YesOrNo applied, String reference) {
+            FeeHelpWithFeesEntity helpWithFees = ptCaseEntity.getApplicationFee().getHelpWithFees();
+            assertThat(helpWithFees.getNeedHelpWithFees()).isEqualTo(needed);
+            assertThat(helpWithFees.getAppliedForHelpWithFees()).isEqualTo(applied);
+            assertThat(helpWithFees.getReferenceNumber()).isEqualTo(reference);
         }
     }
 }

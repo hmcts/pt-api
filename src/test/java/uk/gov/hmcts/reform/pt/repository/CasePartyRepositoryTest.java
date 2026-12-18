@@ -129,6 +129,15 @@ class CasePartyRepositoryTest extends AbstractRepositoryTest<CasePartyRepository
         assertThat(result).isEmpty();
     }
 
+    @Test
+    @DisplayName("Should return state that case is in from the db")
+    void findStateByCaseReference_returnsCcdState() {
+        long caseReference = 1234567890123456L;
+        insertCcdCase(caseReference, "PENDING_CASE_ISSUED");
+
+        assertThat(repository.findStateByCaseReference(caseReference)).contains("PENDING_CASE_ISSUED");
+    }
+
     private PTCaseEntity saveCaseParty(long caseReference, UUID idamId, PartyRole role) {
         PTCaseEntity ptCase = ptCaseRepository.save(PTCaseEntity.builder()
             .caseReference(caseReference)

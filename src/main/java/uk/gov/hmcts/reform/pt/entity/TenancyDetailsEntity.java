@@ -104,4 +104,8 @@ public class TenancyDetailsEntity extends AuditableEntity {
     @JoinColumn(name = "case_property_details_id", unique = true)
     @JsonBackReference
     private CasePropertyDetailsEntity casePropertyDetails;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "case_property_address_id")
+    private CasePropertyAddressEntity casePropertyAddress;
 }

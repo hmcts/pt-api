@@ -23,4 +23,5 @@ public class LandlordResponseDto {
     private String landlordPhoneNumber;
     private List<DocumentDto> tenancyDetailsResponseEvidence;
     private List<DocumentDto> propertyDetailsResponseEvidence;
+    private List<DocumentDto> proposedRentResponseEvidence;
 }
