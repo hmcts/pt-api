@@ -75,12 +75,15 @@ public class CaseType implements CCDConfig<PTCase, State, UserRole> {
             .field(PTCase::getApplicantFirstName, label);
 
         builder.tab("Example", "Example Tab")
+            .field(PTCase::getCaseHeader)
             .field(PTCase::getApplicantFirstName);
         builder.tab("serviceRequest", "Service Request")
             .showCondition(stateNotEquals(AWAITING_SUBMISSION_TO_HMCTS))
+            .field(PTCase::getCaseHeader)
             .field("waysToPay");
         builder.tab("paymentHistory", "Payment History")
             .showCondition(stateNotEquals(AWAITING_SUBMISSION_TO_HMCTS))
+            .field(PTCase::getCaseHeader)
             .field(PTCase::getCasePaymentHistoryViewer);
     }
 }
