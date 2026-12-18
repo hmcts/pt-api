@@ -67,8 +67,6 @@ class RespondentPropertyDetailsServiceTest {
         assertThat(saved.getAgreeWithRentProposedByTenant()).isEqualTo(YesOrNo.NO);
         assertThat(saved.getLandlordProposedRentAmountAndReasons())
             .isEqualTo("950 a month, in line with similar flats nearby");
-        assertThat(saved.getAgreeToDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
-        assertThat(saved.getNoDecisionWithoutHearingReason());
         assertThat(saved.getLandlordAddressCorrect()).isEqualTo(YesOrNo.YES);
         assertThat(saved.getAgreeToDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
         assertThat(saved.getNoDecisionWithoutHearingReason())
