@@ -94,4 +94,7 @@ public interface CasePartyRepository extends JpaRepository<CasePartyEntity, Long
         @Param("idamId") UUID idamId,
         @Param("excludedStates") Collection<String> excludedStates
     );
+
+    @Query(value = "SELECT cd.state FROM ccd.case_data cd WHERE cd.reference = :caseReference", nativeQuery = true)
+    Optional<String> findStateByCaseReference(@Param("caseReference") long caseReference);
 }
