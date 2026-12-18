@@ -128,7 +128,7 @@ public class ApplicationMapper {
                 findDocumentOfTypeAndMap(DocumentType.NEW_RENT_INCREASE_NOTICE, ptCaseEntity))
             .noticeLegallyValid(get(entity, NoticeOfRentIncreaseEntity::getNoticeLegallyValid))
             .noticeNotLegallyValidDetails(
-                get(entity, NoticeOfRentIncreaseEntity::getNoticeNotLegallyValidReason))
+                get(entity, NoticeOfRentIncreaseEntity::getNoticeNotLegallyValidDetails))
             .noticeNotLegallyValidDocuments(
                 findDocumentsOfTypeAndMap(DocumentType.NOTICE_NOT_LEGALLY_VALID_EVIDENCE, ptCaseEntity))
             .rentIncreaseToCauseHardship(
@@ -167,11 +167,11 @@ public class ApplicationMapper {
                 casePropertyDetails,
                 CasePropertyDetailsEntity::getPropertyFloorPlanAvailable
             ))
-            .floorPlanManualDetails(get(casePropertyDetails, CasePropertyDetailsEntity::getFloorplanManualDetails))
+            .floorPlanManualDetails(get(casePropertyDetails, CasePropertyDetailsEntity::getFloorPlanManualDetails))
             .floorPlanDocuments(
                 findDocumentsOfTypeAndMap(DocumentType.PROPERTY_FLOOR_PLAN, ptCaseEntity))
-            .indoorFeatures(get(casePropertyDetails, CasePropertyDetailsEntity::getPropertyIndoorFeatures))
-            .otherFacilitiesAvailable(get(tenancyDetails, TenancyDetailsEntity::getTenancyIncludeFacilities))
+            .indoorFeatures(get(casePropertyDetails, CasePropertyDetailsEntity::getIndoorFeatures))
+            .otherFacilitiesAvailable(get(tenancyDetails, TenancyDetailsEntity::getOtherFacilitiesAvailable))
             .otherFacilitiesDetails(get(tenancyDetails, TenancyDetailsEntity::getOtherFacilitiesDetails))
             .outsidePropertyDocuments(
                 findDocumentsOfTypeAndMap(DocumentType.OUTSIDE_PROPERTY, ptCaseEntity))

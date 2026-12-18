@@ -134,7 +134,7 @@ class TenancyDetailsServiceTest {
 
         verify(tenancyDetailsRepository).save(existing);
         assertThat(existing.getCasePropertyAddress()).isEqualTo(propertyAddress);
-        assertThat(existing.getTenancyIncludeFacilities()).isEqualTo(YesOrNo.YES);
+        assertThat(existing.getOtherFacilitiesAvailable()).isEqualTo(YesOrNo.YES);
         assertThat(existing.getOtherFacilitiesDetails()).isEqualTo("Parking");
         assertThat(existing.getFurnitureProvidedInTenancy()).isEqualTo(YesOrNo.YES);
         assertThat(existing.getFurnitureProvidedInTenancyDetails()).isEqualTo("Bed, Wardrobe");
@@ -150,7 +150,7 @@ class TenancyDetailsServiceTest {
     @DisplayName("Should clear details when parent answers change to No")
     void updateWithPropertyDetailsClearsDetailsWhenAnswersChangeToNo() {
         TenancyDetailsEntity existing = TenancyDetailsEntity.builder()
-            .tenancyIncludeFacilities(YesOrNo.YES)
+            .otherFacilitiesAvailable(YesOrNo.YES)
             .otherFacilitiesDetails("Previous facilities")
             .furnitureProvidedInTenancy(YesOrNo.YES)
             .furnitureProvidedInTenancyDetails("Previous furniture")
@@ -176,7 +176,7 @@ class TenancyDetailsServiceTest {
         tenancyDetailsService.updateWithPropertyDetails(ptCase, details);
 
         verify(tenancyDetailsRepository).save(existing);
-        assertThat(existing.getTenancyIncludeFacilities()).isEqualTo(YesOrNo.NO);
+        assertThat(existing.getOtherFacilitiesAvailable()).isEqualTo(YesOrNo.NO);
         assertThat(existing.getOtherFacilitiesDetails()).isNull();
         assertThat(existing.getFurnitureProvidedInTenancy()).isEqualTo(YesOrNo.NO);
         assertThat(existing.getFurnitureProvidedInTenancyDetails()).isNull();
@@ -214,7 +214,7 @@ class TenancyDetailsServiceTest {
     @DisplayName("Should keep details when the answers are missing")
     void updateWithPropertyDetailsKeepsDetailsWhenAnswersMissing() {
         TenancyDetailsEntity existing = TenancyDetailsEntity.builder()
-            .tenancyIncludeFacilities(YesOrNo.YES)
+            .otherFacilitiesAvailable(YesOrNo.YES)
             .otherFacilitiesDetails("Previous facilities")
             .furnitureProvidedInTenancy(YesOrNo.YES)
             .furnitureProvidedInTenancyDetails("Previous furniture")
@@ -280,7 +280,7 @@ class TenancyDetailsServiceTest {
 
         assertThat(saved.getCasePropertyDetails()).isEqualTo(casePropertyDetails);
         assertThat(casePropertyDetails.getTenancyDetails()).isEqualTo(saved);
-        assertThat(saved.getTenancyIncludeFacilities()).isEqualTo(YesOrNo.NO);
+        assertThat(saved.getOtherFacilitiesAvailable()).isEqualTo(YesOrNo.NO);
         assertThat(saved.getLandlordRepairsDetails()).isEqualTo("Roof leak");
     }
 
