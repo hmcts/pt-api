@@ -182,7 +182,7 @@ public class PTCase {
         label = """
             Case Number: ${[CASE_REFERENCE]}
 
-            ${formattedPropertyAddress} \s
+            ${formattedPropertyAddress}
 
             ${formattedCaseName}
             """,
