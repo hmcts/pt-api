@@ -10,6 +10,7 @@ import uk.gov.hmcts.reform.pt.ccd.accesscontrol.UserRole;
 
 import static java.lang.System.getenv;
 import static java.util.Optional.ofNullable;
+import static uk.gov.hmcts.reform.pt.ccd.common.CcdConstants.NEVER_SHOW;
 import static uk.gov.hmcts.reform.pt.ccd.domain.State.AWAITING_SUBMISSION_TO_HMCTS;
 
 /**
@@ -75,14 +76,20 @@ public class CaseType implements CCDConfig<PTCase, State, UserRole> {
             .field(PTCase::getApplicantFirstName, label);
 
         builder.tab("Example", "Example Tab")
+            .field(PTCase::getFormattedPropertyAddress, NEVER_SHOW)
+            .field(PTCase::getFormattedCaseName, NEVER_SHOW)
             .field(PTCase::getCaseHeader)
             .field(PTCase::getApplicantFirstName);
         builder.tab("serviceRequest", "Service Request")
             .showCondition(stateNotEquals(AWAITING_SUBMISSION_TO_HMCTS))
+            .field(PTCase::getFormattedPropertyAddress, NEVER_SHOW)
+            .field(PTCase::getFormattedCaseName, NEVER_SHOW)
             .field(PTCase::getCaseHeader)
             .field("waysToPay");
         builder.tab("paymentHistory", "Payment History")
             .showCondition(stateNotEquals(AWAITING_SUBMISSION_TO_HMCTS))
+            .field(PTCase::getFormattedPropertyAddress, NEVER_SHOW)
+            .field(PTCase::getFormattedCaseName, NEVER_SHOW)
             .field(PTCase::getCaseHeader)
             .field(PTCase::getCasePaymentHistoryViewer);
     }
