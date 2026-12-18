@@ -340,6 +340,8 @@ public class ApplicationMapper {
             .landlordAddressCorrect(
                 get(respondentPropertyDetails, RespondentPropertyDetailsEntity::getLandlordAddressCorrect))
             .landlordPhoneNumber(get(respondent, CasePartyEntity::getPhoneNumberForCalls))
+            .extraSupportRequired(get(respondent, CasePartyEntity::getExtraSupportRequired))
+            .extraSupportRequiredDetails(get(respondent, CasePartyEntity::getExtraSupportRequiredDetails))
             .tenancyDetailsResponseEvidence(tenancyDetailsResponseEvidence)
             .propertyDetailsResponseEvidence(propertyDetailsResponseEvidence)
             .proposedRentResponseEvidence(proposedRentResponseEvidence)
