@@ -136,13 +136,17 @@ class CaseApplicationServiceTest {
 
         when(casePartyRepository.findByIdamIdAndCaseReference(CASE_REFERENCE, userId))
             .thenReturn(Optional.of(caseParty));
+        when(casePartyRepository.findStateByCaseReference(CASE_REFERENCE))
+            .thenReturn(Optional.of("AWAITING_SUBMISSION_TO_HMCTS"));
 
         EnrichedApplicationDto result = applicationService.getCaseByCaseReference(CASE_REFERENCE, userId);
 
         assertThat(result.getCaseReference()).isEqualTo(CASE_REFERENCE);
         assertThat(result.getTenancyType()).isEqualTo(ASSURED_PERIODIC_TENANCY);
+        assertThat(result.getState()).isEqualTo(State.AWAITING_SUBMISSION_TO_HMCTS);
 
         verify(casePartyRepository).findByIdamIdAndCaseReference(CASE_REFERENCE, userId);
+        verify(casePartyRepository).findStateByCaseReference(CASE_REFERENCE);
         verifyNoMoreInteractions(casePartyRepository);
     }
 

@@ -8,7 +8,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import uk.gov.hmcts.reform.pt.ccd.domain.State;
 import uk.gov.hmcts.reform.pt.dto.ApplicationDto;
 import uk.gov.hmcts.reform.pt.dto.EnrichedApplicationDto;
 import uk.gov.hmcts.reform.pt.idam.IdamAuthenticator;
@@ -28,6 +27,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static uk.gov.hmcts.reform.pt.ccd.domain.State.CASE_ISSUED;
 
 @WebMvcTest(ApplicationController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -65,7 +65,7 @@ class ApplicationControllerTest {
 
         ApplicationDto application = ApplicationDto.builder()
             .caseReference(CASE_REFERENCE)
-            .state(State.CASE_ISSUED)
+            .state(CASE_ISSUED)
             .build();
 
         when(securityContextService.getCurrentUserDetails()).thenReturn(userInfo);
@@ -88,6 +88,7 @@ class ApplicationControllerTest {
     void shouldGetApplicationByCaseReference() throws Exception {
         EnrichedApplicationDto application = EnrichedApplicationDto.builder()
             .caseReference(CASE_REFERENCE)
+            .state(CASE_ISSUED)
             .build();
 
         UserInfo userInfo = UserInfo.builder()
@@ -104,7 +105,8 @@ class ApplicationControllerTest {
                             .header("ServiceAuthorization", S2S)
                             .accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.caseReference").value(CASE_REFERENCE));
+            .andExpect(jsonPath("$.caseReference").value(CASE_REFERENCE))
+            .andExpect(jsonPath("$.state").value("CASE_ISSUED"));
 
         verify(securityContextService).getCurrentUserDetails();
         verify(caseApplicationService).getCaseByCaseReference(eq(CASE_REFERENCE), any(UUID.class));
