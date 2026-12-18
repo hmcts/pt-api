@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.pt.ccd.domain.State;
 import uk.gov.hmcts.reform.pt.dto.ApplicationDto;
 import uk.gov.hmcts.reform.pt.dto.EnrichedApplicationDto;
+import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
 import uk.gov.hmcts.reform.pt.exception.CaseNotFoundException;
 import uk.gov.hmcts.reform.pt.exception.InvalidCaseReferenceException;
 import uk.gov.hmcts.reform.pt.mapper.ApplicationMapper;
@@ -68,8 +69,13 @@ public class CaseApplicationService {
             throw new InvalidCaseReferenceException(caseReference);
         }
 
-        return casePartyRepository.findByIdamIdAndCaseReference(caseReference, userId)
-            .map(ApplicationMapper::toEnrichedDto)
+        CasePartyEntity caseParty = casePartyRepository.findByIdamIdAndCaseReference(caseReference, userId)
             .orElseThrow(() -> new CaseNotFoundException(caseReference));
+
+        State state = casePartyRepository.findStateByCaseReference(caseReference)
+            .map(State::valueOf)
+            .orElse(null);
+
+        return ApplicationMapper.toEnrichedDto(caseParty, state);
     }
 }

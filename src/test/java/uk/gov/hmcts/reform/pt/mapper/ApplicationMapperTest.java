@@ -49,6 +49,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static uk.gov.hmcts.reform.pt.ccd.domain.State.AWAITING_SUBMISSION_TO_HMCTS;
 
 class ApplicationMapperTest {
 
@@ -71,7 +72,7 @@ class ApplicationMapperTest {
         UUID userId = UUID.randomUUID();
         CasePartyEntity caseParty = fullCaseParty(userId);
 
-        EnrichedApplicationDto result = ApplicationMapper.toEnrichedDto(caseParty);
+        EnrichedApplicationDto result = ApplicationMapper.toEnrichedDto(caseParty, AWAITING_SUBMISSION_TO_HMCTS);
 
         assertThat(result)
             .usingRecursiveComparison()
@@ -86,7 +87,7 @@ class ApplicationMapperTest {
             null,
             null
         );
-        assertThatThrownBy(() -> ApplicationMapper.toEnrichedDto(caseParty))
+        assertThatThrownBy(() -> ApplicationMapper.toEnrichedDto(caseParty, AWAITING_SUBMISSION_TO_HMCTS))
             .isInstanceOf(CaseNotFoundException.class)
             .hasMessageContaining("Case not found for case party");
     }
@@ -255,7 +256,7 @@ class ApplicationMapperTest {
             null,
             null
         );
-        EnrichedApplicationDto result = ApplicationMapper.toEnrichedDto(caseParty);
+        EnrichedApplicationDto result = ApplicationMapper.toEnrichedDto(caseParty, AWAITING_SUBMISSION_TO_HMCTS);
 
         assertThat(result.getPostcode()).isEmpty();
     }
@@ -270,7 +271,7 @@ class ApplicationMapperTest {
             null,
             null
         );
-        EnrichedApplicationDto result = ApplicationMapper.toEnrichedDto(caseParty);
+        EnrichedApplicationDto result = ApplicationMapper.toEnrichedDto(caseParty, AWAITING_SUBMISSION_TO_HMCTS);
 
         assertThat(result.getApplicationType()).isNull();
     }
@@ -283,7 +284,7 @@ class ApplicationMapperTest {
             null,
             null
         );
-        EnrichedApplicationDto result = ApplicationMapper.toEnrichedDto(caseParty);
+        EnrichedApplicationDto result = ApplicationMapper.toEnrichedDto(caseParty, AWAITING_SUBMISSION_TO_HMCTS);
 
         assertThat(result.getApplicantIdamUserId()).isNull();
     }
@@ -1052,7 +1053,7 @@ class ApplicationMapperTest {
                            .build());
 
         CasePartyEntity applicant = CasePartyEntity.builder().ptCase(ptCaseEntity).build();
-        assertThat(ApplicationMapper.toEnrichedDto(applicant).getLandlordDetails())
+        assertThat(ApplicationMapper.toEnrichedDto(applicant, AWAITING_SUBMISSION_TO_HMCTS).getLandlordDetails())
             .usingRecursiveComparison()
             .isEqualTo(result);
     }
@@ -1082,7 +1083,8 @@ class ApplicationMapperTest {
 
         assertThat(ApplicationMapper.mapLandlordDetails(ptCaseEntity)).isNull();
         CasePartyEntity applicant = CasePartyEntity.builder().ptCase(ptCaseEntity).build();
-        assertThat(ApplicationMapper.toEnrichedDto(applicant).getLandlordDetails()).isNull();
+        assertThat(ApplicationMapper.toEnrichedDto(applicant, AWAITING_SUBMISSION_TO_HMCTS).getLandlordDetails())
+            .isNull();
     }
 
     @Test
@@ -1250,6 +1252,7 @@ class ApplicationMapperTest {
     private static EnrichedApplicationDto expectedDto(UUID userId) {
         return EnrichedApplicationDto.builder()
             .caseReference(CASE_REFERENCE)
+            .state(AWAITING_SUBMISSION_TO_HMCTS)
             .postcode(POSTCODE)
             .applicationType(APPLICATION_TYPE)
             .tenancyType(TENANCY_TYPE)
