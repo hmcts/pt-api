@@ -180,8 +180,10 @@ public class PTCase {
 
     @CCD(
         label = """
-            Case Number: ${[CASE_REFERENCE]}<br>
-            ${formattedPropertyAddress}<br>
+            Case Number: ${[CASE_REFERENCE]}
+
+            ${formattedPropertyAddress} \s
+
             ${formattedCaseName}
             """,
         typeOverride = FieldType.Label,
