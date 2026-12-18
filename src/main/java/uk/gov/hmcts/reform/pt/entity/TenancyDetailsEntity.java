@@ -61,7 +61,7 @@ public class TenancyDetailsEntity extends AuditableEntity {
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    private YesOrNo tenancyIncludeFacilities;
+    private YesOrNo otherFacilitiesAvailable;
 
     @Column(length = 500)
     private String otherFacilitiesDetails;

@@ -301,7 +301,7 @@ class ApplicationMapperTest {
             .receivedLandlordNoticeProposingNewRent(YesOrNo.YES)
             .noUploadOfNoticeProposingNewRentReason("Paper copy only")
             .noticeLegallyValid(YesOrNo.NO)
-            .noticeNotLegallyValidReason("Incorrect notice period")
+            .noticeNotLegallyValidDetails("Incorrect notice period")
             .rentIncreaseToCauseHardship(YesOrNo.YES)
             .rentIncreaseToCauseHardshipDetails("Financial hardship")
             .build();
@@ -384,7 +384,7 @@ class ApplicationMapperTest {
         DocumentEntity repairsDoc = TestFixture.newDocumentEntity("repairs", DocumentType.TENANT_REPAIRS_EVIDENCE);
 
         TenancyDetailsEntity tenancyDetails = TenancyDetailsEntity.builder()
-            .tenancyIncludeFacilities(YesOrNo.YES)
+            .otherFacilitiesAvailable(YesOrNo.YES)
             .otherFacilitiesDetails("Parking and garden")
             .furnitureProvidedInTenancy(YesOrNo.YES)
             .furnitureProvidedInTenancyDetails("Bed, table")
@@ -402,8 +402,8 @@ class ApplicationMapperTest {
             .rentingRoomDetails("Room details")
             .otherMethodOfRentDetails("Other details")
             .propertyFloorPlanAvailable(YesOrNo.YES)
-            .floorplanManualDetails("Manual plan details")
-            .propertyIndoorFeatures("Indoor features")
+            .floorPlanManualDetails("Manual plan details")
+            .indoorFeatures("Indoor features")
             .sharePropertyWithLandlord(YesOrNo.NO)
             .sharePropertyWithLandlordDetails("No sharing")
             .build();
