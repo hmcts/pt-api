@@ -5,5 +5,6 @@
   "email": "test.applicant@example.com",
   "postcode": "BH1 3BP",
   "applicationType": "challengeRentIncrease",
-  "tenancyType": "assuredPeriodicTenancy"
+  "tenancyType": "assuredPeriodicTenancy",
+  "state": "AWAITING_SUBMISSION_TO_HMCTS"
 }

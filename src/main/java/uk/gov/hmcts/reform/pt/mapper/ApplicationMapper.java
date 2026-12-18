@@ -4,6 +4,7 @@ import lombok.experimental.UtilityClass;
 import uk.gov.hmcts.reform.pt.ccd.domain.DocumentType;
 import uk.gov.hmcts.reform.pt.ccd.domain.PartyRole;
 import uk.gov.hmcts.reform.pt.ccd.domain.RepresentativeType;
+import uk.gov.hmcts.reform.pt.ccd.domain.State;
 import uk.gov.hmcts.reform.pt.dto.ApplicationDto;
 import uk.gov.hmcts.reform.pt.dto.EnrichedApplicationDto;
 import uk.gov.hmcts.reform.pt.dto.ContactPreferencesDto;
@@ -48,7 +49,7 @@ public class ApplicationMapper {
             .build();
     }
 
-    public static EnrichedApplicationDto toEnrichedDto(CasePartyEntity caseParty) {
+    public static EnrichedApplicationDto toEnrichedDto(CasePartyEntity caseParty, State state) {
         PTCaseEntity ptCase = caseParty.getPtCase();
         if (ptCase == null) {
             throw new CaseNotFoundException("Case not found for case party: " + caseParty.getId());
@@ -56,6 +57,7 @@ public class ApplicationMapper {
 
         return EnrichedApplicationDto.builder()
             .caseReference(ptCase.getCaseReference())
+            .state(state)
             .postcode(
                 ptCase.getPropertyAddress() != null
                     ? ptCase.getPropertyAddress().getPostcode()
