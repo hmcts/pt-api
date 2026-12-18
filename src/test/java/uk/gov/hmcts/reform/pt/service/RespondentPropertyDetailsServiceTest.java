@@ -44,6 +44,8 @@ class RespondentPropertyDetailsServiceTest {
             .respondToTenantAnswersAboutPropertyDetailsDescription("The property has two bedrooms, not three")
             .agreeWithRentProposedByTenant(YesOrNo.NO)
             .landlordProposedRentAmountAndReasons("950 a month, in line with similar flats nearby")
+            .respondToTribunalAboutTenantExperiencingHardshipAnswers(YesOrNo.YES)
+            .tenantsAnswersExperiencingHardshipResponse("The tenant has recently had a pay rise")
             .decisionWithoutHearing(YesOrNo.NO)
             .decisionWithoutHearingReason("The tenant's account of the repairs is disputed")
             .landlordAddressCorrect(YesOrNo.YES)
@@ -67,6 +69,9 @@ class RespondentPropertyDetailsServiceTest {
         assertThat(saved.getAgreeWithRentProposedByTenant()).isEqualTo(YesOrNo.NO);
         assertThat(saved.getLandlordProposedRentAmountAndReasons())
             .isEqualTo("950 a month, in line with similar flats nearby");
+        assertThat(saved.getRespondToTribunalAboutTenantExperiencingHardshipAnswers()).isEqualTo(YesOrNo.YES);
+        assertThat(saved.getTenantsAnswersExperiencingHardshipResponse())
+            .isEqualTo("The tenant has recently had a pay rise");
         assertThat(saved.getLandlordAddressCorrect()).isEqualTo(YesOrNo.YES);
         assertThat(casePropertyDetails.getDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
         assertThat(casePropertyDetails.getDecisionWithoutHearingReason())
@@ -156,6 +161,30 @@ class RespondentPropertyDetailsServiceTest {
 
         assertThat(existing.getAgreeWithRentProposedByTenant()).isEqualTo(YesOrNo.YES);
         assertThat(existing.getLandlordProposedRentAmountAndReasons()).isNull();
+    }
+
+    @Test
+    @DisplayName("Should clear the hardship response when the answer changes from yes to no")
+    void updateLandlordResponseClearsHardshipResponseWhenAnswerBecomesNo() {
+        RespondentPropertyDetailsEntity existing = RespondentPropertyDetailsEntity.builder()
+            .respondToTribunalAboutTenantExperiencingHardshipAnswers(YesOrNo.YES)
+            .tenantsAnswersExperiencingHardshipResponse("The tenant has recently had a pay rise")
+            .build();
+        PTCaseEntity ptCaseEntity = PTCaseEntity.builder().build();
+        CasePropertyDetailsEntity casePropertyDetails = CasePropertyDetailsEntity.builder()
+            .respondentPropertyDetails(existing)
+            .build();
+        when(casePropertyDetailsService.getOrCreateCasePropertyDetails(ptCaseEntity)).thenReturn(casePropertyDetails);
+
+        respondentPropertyDetailsService.updateLandlordResponse(
+            LandlordResponse.builder()
+                .respondToTribunalAboutTenantExperiencingHardshipAnswers(YesOrNo.NO)
+                .tenantsAnswersExperiencingHardshipResponse("Sent by mistake")
+                .build(),
+            ptCaseEntity);
+
+        assertThat(existing.getRespondToTribunalAboutTenantExperiencingHardshipAnswers()).isEqualTo(YesOrNo.NO);
+        assertThat(existing.getTenantsAnswersExperiencingHardshipResponse()).isNull();
     }
 
     @Test

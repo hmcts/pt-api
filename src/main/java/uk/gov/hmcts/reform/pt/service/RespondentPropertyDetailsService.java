@@ -53,6 +53,13 @@ public class RespondentPropertyDetailsService {
                           landlordResponse::getLandlordProposedRentAmountAndReasons,
                           entity::setLandlordProposedRentAmountAndReasons);
         }
+        YesOrNo respondAboutHardship = landlordResponse.getRespondToTribunalAboutTenantExperiencingHardshipAnswers();
+        if (respondAboutHardship != null) {
+            entity.setRespondToTribunalAboutTenantExperiencingHardshipAnswers(respondAboutHardship);
+            setIfElseNull(() -> respondAboutHardship == YesOrNo.YES,
+                          landlordResponse::getTenantsAnswersExperiencingHardshipResponse,
+                          entity::setTenantsAnswersExperiencingHardshipResponse);
+        }
         YesOrNo decisionWithoutHearing = landlordResponse.getDecisionWithoutHearing();
         if (decisionWithoutHearing != null) {
             casePropertyDetails.setDecisionWithoutHearing(decisionWithoutHearing);

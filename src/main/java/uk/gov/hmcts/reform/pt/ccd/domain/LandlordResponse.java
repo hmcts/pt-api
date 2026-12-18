@@ -54,6 +54,18 @@ public class LandlordResponse {
     private String landlordProposedRentAmountAndReasons;
 
     @CCD(
+        label = "Responding to the tribunal about the tenant's answers about experiencing hardship",
+        access = {CitizenAccess.class}
+    )
+    private YesOrNo respondToTribunalAboutTenantExperiencingHardshipAnswers;
+
+    @CCD(
+        label = "Response to the tenant's answers about experiencing hardship",
+        access = {CitizenAccess.class}
+    )
+    private String tenantsAnswersExperiencingHardshipResponse;
+
+    @CCD(
         label = "Agrees to a decision without a hearing",
         access = {CitizenAccess.class}
     )

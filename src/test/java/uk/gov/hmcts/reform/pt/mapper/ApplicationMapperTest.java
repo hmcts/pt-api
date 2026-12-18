@@ -675,6 +675,8 @@ class ApplicationMapperTest {
             .respondToTenantAnswersAboutPropertyDetailsDescription("The property has two bedrooms, not three")
             .agreeWithRentProposedByTenant(YesOrNo.NO)
             .landlordProposedRentAmountAndReasons("950 a month, in line with similar flats nearby")
+            .respondToTribunalAboutTenantExperiencingHardshipAnswers(YesOrNo.YES)
+            .tenantsAnswersExperiencingHardshipResponse("The tenant has recently had a pay rise")
             .landlordAddressCorrect(YesOrNo.NO)
             .build();
 
@@ -704,6 +706,9 @@ class ApplicationMapperTest {
         assertThat(result.getAgreeWithRentProposedByTenant()).isEqualTo(YesOrNo.NO);
         assertThat(result.getLandlordProposedRentAmountAndReasons())
             .isEqualTo("950 a month, in line with similar flats nearby");
+        assertThat(result.getRespondToTribunalAboutTenantExperiencingHardshipAnswers()).isEqualTo(YesOrNo.YES);
+        assertThat(result.getTenantsAnswersExperiencingHardshipResponse())
+            .isEqualTo("The tenant has recently had a pay rise");
         assertThat(result.getDecisionWithoutHearing()).isEqualTo(YesOrNo.NO);
         assertThat(result.getDecisionWithoutHearingReason())
             .isEqualTo("The tenant's account is disputed");
