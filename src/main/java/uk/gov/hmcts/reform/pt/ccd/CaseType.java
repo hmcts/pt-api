@@ -75,8 +75,6 @@ public class CaseType implements CCDConfig<PTCase, State, UserRole> {
         builder.workBasketResultFields()
             .field(PTCase::getApplicantFirstName, label);
 
-        // Never displayed: puts caseHeaderMarkdown into the case view so XUI can resolve each state's
-        // TitleDisplay, the case header shown above every tab.
         builder.tab("hidden", "Hidden fields")
             .showCondition(NEVER_SHOW)
             .field(PTCase::getCaseHeaderMarkdown);

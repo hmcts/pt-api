@@ -179,7 +179,7 @@ public class PTCase {
     private String casePaymentHistoryViewer;
 
     @CCD(
-        label = "Case title",
+        label = "Case header",
         access = {CaseworkerAccess.class}
     )
     private String caseHeaderMarkdown;

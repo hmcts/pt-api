@@ -23,20 +23,12 @@ public class CaseFormatter {
         return "%s vs %s".formatted(getDisplayName(applicant), getDisplayName(respondent));
     }
 
-    /**
-     * Formats a 16-digit CCD case reference as four hyphenated groups of four, e.g. 5678-9123-4567-1241.
-     */
     public static String formatCaseReference(long caseReference) {
         String digits = String.format("%016d", caseReference);
         return String.join("-",
             digits.substring(0, 4), digits.substring(4, 8), digits.substring(8, 12), digits.substring(12, 16));
     }
 
-    /**
-     * Builds the case title shown by XUI above every case tab (the state's TitleDisplay, via
-     * {@code ${caseHeaderMarkdown}}): the case number, the property address and "[Tenant] vs [Landlord]",
-     * one per line. Lines with no value are omitted.
-     */
     public static String formatCaseTitle(long caseReference, String propertyAddress, String caseName) {
         return Stream.of(
                 "Case Number: " + formatCaseReference(caseReference),
