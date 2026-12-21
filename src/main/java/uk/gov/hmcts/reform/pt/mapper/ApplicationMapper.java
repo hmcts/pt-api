@@ -251,9 +251,9 @@ public class ApplicationMapper {
             .varyingAdditionalRentalServiceChargesDetails(
                 get(casePropertyDetails, CasePropertyDetailsEntity::getVaryingAdditionalRentalServiceChargesDetails))
             .anyOtherHouseholdManagementCharges(
-                get(casePropertyDetails, CasePropertyDetailsEntity::getOtherHouseholdManagementCharges))
+                get(casePropertyDetails, CasePropertyDetailsEntity::getAnyOtherHouseholdManagementCharges))
             .otherHouseholdManagementChargesDetails(
-                get(casePropertyDetails, CasePropertyDetailsEntity::getOtherHouseholdManagementChargesDetails))
+                get(casePropertyDetails, CasePropertyDetailsEntity::getAnyOtherHouseholdManagementChargesDetails))
             .applicantSuggestedMarketRent(
                 get(casePropertyDetails, CasePropertyDetailsEntity::getApplicantSuggestedMarketRent))
             .applicantSuggestedMarketRentFrequency(

@@ -210,8 +210,8 @@ class CasePropertyDetailsServiceTest {
         assertThat(existing.getUtilitiesCostYearly()).isEqualTo(BigDecimal.valueOf(960d));
         assertThat(existing.getUtilitiesFrequencyAndCostDetails()).isEqualTo("Utilities breakdown");
         assertThat(existing.getRentInclusiveOfUtilityCharges()).isEqualTo(YesOrNo.YES);
-        assertThat(existing.getOtherHouseholdManagementCharges()).isEqualTo(YesOrNo.YES);
-        assertThat(existing.getOtherHouseholdManagementChargesDetails()).isEqualTo("Other charges");
+        assertThat(existing.getAnyOtherHouseholdManagementCharges()).isEqualTo(YesOrNo.YES);
+        assertThat(existing.getAnyOtherHouseholdManagementChargesDetails()).isEqualTo("Other charges");
         assertThat(existing.getAdditionalRentalServiceChargesVary()).isEqualTo(YesOrNo.YES);
         assertThat(existing.getVaryingAdditionalRentalServiceChargesDetails()).isEqualTo("Charge variations");
     }

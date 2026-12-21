@@ -104,11 +104,11 @@ public class CasePropertyDetailsService {
         );
         setIfNotNull(
             details.getAnyOtherHouseholdManagementCharges(),
-            casePropertyDetails::setOtherHouseholdManagementCharges
+            casePropertyDetails::setAnyOtherHouseholdManagementCharges
         );
         setIfNotNull(
             details.getOtherHouseholdManagementChargesDetails(),
-            casePropertyDetails::setOtherHouseholdManagementChargesDetails
+            casePropertyDetails::setAnyOtherHouseholdManagementChargesDetails
         );
         setIfNotNull(
             details.getAdditionalRentalServiceChargesVary(),

@@ -4,6 +4,12 @@ ALTER TABLE case_property_details
 ALTER TABLE case_property_details
   RENAME COLUMN property_indoor_features TO indoor_features;
 
+ALTER TABLE case_property_details
+  RENAME COLUMN other_household_management_charges TO any_other_household_management_charges;
+
+ALTER TABLE case_property_details
+  RENAME COLUMN other_household_management_charges_details TO any_other_household_management_charges_details;
+
 ALTER TABLE case_property_address
   RENAME COLUMN post_code TO postcode;
 

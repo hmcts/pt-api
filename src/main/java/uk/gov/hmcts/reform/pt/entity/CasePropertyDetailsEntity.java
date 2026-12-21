@@ -101,10 +101,10 @@ public class CasePropertyDetailsEntity extends AuditableEntity {
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    private YesOrNo otherHouseholdManagementCharges;
+    private YesOrNo anyOtherHouseholdManagementCharges;
 
     @Column(length = 500)
-    private String otherHouseholdManagementChargesDetails;
+    private String anyOtherHouseholdManagementChargesDetails;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
