@@ -37,7 +37,7 @@ public class NoticeOfRentIncreaseService {
         );
         setIfNotNull(details.getNoticeLegallyValid(), noticeOfRentIncreaseEntity::setNoticeLegallyValid);
         setIfNotNull(details.getNoticeNotLegallyValidDetails(),
-                     noticeOfRentIncreaseEntity::setNoticeNotLegallyValidReason);
+                     noticeOfRentIncreaseEntity::setNoticeNotLegallyValidDetails);
         setIfNotNull(details.getRentIncreaseToCauseHardship(),
                      noticeOfRentIncreaseEntity::setRentIncreaseToCauseHardship);
         setIfNotNull(details.getRentIncreaseToCauseHardshipDetails(),

@@ -61,8 +61,8 @@ class CasePropertyDetailsServiceTest {
         assertThat(existing.getRentingRoomDetails()).isNull();
         assertThat(existing.getOtherMethodOfRentDetails()).isNull();
         assertThat(existing.getPropertyFloorPlanAvailable()).isEqualTo(YesOrNo.YES);
-        assertThat(existing.getFloorplanManualDetails()).isNull();
-        assertThat(existing.getPropertyIndoorFeatures()).isEqualTo("Central heating");
+        assertThat(existing.getFloorPlanManualDetails()).isNull();
+        assertThat(existing.getIndoorFeatures()).isEqualTo("Central heating");
         assertThat(existing.getSharePropertyWithLandlord()).isEqualTo(YesOrNo.NO);
         assertThat(existing.getSharePropertyWithLandlordDetails()).isNull();
     }
@@ -76,7 +76,7 @@ class CasePropertyDetailsServiceTest {
             .rentingRoomDetails("Previous room details")
             .otherMethodOfRentDetails("Previous other details")
             .propertyFloorPlanAvailable(YesOrNo.NO)
-            .floorplanManualDetails("Previous layout")
+            .floorPlanManualDetails("Previous layout")
             .sharePropertyWithLandlord(YesOrNo.YES)
             .sharePropertyWithLandlordDetails("Previous sharing details")
             .build();
@@ -98,7 +98,7 @@ class CasePropertyDetailsServiceTest {
         assertThat(existing.getRentingRoomDetails()).isNull();
         assertThat(existing.getOtherMethodOfRentDetails()).isNull();
         assertThat(existing.getPropertyFloorPlanAvailable()).isEqualTo(YesOrNo.YES);
-        assertThat(existing.getFloorplanManualDetails()).isNull();
+        assertThat(existing.getFloorPlanManualDetails()).isNull();
         assertThat(existing.getSharePropertyWithLandlord()).isEqualTo(YesOrNo.NO);
         assertThat(existing.getSharePropertyWithLandlordDetails()).isNull();
     }
@@ -110,7 +110,7 @@ class CasePropertyDetailsServiceTest {
             .typeOfPropertyRenting(PropertyType.OTHER)
             .otherMethodOfRentDetails("Previous other details")
             .propertyFloorPlanAvailable(YesOrNo.NO)
-            .floorplanManualDetails("Previous layout")
+            .floorPlanManualDetails("Previous layout")
             .sharePropertyWithLandlord(YesOrNo.YES)
             .sharePropertyWithLandlordDetails("Previous sharing details")
             .build();
@@ -124,7 +124,7 @@ class CasePropertyDetailsServiceTest {
 
         verify(casePropertyDetailsRepository).save(existing);
         assertThat(existing.getOtherMethodOfRentDetails()).isEqualTo("Previous other details");
-        assertThat(existing.getFloorplanManualDetails()).isEqualTo("Previous layout");
+        assertThat(existing.getFloorPlanManualDetails()).isEqualTo("Previous layout");
         assertThat(existing.getSharePropertyWithLandlordDetails()).isEqualTo("Previous sharing details");
     }
 
@@ -210,8 +210,8 @@ class CasePropertyDetailsServiceTest {
         assertThat(existing.getUtilitiesCostYearly()).isEqualTo(BigDecimal.valueOf(960d));
         assertThat(existing.getUtilitiesFrequencyAndCostDetails()).isEqualTo("Utilities breakdown");
         assertThat(existing.getRentInclusiveOfUtilityCharges()).isEqualTo(YesOrNo.YES);
-        assertThat(existing.getOtherHouseholdManagementCharges()).isEqualTo(YesOrNo.YES);
-        assertThat(existing.getOtherHouseholdManagementChargesDetails()).isEqualTo("Other charges");
+        assertThat(existing.getAnyOtherHouseholdManagementCharges()).isEqualTo(YesOrNo.YES);
+        assertThat(existing.getAnyOtherHouseholdManagementChargesDetails()).isEqualTo("Other charges");
         assertThat(existing.getAdditionalRentalServiceChargesVary()).isEqualTo(YesOrNo.YES);
         assertThat(existing.getVaryingAdditionalRentalServiceChargesDetails()).isEqualTo("Charge variations");
     }

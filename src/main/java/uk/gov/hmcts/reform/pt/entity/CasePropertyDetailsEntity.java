@@ -50,10 +50,10 @@ public class CasePropertyDetailsEntity extends AuditableEntity {
     private String otherMethodOfRentDetails;
 
     @Column(length = 500)
-    private String floorplanManualDetails;
+    private String floorPlanManualDetails;
 
     @Column(length = 500)
-    private String propertyIndoorFeatures;
+    private String indoorFeatures;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
@@ -101,10 +101,10 @@ public class CasePropertyDetailsEntity extends AuditableEntity {
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    private YesOrNo otherHouseholdManagementCharges;
+    private YesOrNo anyOtherHouseholdManagementCharges;
 
     @Column(length = 500)
-    private String otherHouseholdManagementChargesDetails;
+    private String anyOtherHouseholdManagementChargesDetails;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)

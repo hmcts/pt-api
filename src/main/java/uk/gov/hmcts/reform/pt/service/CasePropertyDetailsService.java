@@ -51,9 +51,9 @@ public class CasePropertyDetailsService {
             propertyDetails.getPropertyFloorPlanAvailable(),
             YesOrNo.NO,
             propertyDetails::getFloorPlanManualDetails,
-            casePropertyDetails::setFloorplanManualDetails
+            casePropertyDetails::setFloorPlanManualDetails
         );
-        setIfNotNull(propertyDetails.getIndoorFeatures(), casePropertyDetails::setPropertyIndoorFeatures);
+        setIfNotNull(propertyDetails.getIndoorFeatures(), casePropertyDetails::setIndoorFeatures);
         setIfNotNull(propertyDetails.getSharePropertyWithLandlord(), casePropertyDetails::setSharePropertyWithLandlord);
         setIfAnswerIs(
             propertyDetails.getSharePropertyWithLandlord(),
@@ -104,11 +104,11 @@ public class CasePropertyDetailsService {
         );
         setIfNotNull(
             details.getAnyOtherHouseholdManagementCharges(),
-            casePropertyDetails::setOtherHouseholdManagementCharges
+            casePropertyDetails::setAnyOtherHouseholdManagementCharges
         );
         setIfNotNull(
             details.getOtherHouseholdManagementChargesDetails(),
-            casePropertyDetails::setOtherHouseholdManagementChargesDetails
+            casePropertyDetails::setAnyOtherHouseholdManagementChargesDetails
         );
         setIfNotNull(
             details.getAdditionalRentalServiceChargesVary(),
