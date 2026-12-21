@@ -179,15 +179,8 @@ public class PTCase {
     private String casePaymentHistoryViewer;
 
     @CCD(
-        label = """
-            Case Number: ${[CASE_REFERENCE]}
-
-            ${formattedPropertyAddress}
-
-            ${formattedCaseName}
-            """,
-        typeOverride = FieldType.Label,
+        label = "Case title",
         access = {CaseworkerAccess.class}
     )
-    private String caseHeader;
+    private String caseHeaderMarkdown;
 }

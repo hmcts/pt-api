@@ -47,6 +47,10 @@ class PTCaseViewTest {
         assertThat(result.getFormattedPropertyAddress())
             .isEqualTo("10 Downing Street, Westminster, London, Greater London, SW1A 2AA");
         assertThat(result.getFormattedCaseName()).isEqualTo("Jane Doe vs John Smith");
+        assertThat(result.getCaseHeaderMarkdown())
+            .contains(">Case Number: 1234-5678-9012-3456</p>")
+            .contains(">10 Downing Street, Westminster, London, Greater London, SW1A 2AA</p>")
+            .contains(">Jane Doe vs John Smith</p>");
         assertThat(result.getPropertyDetails())
             .satisfies(address -> {
                 assertThat(address.getAddressLine1()).isEqualTo("10 Downing Street");

@@ -75,22 +75,19 @@ public class CaseType implements CCDConfig<PTCase, State, UserRole> {
         builder.workBasketResultFields()
             .field(PTCase::getApplicantFirstName, label);
 
+        // Never displayed: puts caseHeaderMarkdown into the case view so XUI can resolve each state's
+        // TitleDisplay, the case header shown above every tab.
+        builder.tab("hidden", "Hidden fields")
+            .showCondition(NEVER_SHOW)
+            .field(PTCase::getCaseHeaderMarkdown);
+
         builder.tab("Example", "Example Tab")
-            .field(PTCase::getFormattedPropertyAddress, NEVER_SHOW)
-            .field(PTCase::getFormattedCaseName, NEVER_SHOW)
-            .field(PTCase::getCaseHeader)
             .field(PTCase::getApplicantFirstName);
         builder.tab("serviceRequest", "Service Request")
             .showCondition(stateNotEquals(AWAITING_SUBMISSION_TO_HMCTS))
-            .field(PTCase::getFormattedPropertyAddress, NEVER_SHOW)
-            .field(PTCase::getFormattedCaseName, NEVER_SHOW)
-            .field(PTCase::getCaseHeader)
             .field("waysToPay");
         builder.tab("paymentHistory", "Payment History")
             .showCondition(stateNotEquals(AWAITING_SUBMISSION_TO_HMCTS))
-            .field(PTCase::getFormattedPropertyAddress, NEVER_SHOW)
-            .field(PTCase::getFormattedCaseName, NEVER_SHOW)
-            .field(PTCase::getCaseHeader)
             .field(PTCase::getCasePaymentHistoryViewer);
     }
 }

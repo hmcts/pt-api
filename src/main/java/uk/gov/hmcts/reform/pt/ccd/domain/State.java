@@ -22,7 +22,7 @@ public enum State implements HasLabel {
     @CCD(
         label = "Awaiting Submission to HMCTS",
         access = {ClaimantAccess.class, RasValidationAccess.class, CaseworkerReadAccess.class},
-        hint = "${caseTitleMarkdown}"
+        hint = "${caseHeaderMarkdown}"
     )
     AWAITING_SUBMISSION_TO_HMCTS("Awaiting Submission to HMCTS"),
 
@@ -30,7 +30,7 @@ public enum State implements HasLabel {
         label = "Pending Case Issued",
         access = {ClaimantAccess.class,  RasValidationAccess.class,
             InternalCaseFlagAccess.class, GlobalSearchAccess.class, CaseworkerReadAccess.class},
-        hint = "${caseTitleMarkdown}"
+        hint = "${caseHeaderMarkdown}"
     )
     PENDING_CASE_ISSUED("Pending Case Issued"),
 
@@ -38,63 +38,71 @@ public enum State implements HasLabel {
         label = "Case Issued",
         access = {CaseworkerReadAccess.class, ClaimantAccess.class, RasValidationAccess.class,
             GlobalSearchAccess.class},
-        hint = "${caseTitleMarkdown}"
+        hint = "${caseHeaderMarkdown}"
     )
     CASE_ISSUED("Case Issued"),
 
     @CCD(
         label = "Draft Discarded",
         access = {CaseworkerReadAccess.class, ClaimantAccess.class, RasValidationAccess.class,
-            GlobalSearchAccess.class}
+            GlobalSearchAccess.class},
+        hint = "${caseHeaderMarkdown}"
     )
     DRAFT_DISCARDED("Draft Discarded"),
 
     @CCD(
         label = "Requested for Deletion",
         access = {CaseworkerReadAccess.class, ClaimantAccess.class, RasValidationAccess.class,
-            GlobalSearchAccess.class}
+            GlobalSearchAccess.class},
+        hint = "${caseHeaderMarkdown}"
     )
     REQUESTED_FOR_DELETION("Requested for Deletion"),
 
     @CCD(
         label = "Case progression",
         access = {CaseworkerReadAccess.class, ClaimantAccess.class, RasValidationAccess.class,
-            GlobalSearchAccess.class}
+            GlobalSearchAccess.class},
+        hint = "${caseHeaderMarkdown}"
     )
     CASE_PROGRESSION("Case progression"),
 
     @CCD(
         label = "Awaiting Listing",
         access = {CaseworkerReadAccess.class, ClaimantAccess.class, RasValidationAccess.class,
-            GlobalSearchAccess.class}
+            GlobalSearchAccess.class},
+        hint = "${caseHeaderMarkdown}"
     )
     HEARING_READINESS("Awaiting Listing"),
 
     @CCD(
         label = "Awaiting Hearing",
         access = {CaseworkerReadAccess.class, ClaimantAccess.class, RasValidationAccess.class,
-            GlobalSearchAccess.class}
+            GlobalSearchAccess.class},
+        hint = "${caseHeaderMarkdown}"
     )
     PREPARE_FOR_HEARING_CONDUCT_HEARING("Awaiting Hearing"),
 
     @CCD(
         label = "Awaiting Judgement",
         access = {CaseworkerReadAccess.class, ClaimantAccess.class, RasValidationAccess.class,
-            GlobalSearchAccess.class}
+            GlobalSearchAccess.class},
+        hint = "${caseHeaderMarkdown}"
     )
     AWAITING_JUDGMENT("Awaiting Judgement"),
 
     @CCD(
         label = "Closed",
         access = {CaseworkerReadAccess.class, ClaimantAccess.class, RasValidationAccess.class,
-            GlobalSearchAccess.class}
+            GlobalSearchAccess.class},
+        hint = "${caseHeaderMarkdown}"
     )
     CLOSED("Closed"),
 
     @CCD(
         label = "Case Stayed",
         access = {CaseworkerReadAccess.class, ClaimantAccess.class, RasValidationAccess.class,
-            GlobalSearchAccess.class}
+            GlobalSearchAccess.class},
+        hint = "${caseHeaderMarkdown}"
     )
     CASE_STAYED("Case Stayed"),
 
@@ -105,7 +113,8 @@ public enum State implements HasLabel {
      */
     @CCD(
         label = "Pending Disposal",
-        access = {SystemUserAccess.class, CaseworkerReadAccess.class}
+        access = {SystemUserAccess.class, CaseworkerReadAccess.class},
+        hint = "${caseHeaderMarkdown}"
     )
     PendingDisposal("Pending Disposal");
 
