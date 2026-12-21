@@ -23,25 +23,29 @@ import static uk.gov.hmcts.ccd.sdk.type.FieldType.FixedList;
 public class PTCase {
     @CCD(
         label = "Applicant's first name",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 100
     )
     private String applicantFirstName;
 
     @CCD(
         label = "Applicant's last name",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 100
     )
     private String applicantLastName;
 
     @CCD(
         label = "Applicant's email address",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 100
     )
     private String email;
 
     @CCD(
         label = "Applicant's postcode",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 16
     )
     private String postcode;
 
@@ -162,7 +166,8 @@ public class PTCase {
 
     @CCD(
         typeOverride = FieldType.TextArea,
-        access = {CaseworkerAccess.class}
+        access = {CaseworkerAccess.class},
+        max = 500
     )
     private String vettingInfoOther;
 

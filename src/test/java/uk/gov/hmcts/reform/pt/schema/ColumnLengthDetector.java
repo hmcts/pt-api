@@ -8,12 +8,14 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 
 public class ColumnLengthDetector {
 
-    public record ColumnInfo(String filename, String table, int length, String field, String column) {
+    // length is null when the field has no @Column
+    public record ColumnInfo(String filename, String table, Integer length, String field, String column) {
         public String toCsv() {
             return String.join(",", filename, table, String.valueOf(length), field, column);
         }
@@ -50,23 +52,22 @@ public class ColumnLengthDetector {
                     }
 
                     for (Field field : classUnderInspection.getDeclaredFields()) {
-                        if (field.getType().equals(String.class)) {
-                            Column column = field.getAnnotation(Column.class);
-
-                            if (column != null) {
-                                String columnName = column.name().isEmpty()
-                                    ? toSnakeCase(field.getName())
-                                    : column.name();
-
-                                results.add(new ColumnInfo(
-                                    originalFilename,
-                                    tableName,
-                                    column.length(),
-                                    field.getName(),
-                                    columnName
-                                ));
-                            }
+                        if (!field.getType().equals(String.class) || Modifier.isStatic(field.getModifiers())) {
+                            continue;
                         }
+
+                        Column column = field.getAnnotation(Column.class);
+                        String columnName = column == null || column.name().isEmpty()
+                            ? toSnakeCase(field.getName())
+                            : column.name();
+
+                        results.add(new ColumnInfo(
+                            originalFilename,
+                            tableName,
+                            column == null ? null : column.length(),
+                            field.getName(),
+                            columnName
+                        ));
                     }
                 }
             }

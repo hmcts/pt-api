@@ -18,31 +18,36 @@ import uk.gov.hmcts.reform.pt.ccd.accesscontrol.CitizenAccess;
 public class PartyDetails extends AddressDetails {
     @CCD(
         label = "First name",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 100
     )
     private String firstName;
 
     @CCD(
         label = "Last name",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 100
     )
     private String lastName;
 
     @CCD(
         label = "Organisation name",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 100
     )
     private String organisationName;
 
     @CCD(
         label = "Email address",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 100
     )
     private String emailAddress;
 
     @CCD(
         label = "Phone number",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 16
     )
     private String phoneNumber;
 

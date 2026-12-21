@@ -31,7 +31,7 @@ public class UploadedDocument {
     )
     private Document document;
 
-    @CCD
+    @CCD(max = 255)
     private String contentType;
 
     @CCD

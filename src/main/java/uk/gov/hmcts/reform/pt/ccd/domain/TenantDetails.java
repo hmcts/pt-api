@@ -14,13 +14,15 @@ import uk.gov.hmcts.reform.pt.ccd.accesscontrol.CitizenAccess;
 public class TenantDetails {
     @CCD(
         label = "Tenant's company name",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 100
     )
     private String companyName;
 
     @CCD(
         label = "Tenant's reference number for communications",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 50
     )
     private String referenceNumberForCommunications;
 

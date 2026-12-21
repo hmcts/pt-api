@@ -28,7 +28,8 @@ public class HelpWithFeesDetails {
 
     @CCD(
         label = "Help with fees reference number",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 32
     )
     private String referenceNumber;
 }

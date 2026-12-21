@@ -27,7 +27,8 @@ public class RentDetails {
 
     @CCD(
         label = "Previous tribunal case reference",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 30
     )
     private String previousTribunalCaseReference;
 
@@ -99,7 +100,8 @@ public class RentDetails {
 
     @CCD(
         label = "Council tax frequency and cost details",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String councilTaxFrequencyAndCostDetails;
 
@@ -135,7 +137,8 @@ public class RentDetails {
 
     @CCD(
         label = "Utilities paid frequency and cost details",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String utilitiesPaidFrequencyAndCostDetails;
 
@@ -180,7 +183,8 @@ public class RentDetails {
 
     @CCD(
         label = "Additional charges vary details",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String varyingAdditionalRentalServiceChargesDetails;
 
@@ -192,7 +196,8 @@ public class RentDetails {
 
     @CCD(
         label = "Other charges details",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String otherHouseholdManagementChargesDetails;
 
@@ -210,13 +215,15 @@ public class RentDetails {
 
     @CCD(
         label = "Applicant's suggested market rent frequency other details",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String applicantSuggestedMarketRentFrequencyOther;
 
     @CCD(
         label = "Applicant's suggested market rent reasons",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String applicantSuggestedMarketRentReasons;
 
@@ -235,7 +242,8 @@ public class RentDetails {
 
     @CCD(
         label = "Additional property information to consider when determining rent details",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String additionalInfoToConsiderWhenDeterminingRentDetails;
 }
