@@ -177,4 +177,10 @@ public class PTCase {
         typeOverride = CasePaymentHistoryViewer
     )
     private String casePaymentHistoryViewer;
+
+    @CCD(
+        label = "Case header",
+        access = {CaseworkerAccess.class}
+    )
+    private String caseHeaderMarkdown;
 }

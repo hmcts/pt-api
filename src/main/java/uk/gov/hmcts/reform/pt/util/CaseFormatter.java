@@ -1,6 +1,7 @@
 package uk.gov.hmcts.reform.pt.util;
 
 import lombok.experimental.UtilityClass;
+import org.springframework.web.util.HtmlUtils;
 import uk.gov.hmcts.reform.pt.entity.CasePartyEntity;
 
 import java.util.Objects;
@@ -10,18 +11,37 @@ import java.util.stream.Stream;
 
 @UtilityClass
 public class CaseFormatter {
+
+    private static final String CASE_TITLE_LINE =
+        "<p class=\"govuk-!-font-size-24 govuk-!-margin-top-0 govuk-!-margin-bottom-1\">%s</p>";
+
     public static String formatCaseName(CasePartyEntity applicant, CasePartyEntity respondent) {
         if (applicant == null || respondent == null) {
             return "";
         }
 
-        String applicantName = getFullName(applicant::getFirstName, applicant::getLastName);
-        String respondentName = getFullName(respondent::getFirstName, respondent::getLastName);
-        if (respondentName.isBlank()) {
-            respondentName = respondent.getOrganisationName();
-        }
+        return "%s vs %s".formatted(getDisplayName(applicant), getDisplayName(respondent));
+    }
 
-        return "%s vs %s".formatted(applicantName, respondentName);
+    public static String formatCaseReference(long caseReference) {
+        String digits = String.format("%016d", caseReference);
+        return String.join("-",
+            digits.substring(0, 4), digits.substring(4, 8), digits.substring(8, 12), digits.substring(12, 16));
+    }
+
+    public static String formatCaseTitle(long caseReference, String propertyAddress, String caseName) {
+        return Stream.of(
+                "Case Number: " + formatCaseReference(caseReference),
+                propertyAddress,
+                caseName)
+            .filter(line -> line != null && !line.isBlank())
+            .map(line -> CASE_TITLE_LINE.formatted(HtmlUtils.htmlEscape(line)))
+            .collect(Collectors.joining("\n"));
+    }
+
+    private static String getDisplayName(CasePartyEntity party) {
+        String name = getFullName(party::getFirstName, party::getLastName);
+        return name.isBlank() && party.getOrganisationName() != null ? party.getOrganisationName() : name;
     }
 
     private static String getFullName(Supplier<String> firstNameSupplier, Supplier<String> lastNameSupplier) {

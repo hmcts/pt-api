@@ -40,12 +40,16 @@ public class PTCaseView implements CaseView<PTCase, State> {
             .orElse(null);
         CasePropertyAddressEntity propertyAddress = ptCaseEntity.getPropertyAddress();
         PropertyDetails propertyDetails = getPropertyDetails(propertyAddress);
+        String formattedPropertyAddress = getFormattedPropertyAddress(propertyDetails);
+        String formattedCaseName = CaseFormatter.formatCaseName(applicant, respondent);
 
         return PTCase.builder()
             .applicantFirstName(applicant != null ? applicant.getFirstName() : null)
             .applicantLastName(applicant != null ? applicant.getLastName() : null)
-            .formattedPropertyAddress(getFormattedPropertyAddress(propertyDetails))
-            .formattedCaseName(CaseFormatter.formatCaseName(applicant, respondent))
+            .formattedPropertyAddress(formattedPropertyAddress)
+            .formattedCaseName(formattedCaseName)
+            .caseHeaderMarkdown(
+                CaseFormatter.formatCaseTitle(request.caseRef(), formattedPropertyAddress, formattedCaseName))
             .landlordDetails(getLandlordDetails(respondent))
             .propertyDetails(propertyDetails)
             .build();

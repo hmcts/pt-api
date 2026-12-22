@@ -10,6 +10,7 @@ import uk.gov.hmcts.reform.pt.ccd.accesscontrol.UserRole;
 
 import static java.lang.System.getenv;
 import static java.util.Optional.ofNullable;
+import static uk.gov.hmcts.reform.pt.ccd.common.CcdConstants.NEVER_SHOW;
 import static uk.gov.hmcts.reform.pt.ccd.domain.State.AWAITING_SUBMISSION_TO_HMCTS;
 
 /**
@@ -73,6 +74,10 @@ public class CaseType implements CCDConfig<PTCase, State, UserRole> {
             .field(PTCase::getApplicantFirstName, label);
         builder.workBasketResultFields()
             .field(PTCase::getApplicantFirstName, label);
+
+        builder.tab("hidden", "Hidden fields")
+            .showCondition(NEVER_SHOW)
+            .field(PTCase::getCaseHeaderMarkdown);
 
         builder.tab("Example", "Example Tab")
             .field(PTCase::getApplicantFirstName);
