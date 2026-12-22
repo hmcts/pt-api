@@ -103,13 +103,16 @@ class ColumnLengthSchemaCheckTest {
             }
 
             if (dbLength == null) {
-                problems.add(key + " (entity " + info.filename() + ") is not a column in the database");
+                problems.add(String.format(
+                    "%s (entity %s) is not a column in the database", key, info.filename()));
             } else if (info.length() == null) {
-                problems.add(key + " has no @Column in " + info.filename()
-                                 + ", so 255 is assumed, but the database column is " + dbLength);
+                problems.add(String.format(
+                    "%s has no @Column in %s, so 255 is assumed, but the database column is %d",
+                    key, info.filename(), dbLength));
             } else if (!info.length().equals(dbLength)) {
-                problems.add(key + " declares length " + info.length()
-                                 + " in " + info.filename() + " but the database column is " + dbLength);
+                problems.add(String.format(
+                    "%s declares length %d in %s but the database column is %d",
+                    key, info.length(), info.filename(), dbLength));
             }
         }
 
@@ -135,28 +138,33 @@ class ColumnLengthSchemaCheckTest {
             }
 
             if (entry == null) {
-                problems.add(path + " is not in field-lengths.json");
+                problems.add(String.format("%s is not in field-lengths.json", path));
                 continue;
             }
 
             if (max == null) {
-                problems.add(path + " has no @CCD max, field-lengths.json gives " + entry.max());
+                problems.add(String.format(
+                    "%s has no @CCD max, field-lengths.json gives %d", path, entry.max()));
             } else if (max != entry.max()) {
-                problems.add(path + " has @CCD max " + max + " but field-lengths.json gives " + entry.max());
+                problems.add(String.format(
+                    "%s has @CCD max %d but field-lengths.json gives %d", path, max, entry.max()));
             }
 
             Integer dbLength = DB_LENGTHS.get(entry.column());
             if (dbLength == null) {
-                problems.add(path + " is saved to " + entry.column() + ", which is not a column in the database");
+                problems.add(String.format(
+                    "%s is saved to %s, which is not a column in the database", path, entry.column()));
             } else if (dbLength != entry.max()) {
-                problems.add(path + " has max " + entry.max() + " in field-lengths.json but "
-                                 + entry.column() + " is " + dbLength);
+                problems.add(String.format(
+                    "%s has max %d in field-lengths.json but %s is %d",
+                    path, entry.max(), entry.column(), dbLength));
             }
         }
 
         for (String path : lengthsFile.keySet()) {
             if (!ccdMaxLengths.containsKey(path) || NOT_SAVED.contains(path)) {
-                problems.add(path + " is in field-lengths.json but is not a saved String field on PTCase");
+                problems.add(String.format(
+                    "%s is in field-lengths.json but is not a saved String field on PTCase", path));
             }
         }
 
