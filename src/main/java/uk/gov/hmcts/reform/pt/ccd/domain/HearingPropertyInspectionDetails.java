@@ -21,7 +21,8 @@ public class HearingPropertyInspectionDetails {
 
     @CCD(
         label = "Reason for requesting a hearing",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String reasonHearingRequested;
 
@@ -33,7 +34,8 @@ public class HearingPropertyInspectionDetails {
 
     @CCD(
         label = "Reason for not agreeing to a decision without a hearing",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String noDecisionWithoutInspectionReason;
 }

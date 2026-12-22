@@ -21,7 +21,8 @@ public class TenancyAgreementDetails {
 
     @CCD(
         label = "Reason for no copy of tenancy agreement",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String noTenancyAgreementReason;
 

@@ -21,13 +21,15 @@ public class ApplicantContactPreferences {
 
     @CCD(
         label = "Mobile phone number applicant want to receive text updates for",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 16
     )
     private String textUpdatesPhoneNumber;
 
     @CCD(
         label = "Applicant wants to receive text updates",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 16
     )
     private String phoneNumberForCalls;
 }

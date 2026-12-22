@@ -25,7 +25,8 @@ public class LandlordResponse {
 
     @CCD(
         label = "Response to the tenant's answers about tenancy details",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String respondToTenantAnswersAboutTenancyDetailsDescription;
 
@@ -37,7 +38,8 @@ public class LandlordResponse {
 
     @CCD(
         label = "Response to the tenant's answers about property details",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String respondToTenantAnswersAboutPropertyDetailsDescription;
 
@@ -49,7 +51,8 @@ public class LandlordResponse {
 
     @CCD(
         label = "Landlord's proposed rent and reasons",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String landlordProposedRentAmountAndReasons;
 
@@ -61,7 +64,8 @@ public class LandlordResponse {
 
     @CCD(
         label = "Reason a decision cannot be made without a hearing",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String decisionWithoutHearingReason;
 
@@ -85,13 +89,15 @@ public class LandlordResponse {
 
     @CCD(
         label = "Reason a decision cannot be made without an inspection",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String noDecisionWithoutInspectionReason;
 
     @CCD(
         label = "Landlord phone number",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 16
     )
     private String landlordPhoneNumber;
 
@@ -103,7 +109,8 @@ public class LandlordResponse {
 
     @CCD(
         label = "Extra support the landlord needs",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String extraSupportRequiredDetails;
 

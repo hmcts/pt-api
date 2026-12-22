@@ -1,0 +1,362 @@
+{
+  "applicantContactPreferences.phoneNumberForCalls": {
+    "max": 16,
+    "column": "case_party.phone_number_for_calls"
+  },
+  "applicantContactPreferences.textUpdatesPhoneNumber": {
+    "max": 16,
+    "column": "case_party.text_updates_phone_number"
+  },
+  "applicantFirstName": {
+    "max": 100,
+    "column": "case_party.first_name"
+  },
+  "applicantLastName": {
+    "max": 100,
+    "column": "case_party.last_name"
+  },
+  "email": {
+    "max": 100,
+    "column": "case_party.email_address"
+  },
+  "extraSupportDetails.extraSupportRequiredDetails": {
+    "max": 500,
+    "column": "case_party.extra_support_required_details"
+  },
+  "hearingInspectionDetails.noDecisionWithoutInspectionReason": {
+    "max": 500,
+    "column": "case_property_details.no_decision_without_inspection_reason"
+  },
+  "hearingInspectionDetails.reasonHearingRequested": {
+    "max": 500,
+    "column": "case_property_details.decision_without_hearing_reason"
+  },
+  "helpWithFeesDetails.referenceNumber": {
+    "max": 32,
+    "column": "fee_help_with_fees.reference_number"
+  },
+  "landlordDetails.landlord.addressLine1": {
+    "max": 100,
+    "column": "case_party_address.address_line_1"
+  },
+  "landlordDetails.landlord.addressLine2": {
+    "max": 100,
+    "column": "case_party_address.address_line_2"
+  },
+  "landlordDetails.landlord.country": {
+    "max": 100,
+    "column": "case_party_address.country"
+  },
+  "landlordDetails.landlord.county": {
+    "max": 100,
+    "column": "case_party_address.county"
+  },
+  "landlordDetails.landlord.emailAddress": {
+    "max": 100,
+    "column": "case_party.email_address"
+  },
+  "landlordDetails.landlord.firstName": {
+    "max": 100,
+    "column": "case_party.first_name"
+  },
+  "landlordDetails.landlord.lastName": {
+    "max": 100,
+    "column": "case_party.last_name"
+  },
+  "landlordDetails.landlord.organisationName": {
+    "max": 100,
+    "column": "case_party.organisation_name"
+  },
+  "landlordDetails.landlord.phoneNumber": {
+    "max": 16,
+    "column": "case_party.phone_number_for_calls"
+  },
+  "landlordDetails.landlord.postTown": {
+    "max": 100,
+    "column": "case_party_address.town_city"
+  },
+  "landlordDetails.landlord.postcode": {
+    "max": 16,
+    "column": "case_party_address.post_code"
+  },
+  "landlordDetails.representative.addressLine1": {
+    "max": 100,
+    "column": "case_party_representative.address_line_1"
+  },
+  "landlordDetails.representative.addressLine2": {
+    "max": 100,
+    "column": "case_party_representative.address_line_2"
+  },
+  "landlordDetails.representative.country": {
+    "max": 100,
+    "column": "case_party_representative.country"
+  },
+  "landlordDetails.representative.county": {
+    "max": 100,
+    "column": "case_party_representative.county"
+  },
+  "landlordDetails.representative.emailAddress": {
+    "max": 100,
+    "column": "case_party_representative.email_address"
+  },
+  "landlordDetails.representative.firstName": {
+    "max": 100,
+    "column": "case_party_representative.first_name"
+  },
+  "landlordDetails.representative.lastName": {
+    "max": 100,
+    "column": "case_party_representative.last_name"
+  },
+  "landlordDetails.representative.organisationName": {
+    "max": 100,
+    "column": "case_party_representative.organisation_name"
+  },
+  "landlordDetails.representative.phoneNumber": {
+    "max": 16,
+    "column": "case_party_representative.phone_number"
+  },
+  "landlordDetails.representative.postTown": {
+    "max": 100,
+    "column": "case_party_representative.town_city"
+  },
+  "landlordDetails.representative.postcode": {
+    "max": 16,
+    "column": "case_party_representative.post_code"
+  },
+  "landlordResponse.decisionWithoutHearingReason": {
+    "max": 500,
+    "column": "respondent_property_details.no_decision_without_hearing_reason"
+  },
+  "landlordResponse.extraSupportRequiredDetails": {
+    "max": 500,
+    "column": "case_party.extra_support_required_details"
+  },
+  "landlordResponse.landlordAddress.addressLine1": {
+    "max": 100,
+    "column": "case_party_address.address_line_1"
+  },
+  "landlordResponse.landlordAddress.addressLine2": {
+    "max": 100,
+    "column": "case_party_address.address_line_2"
+  },
+  "landlordResponse.landlordAddress.country": {
+    "max": 100,
+    "column": "case_party_address.country"
+  },
+  "landlordResponse.landlordAddress.county": {
+    "max": 100,
+    "column": "case_party_address.county"
+  },
+  "landlordResponse.landlordAddress.postTown": {
+    "max": 100,
+    "column": "case_party_address.town_city"
+  },
+  "landlordResponse.landlordAddress.postcode": {
+    "max": 16,
+    "column": "case_party_address.post_code"
+  },
+  "landlordResponse.landlordPhoneNumber": {
+    "max": 16,
+    "column": "case_party.phone_number_for_calls"
+  },
+  "landlordResponse.landlordProposedRentAmountAndReasons": {
+    "max": 500,
+    "column": "respondent_property_details.landlord_proposed_rent_amount_and_reasons"
+  },
+  "landlordResponse.noDecisionWithoutInspectionReason": {
+    "max": 500,
+    "column": "respondent_property_details.no_decision_without_inspection_reason"
+  },
+  "landlordResponse.propertyDetailsResponseEvidence[].contentType": {
+    "max": 255,
+    "column": "document.content_type"
+  },
+  "landlordResponse.proposedRentResponseEvidence[].contentType": {
+    "max": 255,
+    "column": "document.content_type"
+  },
+  "landlordResponse.respondToTenantAnswersAboutPropertyDetailsDescription": {
+    "max": 500,
+    "column": "respondent_property_details.respond_to_tenant_answers_about_property_details_description"
+  },
+  "landlordResponse.respondToTenantAnswersAboutTenancyDetailsDescription": {
+    "max": 500,
+    "column": "respondent_property_details.respond_to_tenant_answers_about_tenancy_details_description"
+  },
+  "landlordResponse.tenancyDetailsResponseEvidence[].contentType": {
+    "max": 255,
+    "column": "document.content_type"
+  },
+  "noticeOfRentIncreaseDetails.landlordNoticeProposingNewRentDocument.contentType": {
+    "max": 255,
+    "column": "document.content_type"
+  },
+  "noticeOfRentIncreaseDetails.noUploadOfNoticeProposingNewRentReason": {
+    "max": 500,
+    "column": "notice_of_rent_increase.no_upload_of_notice_proposing_new_rent_reason"
+  },
+  "noticeOfRentIncreaseDetails.noticeNotLegallyValidDetails": {
+    "max": 500,
+    "column": "notice_of_rent_increase.notice_not_legally_valid_reason"
+  },
+  "noticeOfRentIncreaseDetails.noticeNotLegallyValidDocuments[].contentType": {
+    "max": 255,
+    "column": "document.content_type"
+  },
+  "noticeOfRentIncreaseDetails.rentIncreaseHardshipDocuments[].contentType": {
+    "max": 255,
+    "column": "document.content_type"
+  },
+  "noticeOfRentIncreaseDetails.rentIncreaseToCauseHardshipDetails": {
+    "max": 500,
+    "column": "notice_of_rent_increase.rent_increase_to_cause_hardship_details"
+  },
+  "postcode": {
+    "max": 16,
+    "column": "case_property_address.post_code"
+  },
+  "propertyDetails.additionalServicesProvidedInTenancyDetails": {
+    "max": 500,
+    "column": "tenancy_details.additional_services_provided_in_tenancy_details"
+  },
+  "propertyDetails.addressLine1": {
+    "max": 100,
+    "column": "case_property_address.address_line_1"
+  },
+  "propertyDetails.addressLine2": {
+    "max": 100,
+    "column": "case_property_address.address_line_2"
+  },
+  "propertyDetails.country": {
+    "max": 100,
+    "column": "case_property_address.country"
+  },
+  "propertyDetails.county": {
+    "max": 100,
+    "column": "case_property_address.county"
+  },
+  "propertyDetails.floorPlanDocuments[].contentType": {
+    "max": 255,
+    "column": "document.content_type"
+  },
+  "propertyDetails.floorPlanManualDetails": {
+    "max": 500,
+    "column": "case_property_details.floorplan_manual_details"
+  },
+  "propertyDetails.furnitureProvidedInTenancyDetails": {
+    "max": 500,
+    "column": "tenancy_details.furniture_provided_in_tenancy_details"
+  },
+  "propertyDetails.indoorFeatures": {
+    "max": 500,
+    "column": "case_property_details.property_indoor_features"
+  },
+  "propertyDetails.landlordRepairsDetails": {
+    "max": 500,
+    "column": "tenancy_details.landlord_repairs_details"
+  },
+  "propertyDetails.otherFacilitiesDetails": {
+    "max": 500,
+    "column": "tenancy_details.other_facilities_details"
+  },
+  "propertyDetails.otherMethodRentingDetails": {
+    "max": 500,
+    "column": "case_property_details.other_method_of_rent_details"
+  },
+  "propertyDetails.outsidePropertyDocuments[].contentType": {
+    "max": 255,
+    "column": "document.content_type"
+  },
+  "propertyDetails.postTown": {
+    "max": 100,
+    "column": "case_property_address.town_city"
+  },
+  "propertyDetails.postcode": {
+    "max": 16,
+    "column": "case_property_address.post_code"
+  },
+  "propertyDetails.rentingFlatDetails": {
+    "max": 500,
+    "column": "case_property_details.renting_flat_details"
+  },
+  "propertyDetails.rentingRoomDetails": {
+    "max": 500,
+    "column": "case_property_details.renting_room_details"
+  },
+  "propertyDetails.repairsEvidenceDocuments[].contentType": {
+    "max": 255,
+    "column": "document.content_type"
+  },
+  "propertyDetails.roomsDocuments[].contentType": {
+    "max": 255,
+    "column": "document.content_type"
+  },
+  "propertyDetails.sharePropertyWithLandlordDetails": {
+    "max": 500,
+    "column": "case_property_details.share_property_with_landlord_details"
+  },
+  "propertyDetails.tenantRepairsDetails": {
+    "max": 500,
+    "column": "tenancy_details.tenant_repairs_details"
+  },
+  "propertyDetails.tenantsPropertyRepairsDetails": {
+    "max": 500,
+    "column": "tenancy_details.tenants_property_repairs_details"
+  },
+  "rentDetails.additionalInfoToConsiderWhenDeterminingRentDetails": {
+    "max": 500,
+    "column": "case_property_details.additional_prop_info_to_consider_when_determining_rent_details"
+  },
+  "rentDetails.applicantSuggestedMarketRentFrequencyOther": {
+    "max": 500,
+    "column": "case_property_details.applicant_suggested_market_rent_frequency_other"
+  },
+  "rentDetails.applicantSuggestedMarketRentReasons": {
+    "max": 500,
+    "column": "case_property_details.applicant_suggested_market_rent_reasons"
+  },
+  "rentDetails.councilTaxFrequencyAndCostDetails": {
+    "max": 500,
+    "column": "case_property_details.council_tax_frequency_and_cost_details"
+  },
+  "rentDetails.otherHouseholdManagementChargesDetails": {
+    "max": 500,
+    "column": "case_property_details.other_household_management_charges_details"
+  },
+  "rentDetails.previousTribunalCaseReference": {
+    "max": 30,
+    "column": "tenancy_details.previous_tribunal_case_reference"
+  },
+  "rentDetails.suggestedMarketRentEvidence[].contentType": {
+    "max": 255,
+    "column": "document.content_type"
+  },
+  "rentDetails.utilitiesPaidFrequencyAndCostDetails": {
+    "max": 500,
+    "column": "case_property_details.utilities_frequency_and_cost_details"
+  },
+  "rentDetails.varyingAdditionalRentalServiceChargesDetails": {
+    "max": 500,
+    "column": "case_property_details.varying_additional_rental_service_charges_details"
+  },
+  "tenancyAgreementDetails.noTenancyAgreementReason": {
+    "max": 500,
+    "column": "tenancy_details.no_tenancy_agreement_reason"
+  },
+  "tenancyAgreementDetails.tenancyAgreementDocument.contentType": {
+    "max": 255,
+    "column": "document.content_type"
+  },
+  "tenantDetails.companyName": {
+    "max": 100,
+    "column": "case_party.organisation_name"
+  },
+  "tenantDetails.referenceNumberForCommunications": {
+    "max": 50,
+    "column": "case_party.reference_number_for_communications"
+  },
+  "vettingInfoOther": {
+    "max": 500,
+    "column": "missing_information_request.other_documents_information_description"
+  }
+}

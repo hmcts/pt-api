@@ -14,37 +14,43 @@ import uk.gov.hmcts.reform.pt.ccd.accesscontrol.CitizenAccess;
 public class AddressDetails {
     @CCD(
         label = "Address line 1",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 100
     )
     private String addressLine1;
 
     @CCD(
         label = "Address line 2",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 100
     )
     private String addressLine2;
 
     @CCD(
         label = "Post town",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 100
     )
     private String postTown;
 
     @CCD(
         label = "County",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 100
     )
     private String county;
 
     @CCD(
         label = "Postcode",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 16
     )
     private String postcode;
 
     @CCD(
         label = "Country",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 100
     )
     private String country;
 }

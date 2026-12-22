@@ -25,7 +25,8 @@ public class NoticeOfRentIncreaseDetails {
 
     @CCD(
         label = "Reason for no upload of notice proposing new rent",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String noUploadOfNoticeProposingNewRentReason;
 
@@ -43,7 +44,8 @@ public class NoticeOfRentIncreaseDetails {
 
     @CCD(
         label = "Details why notice is not legally valid",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String noticeNotLegallyValidDetails;
 
@@ -62,7 +64,8 @@ public class NoticeOfRentIncreaseDetails {
 
     @CCD(
         label = "Details why rent increase will cause hardship",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String rentIncreaseToCauseHardshipDetails;
 

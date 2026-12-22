@@ -49,6 +49,8 @@ public class PTCaseEntity extends AuditableEntity {
 
     @Column(length = 100)
     private String version;
+
+    @Column(length = 100)
     private String caseType;
 
     @Enumerated(EnumType.STRING)

@@ -30,19 +30,22 @@ public class PropertyDetails extends AddressDetails {
 
     @CCD(
         label = "Details about the flat being rented",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String rentingFlatDetails;
 
     @CCD(
         label = "Details about the room being rented",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String rentingRoomDetails;
 
     @CCD(
         label = "Details about renting via other method",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String otherMethodRentingDetails;
 
@@ -54,7 +57,8 @@ public class PropertyDetails extends AddressDetails {
 
     @CCD(
         label = "Floor plan manual details",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String floorPlanManualDetails;
 
@@ -67,7 +71,8 @@ public class PropertyDetails extends AddressDetails {
 
     @CCD(
         label = "Indoor features of the property",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String indoorFeatures;
 
@@ -79,7 +84,8 @@ public class PropertyDetails extends AddressDetails {
 
     @CCD(
         label = "Other facilities of the property",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String otherFacilitiesDetails;
 
@@ -105,7 +111,8 @@ public class PropertyDetails extends AddressDetails {
 
     @CCD(
         label = "Furniture provided in tenancy details",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String furnitureProvidedInTenancyDetails;
 
@@ -117,7 +124,8 @@ public class PropertyDetails extends AddressDetails {
 
     @CCD(
         label = "Additional services provided in tenancy details",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String additionalServicesProvidedInTenancyDetails;
 
@@ -129,19 +137,22 @@ public class PropertyDetails extends AddressDetails {
 
     @CCD(
         label = "Property shared with landlord details",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String sharePropertyWithLandlordDetails;
 
     @CCD(
         label = "Landlord repairs responsibilities details",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String landlordRepairsDetails;
 
     @CCD(
         label = "Tenant repairs responsibilities details",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String tenantRepairsDetails;
 
@@ -153,7 +164,8 @@ public class PropertyDetails extends AddressDetails {
 
     @CCD(
         label = "Repairs made by tenants",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String tenantsPropertyRepairsDetails;
 

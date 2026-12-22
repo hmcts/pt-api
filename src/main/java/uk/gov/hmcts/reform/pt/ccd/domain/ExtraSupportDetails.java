@@ -21,7 +21,8 @@ public class ExtraSupportDetails {
 
     @CCD(
         label = "Extra support required details",
-        access = {CitizenAccess.class}
+        access = {CitizenAccess.class},
+        max = 500
     )
     private String extraSupportRequiredDetails;
 }
