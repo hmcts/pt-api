@@ -10,5 +10,5 @@ public class ContactPreferencesDto {
     private YesOrNo contactByText;
 
     private String phoneNumber;
-    private String mobilePhoneNumber;
+    private String textUpdatesPhoneNumber;
 }
