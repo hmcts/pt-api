@@ -22,7 +22,7 @@ public enum State implements HasLabel {
     @CCD(
         label = "Awaiting Submission to HMCTS",
         access = {ClaimantAccess.class, RasValidationAccess.class, CaseworkerReadAccess.class},
-        hint = "${caseHeaderMarkdown}"
+        hint = State.CASE_HEADER_MARKDOWN
     )
     AWAITING_SUBMISSION_TO_HMCTS("Awaiting Submission to HMCTS"),
 
@@ -30,7 +30,7 @@ public enum State implements HasLabel {
         label = "Pending Case Issued",
         access = {ClaimantAccess.class,  RasValidationAccess.class,
             InternalCaseFlagAccess.class, GlobalSearchAccess.class, CaseworkerReadAccess.class},
-        hint = "${caseHeaderMarkdown}"
+        hint = State.CASE_HEADER_MARKDOWN
     )
     PENDING_CASE_ISSUED("Pending Case Issued"),
 
@@ -38,7 +38,7 @@ public enum State implements HasLabel {
         label = "Case Issued",
         access = {CaseworkerReadAccess.class, ClaimantAccess.class, RasValidationAccess.class,
             GlobalSearchAccess.class},
-        hint = "${caseHeaderMarkdown}"
+        hint = State.CASE_HEADER_MARKDOWN
     )
     CASE_ISSUED("Case Issued"),
 
@@ -46,7 +46,7 @@ public enum State implements HasLabel {
         label = "Draft Discarded",
         access = {CaseworkerReadAccess.class, ClaimantAccess.class, RasValidationAccess.class,
             GlobalSearchAccess.class},
-        hint = "${caseHeaderMarkdown}"
+        hint = State.CASE_HEADER_MARKDOWN
     )
     DRAFT_DISCARDED("Draft Discarded"),
 
@@ -54,7 +54,7 @@ public enum State implements HasLabel {
         label = "Requested for Deletion",
         access = {CaseworkerReadAccess.class, ClaimantAccess.class, RasValidationAccess.class,
             GlobalSearchAccess.class},
-        hint = "${caseHeaderMarkdown}"
+        hint = State.CASE_HEADER_MARKDOWN
     )
     REQUESTED_FOR_DELETION("Requested for Deletion"),
 
@@ -62,7 +62,7 @@ public enum State implements HasLabel {
         label = "Case progression",
         access = {CaseworkerReadAccess.class, ClaimantAccess.class, RasValidationAccess.class,
             GlobalSearchAccess.class},
-        hint = "${caseHeaderMarkdown}"
+        hint = State.CASE_HEADER_MARKDOWN
     )
     CASE_PROGRESSION("Case progression"),
 
@@ -70,7 +70,7 @@ public enum State implements HasLabel {
         label = "Awaiting Listing",
         access = {CaseworkerReadAccess.class, ClaimantAccess.class, RasValidationAccess.class,
             GlobalSearchAccess.class},
-        hint = "${caseHeaderMarkdown}"
+        hint = State.CASE_HEADER_MARKDOWN
     )
     HEARING_READINESS("Awaiting Listing"),
 
@@ -78,7 +78,7 @@ public enum State implements HasLabel {
         label = "Awaiting Hearing",
         access = {CaseworkerReadAccess.class, ClaimantAccess.class, RasValidationAccess.class,
             GlobalSearchAccess.class},
-        hint = "${caseHeaderMarkdown}"
+        hint = State.CASE_HEADER_MARKDOWN
     )
     PREPARE_FOR_HEARING_CONDUCT_HEARING("Awaiting Hearing"),
 
@@ -86,7 +86,7 @@ public enum State implements HasLabel {
         label = "Awaiting Judgement",
         access = {CaseworkerReadAccess.class, ClaimantAccess.class, RasValidationAccess.class,
             GlobalSearchAccess.class},
-        hint = "${caseHeaderMarkdown}"
+        hint = State.CASE_HEADER_MARKDOWN
     )
     AWAITING_JUDGMENT("Awaiting Judgement"),
 
@@ -94,7 +94,7 @@ public enum State implements HasLabel {
         label = "Closed",
         access = {CaseworkerReadAccess.class, ClaimantAccess.class, RasValidationAccess.class,
             GlobalSearchAccess.class},
-        hint = "${caseHeaderMarkdown}"
+        hint = State.CASE_HEADER_MARKDOWN
     )
     CLOSED("Closed"),
 
@@ -102,7 +102,7 @@ public enum State implements HasLabel {
         label = "Case Stayed",
         access = {CaseworkerReadAccess.class, ClaimantAccess.class, RasValidationAccess.class,
             GlobalSearchAccess.class},
-        hint = "${caseHeaderMarkdown}"
+        hint = State.CASE_HEADER_MARKDOWN
     )
     CASE_STAYED("Case Stayed"),
 
@@ -114,9 +114,11 @@ public enum State implements HasLabel {
     @CCD(
         label = "Pending Disposal",
         access = {SystemUserAccess.class, CaseworkerReadAccess.class},
-        hint = "${caseHeaderMarkdown}"
+        hint = State.CASE_HEADER_MARKDOWN
     )
     PendingDisposal("Pending Disposal");
+
+    private static final String CASE_HEADER_MARKDOWN = "${caseHeaderMarkdown}";
 
     private final String label;
 }
