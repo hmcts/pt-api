@@ -5,7 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -13,18 +15,20 @@ import uk.gov.hmcts.reform.pt.ccd.domain.PTCase;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 @Testcontainers
 class ColumnLengthSchemaCheckTest {
@@ -53,6 +57,11 @@ class ColumnLengthSchemaCheckTest {
 
     // "table.column" of every text column, which has no maximum length
     private static final Set<String> TEXT_COLUMNS = new HashSet<>();
+
+    private static final Map<String, FieldLength> FIELD_LENGTHS = readLengthsFile();
+
+    // Key is the case field's path from PTCase, value is its @CCD max, or null when it has none
+    private static final Map<String, Integer> CCD_MAX_LENGTHS = CaseFieldLengthDetector.extract(PTCase.class);
 
     record FieldLength(int max, String column) {
     }
@@ -89,95 +98,90 @@ class ColumnLengthSchemaCheckTest {
         }
     }
 
-    @Test
+    private static Stream<Arguments> entityColumns() throws ClassNotFoundException {
+        return ColumnLengthDetector.extract(ENTITY_PACKAGE).stream()
+            .map(info -> Arguments.of(info.table() + "." + info.column(), info));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("entityColumns")
     @DisplayName("Match columns defined in entities have DB counterparts and check lengths")
-    void entityLengthsMatchDatabaseColumns() throws Exception {
-        List<String> problems = new ArrayList<>();
+    void entityLengthMatchesDatabaseColumn(String key, ColumnLengthDetector.ColumnInfo info) {
+        assumeFalse(TEXT_COLUMNS.contains(key));
 
-        for (ColumnLengthDetector.ColumnInfo info : ColumnLengthDetector.extract(ENTITY_PACKAGE)) {
-            String key = info.table() + "." + info.column();
-            Integer dbLength = DB_LENGTHS.get(key);
+        Integer dbLength = DB_LENGTHS.get(key);
 
-            if (TEXT_COLUMNS.contains(key)) {
-                continue;
-            }
+        assertThat(dbLength)
+            .as("%s (entity %s) is not a column in the database", key, info.filename())
+            .isNotNull();
 
-            if (dbLength == null) {
-                problems.add(String.format(
-                    "%s (entity %s) is not a column in the database", key, info.filename()));
-            } else if (info.length() == null) {
-                problems.add(String.format(
-                    "%s has no @Column in %s, so 255 is assumed, but the database column is %d",
-                    key, info.filename(), dbLength));
-            } else if (!info.length().equals(dbLength)) {
-                problems.add(String.format(
-                    "%s declares length %d in %s but the database column is %d",
-                    key, info.length(), info.filename(), dbLength));
-            }
-        }
+        assertThat(info.length())
+            .as("%s has no @Column in %s, so 255 is assumed, but the database column is %d",
+                key, info.filename(), dbLength)
+            .isNotNull();
 
-        assertThat(problems)
-            .as("Entity @Column lengths that do not match the database schema")
-            .isEmpty();
+        assertThat(info.length())
+            .as("%s declares length %d in %s but the database column is %d",
+                key, info.length(), info.filename(), dbLength)
+            .isEqualTo(dbLength);
     }
 
-    @Test
+    static Stream<Arguments> caseFields() {
+        return CCD_MAX_LENGTHS.entrySet().stream()
+            .filter(field -> !NOT_SAVED.contains(field.getKey()))
+            .map(field -> Arguments.of(field.getKey(), field.getValue()));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("caseFields")
     @DisplayName("Match case field @CCD max to field-lengths.json and the database column")
-    void caseFieldMaxLengthsMatchDatabaseColumns() throws IOException {
-        Map<String, FieldLength> lengthsFile = readLengthsFile();
-        Map<String, Integer> ccdMaxLengths = CaseFieldLengthDetector.extract(PTCase.class);
-        List<String> problems = new ArrayList<>();
+    void caseFieldMaxMatchesDatabaseColumn(String path, Integer max) {
+        FieldLength entry = FIELD_LENGTHS.get(path);
 
-        for (Map.Entry<String, Integer> field : ccdMaxLengths.entrySet()) {
-            String path = field.getKey();
-            Integer max = field.getValue();
-            FieldLength entry = lengthsFile.get(path);
+        assertThat(entry)
+            .as("%s is not in field-lengths.json", path)
+            .isNotNull();
 
-            if (NOT_SAVED.contains(path)) {
-                continue;
-            }
+        assertThat(max)
+            .as("%s has no @CCD max, field-lengths.json gives %d", path, entry.max())
+            .isNotNull();
 
-            if (entry == null) {
-                problems.add(String.format("%s is not in field-lengths.json", path));
-                continue;
-            }
+        assertThat(max)
+            .as("%s has @CCD max %d but field-lengths.json gives %d", path, max, entry.max())
+            .isEqualTo(entry.max());
 
-            if (max == null) {
-                problems.add(String.format(
-                    "%s has no @CCD max, field-lengths.json gives %d", path, entry.max()));
-            } else if (max != entry.max()) {
-                problems.add(String.format(
-                    "%s has @CCD max %d but field-lengths.json gives %d", path, max, entry.max()));
-            }
+        Integer dbLength = DB_LENGTHS.get(entry.column());
 
-            Integer dbLength = DB_LENGTHS.get(entry.column());
-            if (dbLength == null) {
-                problems.add(String.format(
-                    "%s is saved to %s, which is not a column in the database", path, entry.column()));
-            } else if (dbLength != entry.max()) {
-                problems.add(String.format(
-                    "%s has max %d in field-lengths.json but %s is %d",
-                    path, entry.max(), entry.column(), dbLength));
-            }
-        }
+        assertThat(dbLength)
+            .as("%s is saved to %s, which is not a column in the database", path, entry.column())
+            .isNotNull();
 
-        for (String path : lengthsFile.keySet()) {
-            if (!ccdMaxLengths.containsKey(path) || NOT_SAVED.contains(path)) {
-                problems.add(String.format(
-                    "%s is in field-lengths.json but is not a saved String field on PTCase", path));
-            }
-        }
-
-        assertThat(problems)
-            .as("Case fields whose max does not match field-lengths.json or the database schema")
-            .isEmpty();
+        assertThat(dbLength)
+            .as("%s has max %d in field-lengths.json but %s is %d",
+                path, entry.max(), entry.column(), dbLength)
+            .isEqualTo(entry.max());
     }
 
-    private static Map<String, FieldLength> readLengthsFile() throws IOException {
+    static Stream<String> lengthsFileEntries() {
+        return FIELD_LENGTHS.keySet().stream();
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("lengthsFileEntries")
+    @DisplayName("Every field-lengths.json entry is a saved String field on PTCase")
+    void lengthsFileEntryIsASavedCaseField(String path) {
+        assertThat(CCD_MAX_LENGTHS.containsKey(path) && !NOT_SAVED.contains(path))
+            .as("%s is in field-lengths.json but is not a saved String field on PTCase", path)
+            .isTrue();
+    }
+
+    private static Map<String, FieldLength> readLengthsFile() {
         try (InputStream lengthsFile = ColumnLengthSchemaCheckTest.class.getResourceAsStream(LENGTHS_FILE)) {
-            assertThat(lengthsFile).as(LENGTHS_FILE + " on the test classpath").isNotNull();
+            Objects.requireNonNull(lengthsFile, LENGTHS_FILE + " is not on the test classpath");
             return new ObjectMapper().readValue(lengthsFile, new TypeReference<Map<String, FieldLength>>() {
             });
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not read " + LENGTHS_FILE, e);
         }
     }
 }
