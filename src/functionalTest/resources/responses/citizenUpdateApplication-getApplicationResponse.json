@@ -8,6 +8,6 @@
   "applicantContactPreferences": {
     "contactByText": "Yes",
     "phoneNumber": "07700900002",
-    "mobilePhoneNumber": "07700900001"
+    "textUpdatesPhoneNumber": "07700900001"
   }
 }

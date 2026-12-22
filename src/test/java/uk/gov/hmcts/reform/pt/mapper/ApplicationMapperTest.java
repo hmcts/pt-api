@@ -104,7 +104,7 @@ class ApplicationMapperTest {
         ContactPreferencesDto result = ApplicationMapper.mapContactPreferences(caseParty);
 
         assertThat(result.getPhoneNumber()).isEqualTo(PHONE_NUMBER);
-        assertThat(result.getMobilePhoneNumber()).isEqualTo(MOBILE_NUMBER);
+        assertThat(result.getTextUpdatesPhoneNumber()).isEqualTo(MOBILE_NUMBER);
         assertThat(result.getContactByText()).isEqualTo(YesOrNo.YES);
     }
 
@@ -120,7 +120,7 @@ class ApplicationMapperTest {
         ContactPreferencesDto result = ApplicationMapper.mapContactPreferences(caseParty);
 
         assertThat(result.getPhoneNumber()).isEqualTo(PHONE_NUMBER);
-        assertThat(result.getMobilePhoneNumber()).isEqualTo(MOBILE_NUMBER);
+        assertThat(result.getTextUpdatesPhoneNumber()).isEqualTo(MOBILE_NUMBER);
         assertThat(result.getContactByText()).isNull();
     }
 
@@ -1277,7 +1277,7 @@ class ApplicationMapperTest {
             .applicantContactPreferences(
                 ContactPreferencesDto.builder()
                     .phoneNumber(PHONE_NUMBER)
-                    .mobilePhoneNumber(MOBILE_NUMBER)
+                    .textUpdatesPhoneNumber(MOBILE_NUMBER)
                     .contactByText(YesOrNo.YES)
                     .build())
             .tenantDetails(
