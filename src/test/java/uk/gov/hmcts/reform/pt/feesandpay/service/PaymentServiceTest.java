@@ -30,6 +30,7 @@ import uk.gov.hmcts.reform.pt.security.IdamTokenProvider;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
 
@@ -111,8 +112,9 @@ class PaymentServiceTest {
 
     @Test
     void shouldCreateCardPaymentRequestForUnpaidApplicationFee() {
+        ApplicationFeeEntity fee = applicationFeeWithStatus("Not paid");
         when(applicationFeeRepository.findByRequestReference(SERVICE_REQUEST_REFERENCE))
-            .thenReturn(Optional.of(applicationFeeWithStatus("Not paid")));
+            .thenReturn(Optional.of(fee));
         when(systemUpdateUserTokenProvider.getAuthToken()).thenReturn(AUTH_TOKEN);
         when(paymentsClient.createGovPayCardPaymentRequest(eq(SERVICE_REQUEST_REFERENCE), eq(AUTH_TOKEN),
                                                            any(CardPaymentServiceRequestDTO.class)))
@@ -137,6 +139,28 @@ class PaymentServiceTest {
         assertThat(request.getAmount()).isEqualByComparingTo("47.00");
         assertThat(request.getLanguage()).isEqualTo("English");
         assertThat(request.getReturnUrl()).isEqualTo("https://pt/payment/return");
+
+        verify(applicationFeeRepository).save(fee);
+        assertThat(fee.getExternalReference()).isEqualTo("RC-1234-5678-9012-3456");
+        assertThat(fee.getPaymentAttemptDate()).isEqualTo(LocalDateTime.ofInstant(NOW, ZoneOffset.UTC));
+    }
+
+    @Test
+    void shouldNotRecordPaymentAttemptWhenCardPaymentFails() {
+        ApplicationFeeEntity fee = applicationFeeWithStatus("Not paid");
+        when(applicationFeeRepository.findByRequestReference(SERVICE_REQUEST_REFERENCE))
+            .thenReturn(Optional.of(fee));
+        when(systemUpdateUserTokenProvider.getAuthToken()).thenReturn(AUTH_TOKEN);
+        when(paymentsClient.createGovPayCardPaymentRequest(eq(SERVICE_REQUEST_REFERENCE), eq(AUTH_TOKEN), any()))
+            .thenThrow(new RuntimeException("ccpay unavailable"));
+
+        CreateCardPaymentRequest request = cardPaymentRequest();
+        assertThatThrownBy(() -> paymentService.createCardPaymentRequest(SERVICE_REQUEST_REFERENCE, request))
+            .hasMessage("ccpay unavailable");
+
+        verify(applicationFeeRepository, never()).save(any());
+        assertThat(fee.getExternalReference()).isNull();
+        assertThat(fee.getPaymentAttemptDate()).isNull();
     }
 
     @Test
@@ -198,7 +222,7 @@ class PaymentServiceTest {
         ApplicationFeeEntity fee = ApplicationFeeEntity.builder()
             .requestReference(serviceRequestRef)
             .build();
-        when(applicationFeeRepository.findByRequestReference(serviceRequestRef)).thenReturn(Optional.of(fee));
+        when(applicationFeeRepository.findByRequestReferenceForUpdate(serviceRequestRef)).thenReturn(Optional.of(fee));
 
         paymentService.processPaymentResponse(callback(serviceRequestRef, status, "RC-1712-3456-7890-1234"));
 
@@ -213,7 +237,7 @@ class PaymentServiceTest {
             .requestReference(serviceRequestRef)
             .externalReference("RC-0000-0000-0000-0001")
             .build();
-        when(applicationFeeRepository.findByRequestReference(serviceRequestRef)).thenReturn(Optional.of(fee));
+        when(applicationFeeRepository.findByRequestReferenceForUpdate(serviceRequestRef)).thenReturn(Optional.of(fee));
 
         paymentService.processPaymentResponse(callback(serviceRequestRef, "Paid", "RC-1712-3456-7890-1234"));
 
@@ -229,7 +253,7 @@ class PaymentServiceTest {
             .requestReference(serviceRequestRef)
             .externalReference(latestAttemptRef)
             .build();
-        when(applicationFeeRepository.findByRequestReference(serviceRequestRef)).thenReturn(Optional.of(fee));
+        when(applicationFeeRepository.findByRequestReferenceForUpdate(serviceRequestRef)).thenReturn(Optional.of(fee));
 
         paymentService.processPaymentResponse(callback(serviceRequestRef, status, "RC-0000-0000-0000-0001"));
 
@@ -245,7 +269,8 @@ class PaymentServiceTest {
             .serviceRequestStatus("Paid")
             .payment(Payment.builder().paymentReference("RC-1712-3456-7890-1234").build())
             .build();
-        when(applicationFeeRepository.findByRequestReference("2025-1712345678901")).thenReturn(Optional.empty());
+        when(applicationFeeRepository.findByRequestReferenceForUpdate("2025-1712345678901"))
+            .thenReturn(Optional.empty());
 
         paymentService.processPaymentResponse(callback);
 

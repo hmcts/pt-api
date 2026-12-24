@@ -22,6 +22,7 @@ import uk.gov.hmcts.reform.authorisation.filters.ServiceAuthFilter;
 import uk.gov.hmcts.reform.authorisation.validators.ServiceAuthTokenValidator;
 import uk.gov.hmcts.reform.pt.controllers.ApplicationController;
 import uk.gov.hmcts.reform.pt.controllers.CasePartyLinkController;
+import uk.gov.hmcts.reform.pt.entity.ApplicationFeeEntity;
 import uk.gov.hmcts.reform.pt.feesandpay.controller.FeeController;
 import uk.gov.hmcts.reform.pt.controllers.RespondentApplicationController;
 import uk.gov.hmcts.reform.pt.controllers.RootController;
@@ -300,5 +301,21 @@ class SecurityConfigurationIT {
             .andExpect(status().isBadRequest());
 
         verifyNoInteractions(paymentService);
+    }
+
+    @Test
+    @DisplayName("Idam and Service filters should be invoked when requesting the application fee")
+    void shouldInvokeIdamFilter_whenWePostForTheApplicationFee() throws Exception {
+        when(applicationFeeService.requestApplicationFeeForApplicant(1234567890123456L, RANDOM_UUID))
+            .thenReturn(ApplicationFeeEntity.builder().requestReference("2026-1234567890").build());
+
+        mockMvc.perform(post("/fees/1234567890123456/application-fee")
+                            .header(ServiceAuthFilter.AUTHORISATION, S2S_TOKEN)
+                            .header(HttpHeaders.AUTHORIZATION, IDAM_TOKEN))
+            .andExpect(status().isOk());
+
+        verify(serviceAuthorisationApi).getServiceName(S2S_TOKEN);
+        verify(idamAuthenticator).validateAuthToken(IDAM_TOKEN);
+        verify(applicationFeeService).requestApplicationFeeForApplicant(1234567890123456L, RANDOM_UUID);
     }
 }

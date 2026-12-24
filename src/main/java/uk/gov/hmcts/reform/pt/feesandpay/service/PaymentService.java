@@ -131,7 +131,7 @@ public class PaymentService {
         log.info("Payment callback for service request {} with status {}",
                  serviceRequestReference, callback.getServiceRequestStatus());
 
-        applicationFeeRepository.findByRequestReference(serviceRequestReference)
+        applicationFeeRepository.findByRequestReferenceForUpdate(serviceRequestReference)
             .ifPresentOrElse(
                 fee -> {
                     fee.setStatus(callback.getServiceRequestStatus());

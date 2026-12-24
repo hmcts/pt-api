@@ -129,7 +129,7 @@ class ApplicationFeeServiceTest {
             .requestReference(SERVICE_REQUEST_REFERENCE)
             .build();
         ptCase.setApplicationFee(existing);
-        when(ptCaseRepository.findByCaseReference(CASE_REFERENCE)).thenReturn(Optional.of(ptCase));
+        when(ptCaseRepository.findByCaseReferenceForUpdate(CASE_REFERENCE)).thenReturn(Optional.of(ptCase));
 
         ApplicationFeeEntity result = applicationFeeService.requestApplicationFee(CASE_REFERENCE);
 
@@ -140,7 +140,7 @@ class ApplicationFeeServiceTest {
 
     @Test
     void shouldThrowWhenCaseNotFound() {
-        when(ptCaseRepository.findByCaseReference(CASE_REFERENCE)).thenReturn(Optional.empty());
+        when(ptCaseRepository.findByCaseReferenceForUpdate(CASE_REFERENCE)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> applicationFeeService.requestApplicationFee(CASE_REFERENCE))
             .isInstanceOf(CaseNotFoundException.class);
@@ -150,7 +150,7 @@ class ApplicationFeeServiceTest {
 
     @Test
     void shouldThrowWhenCaseHasNoApplicant() {
-        when(ptCaseRepository.findByCaseReference(CASE_REFERENCE)).thenReturn(Optional.of(ptCase));
+        when(ptCaseRepository.findByCaseReferenceForUpdate(CASE_REFERENCE)).thenReturn(Optional.of(ptCase));
         when(casePartyService.getPartyForCaseByRole(ptCase, APPLICANT)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> applicationFeeService.requestApplicationFee(CASE_REFERENCE))
@@ -191,7 +191,7 @@ class ApplicationFeeServiceTest {
             .lastName("Smith")
             .casePartyRole(APPLICANT)
             .build();
-        when(ptCaseRepository.findByCaseReference(CASE_REFERENCE)).thenReturn(Optional.of(ptCase));
+        when(ptCaseRepository.findByCaseReferenceForUpdate(CASE_REFERENCE)).thenReturn(Optional.of(ptCase));
         when(casePartyService.getPartyForCaseByRole(ptCase, APPLICANT)).thenReturn(Optional.of(applicant));
     }
 }

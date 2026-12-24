@@ -16,4 +16,6 @@ public interface ApplicationFeeRepository extends JpaRepository<ApplicationFeeEn
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select f from ApplicationFeeEntity f where f.requestReference = :requestReference")
     Optional<ApplicationFeeEntity> findByRequestReferenceForUpdate(@Param("requestReference") String requestReference);
+
+    Optional<ApplicationFeeEntity> findByExternalReference(String externalReference);
 }

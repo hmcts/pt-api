@@ -7,6 +7,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import uk.gov.hmcts.reform.pt.controllers.advice.ErrorResponse;
+import uk.gov.hmcts.reform.pt.exception.CaseNotFoundException;
+import uk.gov.hmcts.reform.pt.exception.InvalidCaseReferenceException;
 import uk.gov.hmcts.reform.pt.feesandpay.controller.PaymentController;
 import uk.gov.hmcts.reform.pt.feesandpay.exception.FeeAlreadyPaidException;
 import uk.gov.hmcts.reform.pt.feesandpay.exception.FeePaymentNotFoundException;
@@ -19,6 +21,18 @@ public class PaymentControllerExceptionHandler {
     public ResponseEntity<ErrorResponse> handleFeePaymentNotFound(FeePaymentNotFoundException ex) {
         log.warn(ex.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(CaseNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleCaseNotFound(CaseNotFoundException ex) {
+        log.warn(ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidCaseReferenceException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidCaseReference(InvalidCaseReferenceException ex) {
+        log.warn(ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(ex.getMessage()));
     }
 
     @ExceptionHandler(FeignException.NotFound.class)

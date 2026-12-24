@@ -19,7 +19,10 @@ import org.springframework.web.bind.annotation.RestController;
 import uk.gov.hmcts.reform.pt.feesandpay.model.CardPaymentStatusResponse;
 import uk.gov.hmcts.reform.pt.feesandpay.model.CreateCardPaymentRequest;
 import uk.gov.hmcts.reform.pt.feesandpay.model.CreateCardPaymentResponse;
-import uk.gov.hmcts.reform.pt.feesandpay.service.PaymentService;
+import uk.gov.hmcts.reform.pt.feesandpay.service.ApplicationFeeService;
+import uk.gov.hmcts.reform.pt.security.SecurityContextService;
+
+import java.util.UUID;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
@@ -29,7 +32,8 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 @AllArgsConstructor
 public class PaymentController {
 
-    private final PaymentService paymentService;
+    private final ApplicationFeeService applicationFeeService;
+    private final SecurityContextService securityContextService;
 
     @PostMapping(path = "service-request/{serviceRequestReference}/card-payment", consumes = APPLICATION_JSON_VALUE)
     @Operation(
@@ -60,8 +64,9 @@ public class PaymentController {
         @PathVariable("serviceRequestReference") String serviceRequestReference,
         @RequestBody @Valid CreateCardPaymentRequest cardPaymentRequest) {
 
+        UUID userId = UUID.fromString(securityContextService.getCurrentUserDetails().getUid());
         CreateCardPaymentResponse createPaymentResponse =
-            paymentService.createCardPaymentRequest(serviceRequestReference, cardPaymentRequest);
+            applicationFeeService.createCardPaymentForApplicant(serviceRequestReference, cardPaymentRequest, userId);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(createPaymentResponse);
     }
@@ -75,7 +80,9 @@ public class PaymentController {
     public ResponseEntity<CardPaymentStatusResponse> getCardPaymentStatus(
         @RequestHeader(value = "ServiceAuthorization") String s2sToken,
         @PathVariable("internalPaymentReference") String internalPaymentReference) {
-        CardPaymentStatusResponse statusResponse = paymentService.getCardPaymentStatus(internalPaymentReference);
-        return ResponseEntity.ok(statusResponse);
+
+        UUID userId = UUID.fromString(securityContextService.getCurrentUserDetails().getUid());
+        return ResponseEntity.ok(
+            applicationFeeService.getCardPaymentStatusForApplicant(internalPaymentReference, userId));
     }
 }
