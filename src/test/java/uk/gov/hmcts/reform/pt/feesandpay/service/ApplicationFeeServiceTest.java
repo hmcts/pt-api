@@ -14,6 +14,7 @@ import uk.gov.hmcts.reform.pt.exception.CaseNotFoundException;
 import uk.gov.hmcts.reform.pt.feesandpay.exception.FeeNotFoundException;
 import uk.gov.hmcts.reform.pt.feesandpay.model.FeeDetails;
 import uk.gov.hmcts.reform.pt.repository.ApplicationFeeRepository;
+import uk.gov.hmcts.reform.pt.repository.CasePartyRepository;
 import uk.gov.hmcts.reform.pt.repository.PTCaseRepository;
 import uk.gov.hmcts.reform.pt.service.CasePartyService;
 
@@ -52,6 +53,8 @@ class ApplicationFeeServiceTest {
     @Mock
     private PTCaseRepository ptCaseRepository;
     @Mock
+    private CasePartyRepository casePartyRepository;
+    @Mock
     private ApplicationFeeRepository applicationFeeRepository;
 
     private ApplicationFeeService applicationFeeService;
@@ -70,6 +73,7 @@ class ApplicationFeeServiceTest {
             feeService,
             paymentService,
             ptCaseRepository,
+            casePartyRepository,
             applicationFeeRepository,
             Clock.fixed(NOW, ZoneOffset.UTC)
         );
@@ -125,7 +129,7 @@ class ApplicationFeeServiceTest {
             .requestReference(SERVICE_REQUEST_REFERENCE)
             .build();
         ptCase.setApplicationFee(existing);
-        when(ptCaseRepository.findByCaseReference(CASE_REFERENCE)).thenReturn(Optional.of(ptCase));
+        when(ptCaseRepository.findByCaseReferenceForUpdate(CASE_REFERENCE)).thenReturn(Optional.of(ptCase));
 
         ApplicationFeeEntity result = applicationFeeService.requestApplicationFee(CASE_REFERENCE);
 
@@ -136,7 +140,7 @@ class ApplicationFeeServiceTest {
 
     @Test
     void shouldThrowWhenCaseNotFound() {
-        when(ptCaseRepository.findByCaseReference(CASE_REFERENCE)).thenReturn(Optional.empty());
+        when(ptCaseRepository.findByCaseReferenceForUpdate(CASE_REFERENCE)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> applicationFeeService.requestApplicationFee(CASE_REFERENCE))
             .isInstanceOf(CaseNotFoundException.class);
@@ -146,7 +150,7 @@ class ApplicationFeeServiceTest {
 
     @Test
     void shouldThrowWhenCaseHasNoApplicant() {
-        when(ptCaseRepository.findByCaseReference(CASE_REFERENCE)).thenReturn(Optional.of(ptCase));
+        when(ptCaseRepository.findByCaseReferenceForUpdate(CASE_REFERENCE)).thenReturn(Optional.of(ptCase));
         when(casePartyService.getPartyForCaseByRole(ptCase, APPLICANT)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> applicationFeeService.requestApplicationFee(CASE_REFERENCE))
@@ -187,7 +191,7 @@ class ApplicationFeeServiceTest {
             .lastName("Smith")
             .casePartyRole(APPLICANT)
             .build();
-        when(ptCaseRepository.findByCaseReference(CASE_REFERENCE)).thenReturn(Optional.of(ptCase));
+        when(ptCaseRepository.findByCaseReferenceForUpdate(CASE_REFERENCE)).thenReturn(Optional.of(ptCase));
         when(casePartyService.getPartyForCaseByRole(ptCase, APPLICANT)).thenReturn(Optional.of(applicant));
     }
 }

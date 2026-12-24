@@ -25,6 +25,9 @@ import uk.gov.hmcts.reform.pt.feesandpay.model.PaymentStatusCallback;
 import uk.gov.hmcts.reform.pt.repository.ApplicationFeeRepository;
 import uk.gov.hmcts.reform.pt.security.IdamTokenProvider;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
+
 @Slf4j
 @Service
 public class PaymentService {
@@ -34,17 +37,20 @@ public class PaymentService {
     private final PaymentsClient paymentsClient;
     private final IdamTokenProvider systemUpdateUserTokenProvider;
     private final ApplicationFeeRepository applicationFeeRepository;
+    private final Clock clock;
     private final String callbackUrl;
     private final String hmctsOrgId;
 
     public PaymentService(PaymentsClient paymentsClient,
                           @Qualifier("systemUpdateUserTokenProvider") IdamTokenProvider systemUpdateUserTokenProvider,
                           ApplicationFeeRepository applicationFeeRepository,
+                          Clock clock,
                           @Value("${payments.api.callback-url}") String callbackUrl,
                           @Value("${payments.params.hmctsOrgId}") String hmctsOrgId) {
         this.paymentsClient = paymentsClient;
         this.systemUpdateUserTokenProvider = systemUpdateUserTokenProvider;
         this.applicationFeeRepository = applicationFeeRepository;
+        this.clock = clock;
         this.callbackUrl = callbackUrl;
         this.hmctsOrgId = hmctsOrgId;
     }
@@ -99,6 +105,10 @@ public class PaymentService {
             paymentRequest
         );
 
+        applicationFeeEntity.setExternalReference(govPayCardPaymentResponse.getPaymentReference());
+        applicationFeeEntity.setPaymentAttemptDate(LocalDateTime.now(clock));
+        applicationFeeRepository.save(applicationFeeEntity);
+
         return CreateCardPaymentResponse.builder()
             .paymentReference(govPayCardPaymentResponse.getPaymentReference())
             .status(govPayCardPaymentResponse.getStatus())
@@ -121,11 +131,13 @@ public class PaymentService {
         log.info("Payment callback for service request {} with status {}",
                  serviceRequestReference, callback.getServiceRequestStatus());
 
-        applicationFeeRepository.findByRequestReference(serviceRequestReference)
+        applicationFeeRepository.findByRequestReferenceForUpdate(serviceRequestReference)
             .ifPresentOrElse(
                 fee -> {
-                    fee.setExternalReference(callback.getPaymentReference());
                     fee.setStatus(callback.getServiceRequestStatus());
+                    if (PaymentStatus.PAID.getValue().equalsIgnoreCase(callback.getServiceRequestStatus())) {
+                        fee.setExternalReference(callback.getPaymentReference());
+                    }
                     applicationFeeRepository.save(fee);
                 },
                 () -> log.error("Unable to find an application fee with service request reference: {}",

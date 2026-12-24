@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.support.TransactionTemplate;
 import uk.gov.hmcts.ccd.sdk.type.YesOrNo;
@@ -21,12 +22,18 @@ import uk.gov.hmcts.reform.pt.repository.PTCaseRepository;
 import uk.gov.hmcts.reform.pt.service.PTCaseService;
 
 import java.math.BigDecimal;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -48,6 +55,8 @@ class ApplicationFeeServiceIT extends AbstractPostgresContainerIT {
     private PTCaseService ptCaseService;
     @Autowired
     private FeeHelpWithFeesRepository feeHelpWithFeesRepository;
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @MockitoBean
     private FeeService feeService;
@@ -135,6 +144,61 @@ class ApplicationFeeServiceIT extends AbstractPostgresContainerIT {
         assertThat(ptCaseRepository.findByCaseReference(caseReference)).isEmpty();
         assertThat(applicationFeeRepository.findById(helpWithFees.getApplicationFee().getId())).isEmpty();
         assertThat(feeHelpWithFeesRepository.findById(helpWithFees.getId())).isEmpty();
+    }
+
+    @Test
+    void shouldCreateOneServiceRequestWhenRequestedConcurrently() throws Exception {
+        CountDownLatch firstCallInCcpay = new CountDownLatch(1);
+        CountDownLatch releaseCcpay = new CountDownLatch(1);
+        when(paymentService.createServiceRequest(eq(caseReference), any(FeeDetails.class), anyString()))
+            .thenAnswer(invocation -> {
+                firstCallInCcpay.countDown();
+                releaseCcpay.await(10, TimeUnit.SECONDS);
+                return serviceRequestReference;
+            });
+
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            final Future<ApplicationFeeEntity> first = pool.submit(() -> {
+                start.await();
+                return applicationFeeService.requestApplicationFee(caseReference);
+            });
+            final Future<ApplicationFeeEntity> second = pool.submit(() -> {
+                start.await();
+                return applicationFeeService.requestApplicationFee(caseReference);
+            });
+            start.countDown();
+
+            assertThat(firstCallInCcpay.await(10, TimeUnit.SECONDS)).isTrue();
+            waitForABlockedLock();
+            releaseCcpay.countDown();
+
+            ApplicationFeeEntity firstResult = first.get(10, TimeUnit.SECONDS);
+            ApplicationFeeEntity secondResult = second.get(10, TimeUnit.SECONDS);
+
+            verify(paymentService, times(1)).createServiceRequest(anyLong(), any(FeeDetails.class), anyString());
+            assertThat(firstResult.getRequestReference()).isEqualTo(serviceRequestReference);
+            assertThat(secondResult.getRequestReference()).isEqualTo(serviceRequestReference);
+            assertThat(jdbcTemplate.queryForObject(
+                "select count(*) from application_fee where request_reference = ?",
+                Integer.class, serviceRequestReference)).isEqualTo(1);
+        } finally {
+            releaseCcpay.countDown();
+            pool.shutdownNow();
+        }
+    }
+
+    private void waitForABlockedLock() throws InterruptedException {
+        long deadline = System.currentTimeMillis() + 5_000;
+        while (System.currentTimeMillis() < deadline) {
+            Integer waiting = jdbcTemplate.queryForObject(
+                "select count(*) from pg_locks where not granted", Integer.class);
+            if (waiting != null && waiting > 0) {
+                return;
+            }
+            Thread.sleep(50);
+        }
     }
 
     private void saveHelpWithFees() {

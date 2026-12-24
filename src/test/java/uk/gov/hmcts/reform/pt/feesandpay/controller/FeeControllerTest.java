@@ -8,6 +8,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import uk.gov.hmcts.reform.pt.feesandpay.exception.FeeNotFoundException;
 import uk.gov.hmcts.reform.pt.feesandpay.model.FeeDetails;
+import uk.gov.hmcts.reform.pt.feesandpay.service.ApplicationFeeService;
 import uk.gov.hmcts.reform.pt.feesandpay.service.FeeService;
 import uk.gov.hmcts.reform.pt.idam.IdamAuthenticator;
 import uk.gov.hmcts.reform.pt.idam.UpstreamThrottling;
@@ -46,6 +47,9 @@ class FeeControllerTest {
 
     @MockitoBean
     private FeeService feeService;
+
+    @MockitoBean
+    private ApplicationFeeService applicationFeeService;
 
     @Test
     void shouldReturnFeeDetails() throws Exception {
