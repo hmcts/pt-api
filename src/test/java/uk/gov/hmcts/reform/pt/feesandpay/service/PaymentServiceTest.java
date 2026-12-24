@@ -28,6 +28,9 @@ import uk.gov.hmcts.reform.pt.repository.ApplicationFeeRepository;
 import uk.gov.hmcts.reform.pt.security.IdamTokenProvider;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -47,6 +50,7 @@ class PaymentServiceTest {
     private static final String HMCTS_ORG_ID = "ABC1";
     private static final long CASE_REFERENCE = 1234567890123456L;
     private static final String SERVICE_REQUEST_REFERENCE = "2026-1234567890";
+    private static final Instant NOW = Instant.parse("2026-11-19T10:15:30Z");
 
     @Mock
     private PaymentsClient paymentsClient;
@@ -65,6 +69,7 @@ class PaymentServiceTest {
             paymentsClient,
             systemUpdateUserTokenProvider,
             applicationFeeRepository,
+            Clock.fixed(NOW, ZoneOffset.UTC),
             CALLBACK_URL,
             HMCTS_ORG_ID
         );
@@ -195,18 +200,40 @@ class PaymentServiceTest {
             .build();
         when(applicationFeeRepository.findByRequestReference(serviceRequestRef)).thenReturn(Optional.of(fee));
 
-        String paymentRef = "RC-1712-3456-7890-1234";
-        PaymentStatusCallback callback = PaymentStatusCallback.builder()
-            .serviceRequestReference(serviceRequestRef)
-            .serviceRequestStatus(status)
-            .payment(Payment.builder().paymentReference(paymentRef).build())
-            .build();
-
-        paymentService.processPaymentResponse(callback);
+        paymentService.processPaymentResponse(callback(serviceRequestRef, status, "RC-1712-3456-7890-1234"));
 
         verify(applicationFeeRepository).save(fee);
         assertThat(fee.getStatus()).isEqualTo(status);
-        assertThat(fee.getExternalReference()).isEqualTo(paymentRef);
+    }
+
+    @Test
+    void shouldSetExternalReferenceWhenPaid() {
+        String serviceRequestRef = "2025-1712345678901";
+        ApplicationFeeEntity fee = ApplicationFeeEntity.builder()
+            .requestReference(serviceRequestRef)
+            .externalReference("RC-0000-0000-0000-0001")
+            .build();
+        when(applicationFeeRepository.findByRequestReference(serviceRequestRef)).thenReturn(Optional.of(fee));
+
+        paymentService.processPaymentResponse(callback(serviceRequestRef, "Paid", "RC-1712-3456-7890-1234"));
+
+        assertThat(fee.getExternalReference()).isEqualTo("RC-1712-3456-7890-1234");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Partially paid", "Not paid"})
+    void shouldNotChangeExternalReferenceWhenNotPaid(String status) {
+        String serviceRequestRef = "2025-1712345678901";
+        String latestAttemptRef = "RC-0000-0000-0000-0002";
+        ApplicationFeeEntity fee = ApplicationFeeEntity.builder()
+            .requestReference(serviceRequestRef)
+            .externalReference(latestAttemptRef)
+            .build();
+        when(applicationFeeRepository.findByRequestReference(serviceRequestRef)).thenReturn(Optional.of(fee));
+
+        paymentService.processPaymentResponse(callback(serviceRequestRef, status, "RC-0000-0000-0000-0001"));
+
+        assertThat(fee.getExternalReference()).isEqualTo(latestAttemptRef);
     }
 
     @Test
@@ -223,5 +250,13 @@ class PaymentServiceTest {
         paymentService.processPaymentResponse(callback);
 
         verify(applicationFeeRepository, never()).save(any());
+    }
+
+    private static PaymentStatusCallback callback(String serviceRequestRef, String status, String paymentRef) {
+        return PaymentStatusCallback.builder()
+            .serviceRequestReference(serviceRequestRef)
+            .serviceRequestStatus(status)
+            .payment(Payment.builder().paymentReference(paymentRef).build())
+            .build();
     }
 }

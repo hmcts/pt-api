@@ -14,6 +14,7 @@ import uk.gov.hmcts.reform.pt.exception.CaseNotFoundException;
 import uk.gov.hmcts.reform.pt.feesandpay.exception.FeeNotFoundException;
 import uk.gov.hmcts.reform.pt.feesandpay.model.FeeDetails;
 import uk.gov.hmcts.reform.pt.repository.ApplicationFeeRepository;
+import uk.gov.hmcts.reform.pt.repository.CasePartyRepository;
 import uk.gov.hmcts.reform.pt.repository.PTCaseRepository;
 import uk.gov.hmcts.reform.pt.service.CasePartyService;
 
@@ -52,6 +53,8 @@ class ApplicationFeeServiceTest {
     @Mock
     private PTCaseRepository ptCaseRepository;
     @Mock
+    private CasePartyRepository casePartyRepository;
+    @Mock
     private ApplicationFeeRepository applicationFeeRepository;
 
     private ApplicationFeeService applicationFeeService;
@@ -70,6 +73,7 @@ class ApplicationFeeServiceTest {
             feeService,
             paymentService,
             ptCaseRepository,
+            casePartyRepository,
             applicationFeeRepository,
             Clock.fixed(NOW, ZoneOffset.UTC)
         );

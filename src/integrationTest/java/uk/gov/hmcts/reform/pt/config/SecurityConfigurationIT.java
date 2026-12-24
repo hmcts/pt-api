@@ -27,6 +27,7 @@ import uk.gov.hmcts.reform.pt.controllers.RespondentApplicationController;
 import uk.gov.hmcts.reform.pt.controllers.RootController;
 import uk.gov.hmcts.reform.pt.exception.InvalidAuthTokenException;
 import uk.gov.hmcts.reform.pt.feesandpay.controller.PaymentCallBackController;
+import uk.gov.hmcts.reform.pt.feesandpay.service.ApplicationFeeService;
 import uk.gov.hmcts.reform.pt.feesandpay.service.FeeService;
 import uk.gov.hmcts.reform.pt.feesandpay.service.PaymentService;
 import uk.gov.hmcts.reform.pt.idam.IdamAuthenticator;
@@ -104,6 +105,9 @@ class SecurityConfigurationIT {
 
     @MockitoBean
     private FeeService feeService;
+
+    @MockitoBean
+    private ApplicationFeeService applicationFeeService;
 
     /**
      * ServiceAuthFilter normally comes from ServiceAuthAutoConfiguration (from the

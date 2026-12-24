@@ -26,6 +26,7 @@ public class ApplicationFeeEntity extends AuditableEntity {
     @Column(length = 100)
     private String requestReference;
 
+    /** When the ccpay service request was created. Set once per case. */
     private LocalDateTime requestDate;
 
     private BigDecimal amount;
@@ -33,8 +34,12 @@ public class ApplicationFeeEntity extends AuditableEntity {
     @Column(length = 100)
     private String status;
 
+    /** ccpay payment reference: the latest attempt, or the payment that paid once status is Paid. */
     @Column(length = 100)
     private String externalReference;
+
+    /** When the latest GOV.UK Pay card payment was started. Overwritten on each retry. */
+    private LocalDateTime paymentAttemptDate;
 
     @OneToOne(mappedBy = "applicationFee", cascade = CascadeType.ALL)
     @JsonManagedReference
